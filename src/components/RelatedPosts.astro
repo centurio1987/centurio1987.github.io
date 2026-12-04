@@ -6,8 +6,9 @@ import { postUrl, GRAPH_URL } from "../lib/urls";
 
 interface Props {
   items: RelatedItem[];
+  title?: string;
 }
-const { items } = Astro.props;
+const { items, title = "연관 글" } = Astro.props;
 
 const REASON_PREFIX: Record<string, string> = {
   series: "시리즈",
@@ -19,9 +20,9 @@ const REASON_PREFIX: Record<string, string> = {
 
 {
   items.length > 0 && (
-    <aside class="related" aria-label="연관 글">
+    <aside class="related" aria-label={title}>
       <Squiggle class="related-rule" />
-      <h2 class="related-title">연관 글</h2>
+      <h2 class="related-title">{title}</h2>
       <ul class="related-list">
         {items.map(({ post, reasons }, i) => {
           const cat = getCategory(post.data.category);

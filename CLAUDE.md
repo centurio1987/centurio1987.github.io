@@ -103,6 +103,8 @@ Posts are **auto-discovered** — no sidebar/nav registration needed. A post's U
 - **신호는 셋이다** — 본문 링크(`src/lib/graph.ts` 의 `outgoingLinks`) · frontmatter `tags` · `series`.
   연관 글 순위는 `src/lib/related.ts`, 지도의 선은 `src/pages/graph.astro`, 렌더·인터랙션은
   `src/components/graph/GraphExplorer.tsx` 다.
+- **편 목록이 있는 시리즈 글은 「다른 시리즈의 글」을 보인다 (KAN-087)** — 시리즈마다 한 편씩, 이어진 글이 없으면
+  그 시리즈의 1편이다(`getRelatedPosts(…, { otherSeries: true })`). 시리즈가 아닌 글과 대담은 옛 「연관 글」 그대로다.
 - **글을 지도에서 잇고 싶으면 본문에 `/posts/<slug>` 링크를 걸거나 태그를 맞춘다.** 손볼 데이터가 따로 없다.
 - **지도의 노드는 글뿐이다 (KAN-029).** 키워드는 글에 포인터를 올렸을 때만(터치는 첫 탭) 펼쳐진다.
 - **한 시리즈를 통째로 서로 잇지 않는다.** `order` 순 이웃 화만 잇고, 공유 태그는 **다른 시리즈끼리만**

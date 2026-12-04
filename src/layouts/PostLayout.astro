@@ -39,7 +39,6 @@ const banner =
     ? author.banner
     : null;
 const allPosts = await getCollection("posts", ({ data }) => !data.draft);
-const related = getRelatedPosts(post, allPosts);
 
 // ── P-08 시리즈 꼬리 ──
 // 편 목록 판 위에 손글씨 한 줄을 적고, 마지막 편에만 완결 도장을 찍는다 — 매 편 찍으면
@@ -48,6 +47,8 @@ const seriesPosts = getSeriesPosts(post, allPosts);
 // 글 머리의 시리즈 테이프. 꼬리의 편 목록은 2편부터 나오므로 1편뿐이면 갈 곳이 없어 링크를 안 건다.
 const badge = getSeriesBadge(post, allPosts);
 const hasSeries = seriesPosts.length > 1;
+// 편 목록이 있는 글에서는 같은 시리즈 글을 또 권하지 않고 다른 시리즈의 입구를 둔다.
+const related = getRelatedPosts(post, allPosts, { otherSeries: hasSeries });
 const isSeriesEnd = hasSeries && seriesPosts[seriesPosts.length - 1].id === post.id;
 
 const slug = post.id.replace(/\.(md|mdx)$/, "");
@@ -160,7 +161,7 @@ if (fs.existsSync(heroPath)) {
     <div class="post-author-card">
       <AuthorProfile authorId={author.id} />
     </div>
-    <RelatedPosts items={related} />
+    <RelatedPosts items={related} title={hasSeries ? "다른 시리즈의 글" : undefined} />
   </article>
 </BaseLayout>
 
@@ -249,6 +250,10 @@ if (fs.existsSync(heroPath)) {
   }
   .post-author-card {
     margin-top: var(--space-48);
+  }
+  /* 손그림 줄이 바로 아래 제목 글자에 닿아 보였다. 대담은 이 레이아웃을 안 쓰므로 그대로다. */
+  .post :global(.related-rule) {
+    margin-bottom: var(--space-16);
   }
 
   /* ── P-08 시리즈 꼬리 ── 판 위쪽 모서리에 테이프가 걸쳐서 그만큼 더 띄운다 */

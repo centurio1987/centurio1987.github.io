@@ -1,6 +1,6 @@
 {
   "next_id": 88,
-  "next_seq": 388,
+  "next_seq": 389,
   "cards": {
     "KAN-024": {
       "col": "backlog",
@@ -1564,12 +1564,12 @@
       "parent": "KAN-087-R0N7W2"
     },
     "KAN-087.4-RJDQH1": {
-      "col": "todo",
+      "col": "doing",
       "title": "4단계 시리즈 입구와 홈 — 시리즈 화면과 홈의 시리즈 서가를 만들고 최근 글 줄을 네 칸으로 나눈다",
       "verbatim": "",
       "생성": "ai",
       "최종": "ai",
-      "갱신": "2026-12-04",
+      "갱신": "2026-12-05",
       "title_hash": "ffa98b271163222930979c010aec44d5f0494307",
       "verbatim_hash": "da39a3ee5e6b4b0d3255bfef95601890afd80709",
       "short": "시리즈 입구",
@@ -1620,7 +1620,6 @@
     "KAN-065",
     "KAN-082-ER9NJ4",
     "KAN-083-1EEG2W",
-    "KAN-087.4-RJDQH1",
     "KAN-087.5-9HGF0A",
     "KAN-001",
     "KAN-002",
@@ -1701,9 +1700,20 @@
     "KAN-087-R0N7W2",
     "KAN-087.1-2BH79Q",
     "KAN-087.2-BDNC00",
-    "KAN-087.3-6T5JPS"
+    "KAN-087.3-6T5JPS",
+    "KAN-087.4-RJDQH1"
   ],
   "recent": [
+    {
+      "seq": 388,
+      "t": "2026-12-05T00:49",
+      "a": "ai",
+      "id": "KAN-087.4-RJDQH1",
+      "op": "move",
+      "w": "FYJ93K",
+      "from": "todo",
+      "to": "doing"
+    },
     {
       "seq": 387,
       "t": "2026-12-05T00:38",
@@ -2360,16 +2370,6 @@
       "w": "G6B22S",
       "from": "doing",
       "to": "review"
-    },
-    {
-      "seq": 340,
-      "t": "2026-08-31T15:19",
-      "a": "ai",
-      "id": "KAN-078-D44PD1",
-      "op": "move",
-      "w": "G6B22S",
-      "from": "backlog",
-      "to": "doing"
     }
   ],
   "waivers": [
