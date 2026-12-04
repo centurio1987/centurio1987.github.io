@@ -339,3 +339,5 @@
 {"seq": 333, "t": "2026-08-30T15:13", "a": "ai", "id": "KAN-077-RA2SYG", "op": "move", "w": "JJMGQR", "from": "todo", "to": "doing"}
 {"seq": 334, "t": "2026-08-30T15:51", "a": "ai", "id": "KAN-077-RA2SYG", "op": "move", "w": "JJMGQR", "from": "doing", "to": "review"}
 {"seq": 335, "t": "2026-08-30T21:06", "a": "ai", "id": "KAN-077-RA2SYG", "op": "move", "w": "JJMGQR", "from": "review", "to": "doing"}
+{"seq": 336, "t": "2026-08-30T21:46", "a": "ai", "id": "KAN-077-RA2SYG", "op": "move", "w": "JJMGQR", "from": "doing", "to": "review"}
+{"seq": 337, "t": "2026-08-31T14:53", "a": "ai", "id": "KAN-077-RA2SYG", "op": "move", "w": "JJMGQR", "from": "review", "to": "done"}
