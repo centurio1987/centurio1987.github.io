@@ -87,7 +87,7 @@ raws/<memo>.md   (user writes idea fragments)
 ```
 
 - `init-post` — skip the raws→draft pipeline: scaffold a ready-to-write post directly in `src/content/posts/` (`draft: true`).
-- Structured visuals are `viz` blocks implemented by the `image-maker` path (viz engine, `@centurio1987/bbangto-ui-visualization`) via `scripts/apply-viz.ts` → co-located `.tsx` (SSR static SVG) for inline and `scripts/render-viz.ts` → `public/images/<slug>/hero.webp` for hero. No ChatGPT/OpenAI image generation. `post-finalize` no longer generates images; it does tags, series links, and `<<meme:>>` delegation only.
+- Structured visuals are `viz` blocks implemented by the `image-maker` path (viz engine, `@centurio1987/bbangto-ui-visualization`) via `scripts/apply-viz.ts` → co-located `.tsx` (SSR static SVG). Post covers (`public/images/<slug>/hero.webp`, the link-preview image) are **not** `viz` blocks: write a short `coverTitle` in the frontmatter and run `bun run covers:build`. No ChatGPT/OpenAI image generation. `post-finalize` no longer generates images; it does tags, series links, and `<<meme:>>` delegation only.
 - `publish-post` does not edit any nav/sidebar config because the Astro collection auto-discovers posts.
 
 ### End-to-End Technical Article Publishing
@@ -126,7 +126,7 @@ The Claude role definitions under `.claude/agents/` map to these Codex responsib
 - `writing-reviewer`: judge persuasion, logic, structure, and house style without changing technical facts.
 - `quality-gate-checker`: enforce technical depth, completeness, multiple perspectives, accuracy, and build checks.
 - `react-sim-builder`: create co-located React simulations and verify type-check/build results.
-- `image-maker`: implement fenced `viz` specifications as structured visuals via the bbangto-ui-visualization viz engine (inline `.tsx` SSR SVG / hero webp); no ChatGPT image generation.
+- `image-maker`: implement fenced `viz` specifications as structured visuals via the bbangto-ui-visualization viz engine (inline `.tsx` SSR SVG); no ChatGPT image generation.
 - `git-shipper`: **retired.** Commits and pushes are never delegated — the acting session calls
   `scripts/git-commit-push.sh` directly. See `.claude/agents/git-shipper.md` for why.
 

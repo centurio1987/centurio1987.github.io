@@ -1,11 +1,12 @@
 ---
 name: make-image
 description: >
-  글에 들어갈 **구조형 시각물**(다이어그램·차트·인포그래픽·hero)을 유저의 디자인 시스템 패키지
+  글에 들어갈 **구조형 시각물**(다이어그램·차트·인포그래픽)을 유저의 디자인 시스템 패키지
   **@centurio1987/bbangto-ui-visualization** 컴포넌트로 직접 구현하는 스킬(구 이름 유지 — 실제로는 viz 엔진).
   본문의 펜스드 ```` ```viz``` ```` 명세 블록(JSON)을 `scripts/apply-viz.ts`로 처리한다:
   target:"inline"이면 co-located React 컴포넌트(.tsx)를 만들어 **SSR 정적 SVG**로 본문에 심고,
   target:"hero"이면 그 컴포넌트를 `scripts/render-viz.ts`(Playwright)로 래스터해 `public/images/<slug>/<name>.webp`를 만든다.
+  **글 표지(`hero.webp`)는 만들지 않는다** — 표지는 `bun run covers:build` 다.
   ChatGPT/OpenAI 이미지 생성을 쓰지 않는다. 규격·kind는 `assets/IMAGE_GUIDE.md`.
   "/make-image <파일>", "이 글 다이어그램 만들어줘", "비교/흐름 시각화해줘" 같은 표현에 반응한다.
 argument-hint: <article-file (viz 블록이 든 mdx)>
@@ -13,20 +14,20 @@ argument-hint: <article-file (viz 블록이 든 mdx)>
 
 # make-image 스킬 (viz 엔진)
 
-글의 **구조형 시각물**(다이어그램·차트·인포그래픽·hero)을 유저 디자인 시스템 패키지
+글의 **구조형 시각물**(다이어그램·차트·인포그래픽)을 유저 디자인 시스템 패키지
 `@centurio1987/bbangto-ui-visualization`의 headless React 컴포넌트로 구현한다. 래스터 생성을 ChatGPT에
 요청하지 않고 **코드로 직접 시각화**한다. 스타일은 블로그 전용 가이드(`src/lib/viz/blogVizStyleGuide.ts`)가
 주입한다(밝은 흙빛 배경 + 잉크 외곽선 + 역할색).
 
 > 렌더: 본문 다이어그램은 **client directive 없는 SSR 인라인 SVG**(무JS로 색이 칠해진다 — 전역 shim `src/styles/viz.css`).
-> hero/OG 래스터만 Playwright로 webp를 굽는다.
+> 그림 파일이 꼭 필요한 자리(`target:"hero"`)만 Playwright로 webp를 굽는다.
 
 ## 워크플로우 상의 위치
 
 ```
-tech-deepdive (구조형·hero 자리에 ```viz``` 명세 블록을 남김)
-  → [make-image: apply-viz.ts → inline은 .tsx+SSR SVG, hero는 render-viz.ts webp → 블록 치환 → 검증]
-  → (인터랙티브 시뮬은 react-sim, 실재 밈은 meme-inserter)
+tech-deepdive (구조형 자리에 ```viz``` 명세 블록을 남김)
+  → [make-image: apply-viz.ts → inline은 .tsx+SSR SVG → 블록 치환 → 검증]
+  → (인터랙티브 시뮬은 react-sim, 실재 밈은 meme-inserter, 글 표지는 ship-post 의 covers:build)
 ```
 
 ## 입력 / 출력 계약
@@ -34,9 +35,9 @@ tech-deepdive (구조형·hero 자리에 ```viz``` 명세 블록을 남김)
 - **입력**: 펜스드 ```` ```viz``` ```` 명세 블록(JSON)이 든 MDX 경로 + 글 slug.
 - **출력**:
   - `target:"inline"` → `src/components/posts/<slug>/<Name>.tsx` 생성 + MDX 상단 import 삽입 + 블록을 `<Name />`로 치환(무 client directive = SSR 정적 SVG).
-  - `target:"hero"` → `public/images/<slug>/<name>.webp` 생성. **이름이 `hero`면(표지) 블록을 지우고 본문에 아무것도 넣지 않는다.** 다른 이름이면 블록을 `![alt](/images/<slug>/<name>.webp)`로 치환.
+  - `target:"hero"` → `public/images/<slug>/<name>.webp` 생성 + 블록을 `![alt](/images/<slug>/<name>.webp)`로 치환. `name` 이 필요하다. **`hero` 는 글 표지 자리라 엔진이 만들지 않고 비0으로 끝난다.**
   - 잔존 `viz` 블록 0개(검사 통과).
-- **v1 지원 kind(6종)**: `ProcessSteps`(단계) · `Comparison`(비교) · `Flowchart`(흐름) · `Statistics`(수치) · `PosterHero`(hero, 로컬 kind) · `PosterEditorial`(패키지 원본 — hero로는 쓰지 마라, 긴 제목이 잘린다). 그 외/오타는 Zod 검증 실패로 명확히 보고. (`src/lib/viz/schema.ts`)
+- **v1 지원 kind(6종)**: `ProcessSteps`(단계) · `Comparison`(비교) · `Flowchart`(흐름) · `Statistics`(수치) · `PosterHero`(제목을 크게 쓴 판, 로컬 kind) · `PosterEditorial`(패키지 원본 — 긴 제목이 잘린다). 그 외/오타는 Zod 검증 실패로 명확히 보고. (`src/lib/viz/schema.ts`)
 
 ## viz 블록 문법
 
@@ -50,7 +51,7 @@ tech-deepdive (구조형·hero 자리에 ```viz``` 명세 블록을 남김)
 ```
 ````
 
-- `target` 생략 시 `"inline"`. 표지(링크 미리보기·RSS 그림)면 `"hero"` + `"name":"hero"`. 표지는 파일만 생기고 **본문에는 들어가지 않는다** — 본문에 넣으면 `scripts/check-post-markers.ts`가 막는다.
+- `target` 생략 시 `"inline"`. 표지(링크 미리보기 그림)는 `viz` 블록으로 만들지 않는다. 머리말 `coverTitle` 에 짧은 제목(세 줄, 한 줄 여덟 글자 안팎, 줄바꿈은 `\n`)을 적어 두면 `ship-post` 가 `bun run covers:build` 로 찍는다.
 - kind별 `data` 필수 필드는 `assets/IMAGE_GUIDE.md` 참조.
 - `alt`(접근성)·`caption`은 권장. `viewBox`·`size`(hero)는 선택.
 
@@ -74,7 +75,7 @@ bun scripts/apply-viz.ts <대상 MDX> [--slug <slug>] [--force]
   빌드·타입·눈대중 어느 것도 이걸 못 잡는다 — 실제로 KAN-016 이후 vpn-anatomy-7 에서 재발했다(R6).
 - **나머지 렌더 규격(`assets/IMAGE_GUIDE.md` R1~R5)은 실제 화면으로 확인한다.** 빌드 통과는 "그림이 읽힌다"를 보장하지 않는다.
   viewBox 폭 ≤ 620(글자 크기) · Flowchart 엣지 축정렬 + `routing:"straight"`(화살표가 노드를 관통·꺾임) ·
-  엣지 label 미렌더(정보는 노드 label로) · hero는 썸네일에서 제목이 읽히는 크기. 캡처 스니펫은 R5에 있다.
+  엣지 label 미렌더(정보는 노드 label로). 캡처 스니펫은 R5에 있다.
   → tauri-1·tauri-2에서 연속으로 지적받은 항목이다. **명세를 쓰는 시점에 지켜라.**
 
 ### 3. 종료 보고

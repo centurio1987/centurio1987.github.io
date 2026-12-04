@@ -66,6 +66,7 @@ category: <슬러그>                  # 필수. 아래 목록 중 하나
 tags: [..]                         # 선택 (post-finalize가 채울 수도 있음)
 series: <시리즈명>                  # 선택
 order: <숫자>                       # 선택 (시리즈 정렬용)
+coverTitle: "첫 줄\n둘째 줄"        # 선택. 표지에 크게 적는 짧은 제목 — 제목이 길면 적는다(세 줄, 한 줄 여덟 글자 안팎)
 draft: false                       # 발행이므로 false
 ---
 ```

@@ -77,7 +77,7 @@ research        → tech-deepdive   → review-post → review-writing → quali
 
 ### 2. 집필 + 외부 검토 — `tech-deepdive` (오케스트레이터 직접)
 - `Skill`로 `tech-deepdive` 호출(인자: **research가 만든 angle 경로**, skip 시엔 글감 메모 경로). 집필은 `_shared/STYLE_GUIDE.md` 문체를 따른다.
-- **시뮬·시각물 위탁**: 집필 중 시뮬이 필요하면 명세를 남겨 `react-sim-builder`(sonnet)에, 구조형 시각물·hero 대표 이미지는
+- **시뮬·시각물 위탁**: 집필 중 시뮬이 필요하면 명세를 남겨 `react-sim-builder`(sonnet)에, 구조형 시각물은
   ```viz``` 명세 블록을 남겨 `image-maker`(viz 엔진, sonnet)에 위탁한다(오케스트레이터가 `Agent`로 호출). 유저 디자인 시스템 패키지로 **직접 구현**하며 **ChatGPT 이미지 생성을 쓰지 않는다**.
 - **AUTO**: 단일/시리즈를 되묻지 않도록 오케스트레이터가 angle/메모를 읽고 **범위를 미리 정해** 지시한다
   (기본: 단일 종합 글. 여러 편 명시·분량 과다면 시리즈로 보고 **1편만**).
@@ -110,7 +110,7 @@ research        → tech-deepdive   → review-post → review-writing → quali
 ### 6. 태그·시리즈·밈 — `post-finalize` (오케스트레이터 직접)
 - `Skill`로 `post-finalize` 호출. 태그 추출, `<<meme:>>` 위탁, 레거시 마커 경고, 잔존 시리즈 섹션 제거.
   (시리즈 링크 본문 삽입은 KAN-042에서 폐지 — `PostNav`·`SeriesPanel` 이 자동 렌더한다.)
-  **이미지는 생성하지 않는다** — 구조형 시각물·hero는 이미 2단계(make-image = viz 엔진)에서 코드로 구현됐다. `OPENAI_API_KEY` 불요.
+  **이미지는 생성하지 않는다** — 구조형 시각물은 이미 2단계(make-image = viz 엔진)에서 코드로 구현됐고, 표지는 8단계(`ship-post`)에서 찍는다. `OPENAI_API_KEY` 불요.
 - MDX의 `import`/`<Comp/>` 블록과 frontmatter 보존 확인.
 
 ### 7. 정식 발행 — `publish-post` (오케스트레이터 직접)

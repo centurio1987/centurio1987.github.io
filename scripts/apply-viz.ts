@@ -7,10 +7,9 @@
  *                      + 블록을 <Name /> 로 치환 (client directive 없음 = SSR 정적 SVG)
  *  - target:"hero"   → 컴포넌트를 Playwright로 래스터해 public/images/<slug>/<name>.webp 생성
  *                      + 블록을 ![alt](경로) 로 치환   (hero 래스터는 render-viz.ts 위임)
- *                        **이름이 "hero" 인 것만 예외다** — 표지는 파일만 만들고 블록을 지운다.
- *                        표지는 글 제목을 크게 적은 그림이라, 본문에 넣으면 제목·요약 바로 밑에
- *                        같은 말이 한 번 더 나오고 첫 문단이 첫 화면 밖으로 밀린다(KAN-087 실측
- *                        31편 중 26편). 링크 미리보기·RSS 는 본문이 아니라 파일 경로로 찾는다.
+ *                        **이름이 "hero" 면(안 적어도 그렇다) 만들지 않고 멈춘다.** 그 자리는 글 표지이고
+ *                        표지는 `bun run covers:build` 가 사이트 부품으로 찍는다(KAN-083). 두 길로
+ *                        만들던 때는 27장이 두 가지 스타일과 세 가지 크기로 갈렸다.
  *
  * 규격: src/lib/viz/schema.ts (Zod, v1 5종). 스타일: src/lib/viz/blogVizStyleGuide.ts.
  * 렌더 색 바인딩: src/styles/viz.css(전역 shim).
@@ -105,7 +104,7 @@ ${body}
 `;
 }
 
-/** 링크 미리보기에 쓰는 표지의 파일 이름. `check-post-markers` 가 같은 이름을 본문에서 막는다. */
+/** 글 표지의 파일 이름. 표지는 여기서 안 만든다 — `scripts/build-covers.ts` 가 만든다. */
 const COVER_NAME = "hero";
 
 // ---------- MDX block regex ----------
@@ -160,15 +159,21 @@ async function main() {
     }
 
     if (spec.target === "hero") {
-      heroCount++;
-      const heroName = toPascal(spec.name ?? "hero")
+      const heroName = toPascal(spec.name ?? COVER_NAME)
         .replace(/([a-z0-9])([A-Z])/g, "$1-$2")
-        .toLowerCase(); // "hero", "cover" 등 파일명 안전화
+        .toLowerCase(); // 파일명 안전화
+      if (heroName === COVER_NAME) {
+        errors.push(
+          `${label}: 글 표지는 viz 블록으로 만들지 않는다. 이 블록을 지우고, 머리말의 coverTitle 에 짧은 제목을 ` +
+            `적은 뒤 \`bun run covers:build ${slug}\` 를 돌린다. 블록 유지.`,
+        );
+        continue;
+      }
+      heroCount++;
       const outRel = `public/images/${slug}/${heroName}.webp`;
       const { title } = a11yText(spec);
       const alt = spec.alt ?? spec.caption ?? title;
-      // 표지는 본문에 안 들어간다 — 빈 문자열이면 블록과 그 뒤 빈 줄을 함께 지운다(아래 적용부).
-      const mdImg = heroName === COVER_NAME ? "" : `![${alt}](/images/${slug}/${heroName}.webp)`;
+      const mdImg = `![${alt}](/images/${slug}/${heroName}.webp)`;
       if (args.dry) {
         heroCreated.push(`${outRel} [dry]`);
         replacements.push({ from: m[0], to: mdImg });
@@ -209,14 +214,7 @@ async function main() {
   }
 
   // apply block replacements
-  for (const r of replacements) {
-    if (r.to) {
-      body = body.replace(r.from, r.to);
-      continue;
-    }
-    const at = body.indexOf(r.from);
-    body = body.slice(0, at) + body.slice(at + r.from.length).replace(/^\n{1,2}/, "");
-  }
+  for (const r of replacements) body = body.replace(r.from, r.to);
 
   // insert new imports (dedup against whole file)
   const importsToAdd = newImports.filter((l) => !content.includes(l));

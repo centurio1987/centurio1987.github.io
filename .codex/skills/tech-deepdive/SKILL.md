@@ -71,16 +71,17 @@ raws/<메모>.md
 
 - 문체·깊이·구성은 위 "ORDER 원칙"과 `assets/SECTION_PATTERNS.md`를 따른다.
 - **시각자료는 종류별로 다른 경로에 위탁한다 — 집필은 "어디에 무엇이 필요한지"만 명세한다**:
-  - **구조형 시각물**(다이어그램·차트·인포그래픽 **그리고 hero 대표 이미지**): 펜스드 ```` ```viz``` ```` 명세 블록(JSON: `kind`+`data`+`caption`/`alt`, hero는 `target:"hero"`)만 남긴다.
-    viz 엔진이 이를 구현한다 — `scripts/apply-viz.ts`(inline → co-located `.tsx` **SSR 정적 SVG**), `scripts/render-viz.ts`(hero → `public/images/<slug>/hero.webp`).
+  - **구조형 시각물**(다이어그램·차트·인포그래픽): 펜스드 ```` ```viz``` ```` 명세 블록(JSON: `kind`+`data`+`caption`/`alt`)만 남긴다.
+    viz 엔진이 이를 구현한다 — `scripts/apply-viz.ts`(co-located `.tsx` **SSR 정적 SVG**).
     유저 디자인 시스템 패키지 `@centurio1987/bbangto-ui-visualization` 컴포넌트로 **직접 구현**하며 **ChatGPT/OpenAI 이미지 생성을 쓰지 않는다**. v1 kind·스키마: `src/lib/viz/schema.ts`.
   - **React 시뮬레이션**(움직여야 이해되는 것: 상태 변화·단계 진행·파라미터→결과): `assets/REACT_SIM_GUIDE.md` 규약대로
     **글마다 co-located `.tsx` 컴포넌트**(`src/components/posts/<slug>/<Name>.tsx`)를 만들어 MDX 상단에서 `import` 하고
     `<Name client:visible />`로 삽입한다(인라인 정의는 hydration 안 됨). 외부 라이브러리 금지(inline style),
     브라우저 API는 `useEffect`/`typeof window` 가드. draft 단계에서는 컴포넌트를 `src/components/posts/<draft-slug>/`에 두고
     발행 시 `publish-post`가 위치/슬러그를 정리한다.
-  - 마커는 충돌하지 않는다(```viz``` = 구조형/hero, `<Name client:visible />` = 인터랙티브 시뮬).
-  - **레거시 금지**: ```figure```·`[[[이미지 단서]]]`·`(( ))`는 은퇴했다 — 모두 ```viz``` 로 대체한다(자유 회화형 hero는 `PosterEditorial` 등 포스터 패턴으로).
+  - **글 표지**: 표지(링크 미리보기 그림)는 `viz` 블록으로 만들지 않는다. 머리말 `coverTitle` 에 짧은 제목(세 줄, 한 줄 여덟 글자 안팎, 줄바꿈은 `\n`)을 적어 두면 `ship-post` 가 `bun run covers:build` 로 찍는다.
+  - 마커는 충돌하지 않는다(```viz``` = 구조형, `<Name client:visible />` = 인터랙티브 시뮬).
+  - **레거시 금지**: ```figure```·`[[[이미지 단서]]]`·`(( ))`는 은퇴했다 — 모두 ```viz``` 로 대체한다.
 - frontmatter는 임시값으로 채우되 `src/content.config.ts` 스키마와 호환되게 둔다(정식화는 `publish-post`).
 
 ### 4. 외부 검토 (누락·모순·사실성)
@@ -106,7 +107,7 @@ bash .codex/skills/tech-deepdive/scripts/review-article.sh "draft/<stem>.mdx"
 - `assets/SECTION_PATTERNS.md` — 섹션 유형별 작성 메뉴(목적·필수요소·좋은예/나쁜예) = ORDER 다관점 체크리스트
 - `assets/REACT_SIM_GUIDE.md` — Astro MDX용 자급식 React 시뮬레이션 작성 규약
 - `src/lib/viz/schema.ts` — 구조형 시각물(```viz```) v1 kind·스키마 (viz 엔진이 구현, 집필은 ```viz``` 명세만 남기고 위탁)
-- 시각물 엔진(레포 루트): `scripts/apply-viz.ts`(inline → SSR 정적 SVG), `scripts/render-viz.ts`(hero → webp)
+- 시각물 엔진(레포 루트): `scripts/apply-viz.ts`(SSR 정적 SVG), 글 표지는 `scripts/build-covers.ts`
 - `scripts/review-article.sh` — codex/agy 외부 검토(누락·모순·사실성)
 
 ## 카테고리 슬러그 (frontmatter `category`)

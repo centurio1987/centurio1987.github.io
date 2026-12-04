@@ -306,9 +306,10 @@ raws/<memo>.md   (user writes idea fragments)
   → review-post   (5-axis Korean review: 맞춤법/개연성/테크니컬 라이팅/몰입도/AI 문체 잔존)
        AI 문체 등급이 C·D 면 authoring-kit:authoring-gate 로 넘긴다 — 보완 루프에
        수정률 상한·의미 보존 가드가 있다. **에이전트가 본문을 쓴 경우에만**
-  → make-image    (```viz``` blocks → bbangto-ui-visualization components; inline SVG + hero webp)
+  → make-image    (```viz``` blocks → bbangto-ui-visualization components; inline SVG)
   → post-finalize (tags, series links, <<meme:>> delegation, emoji→두들 마크 — NO image generation)
   → publish-post  → src/content/posts/<slug>.mdx  (sets Astro frontmatter, deletes draft)
+  → ship-post     (표지 covers:build → 빌드·게이트 → 커밋·푸시)
 ```
 
 심층 기술 글은 더 긴 경로를 탄다:
@@ -384,16 +385,17 @@ Wire-level 증거가 필요한 글(현재는 **VPN 해부 EP3~EP7**)은 캡처�
 
 ### Visuals: bbangto-ui-visualization (viz engine) — NOT ChatGPT
 
-All structured visuals (diagrams, charts, infographics, and the hero image) are **implemented directly in code** from the user's design-system package **`@centurio1987/bbangto-ui-visualization`** — the blog does **not** call ChatGPT/OpenAI for images (KAN-013).
+All structured visuals (diagrams, charts, infographics) are **implemented directly in code** from the user's design-system package **`@centurio1987/bbangto-ui-visualization`** — the blog does **not** call ChatGPT/OpenAI for images (KAN-013).
 
 - Authors leave a fenced ```` ```viz``` ```` block (JSON: `kind` + `data` + `caption`/`alt`). `make-image`/`image-maker` runs `scripts/apply-viz.ts`:
   - `target:"inline"` (default) → co-located `src/components/posts/<slug>/<Name>.tsx` (wraps a package component in `VizFigure`) + MDX import + `<Name />` — renders as **SSR static SVG, no hydration** (zero-JS paint via the global contract shim `src/styles/viz.css`).
-  - `target:"hero"` → `scripts/render-viz.ts` (SSR → Playwright → cwebp/sharp) writes `public/images/<slug>/hero.webp` (also the OG/series-thumbnail raster).
+  - `target:"hero"` + `name` → `scripts/render-viz.ts` writes `public/images/<slug>/<name>.webp` for the rare body image that must be a file. **`hero` 는 글 표지 자리라 엔진이 거절한다.**
+- **글 표지(`public/images/<slug>/hero.webp`, 링크 미리보기·RSS)는 `viz` 가 아니라 `bun run covers:build` 가 만든다 (KAN-083).** 사이트 부품(시리즈 테이프 · Jua 제목 · 저자 그림)으로 그린 판 `src/pages/design/cover/[slug].astro` 를 개발 서버로 열어 찍는다. 배포용 빌드에는 그 판이 없다. 셋만 기억하면 된다. ① 새로 적는 것은 머리말 `coverTitle` 하나다(세 줄, 한 줄 여덟 글자 안팎). 시리즈 · 편 · 저자는 머리말에서 나온다(`src/lib/cover.ts`). ② **표지에 총 편수가 있어서 새 편을 올리면 앞 편들의 표지가 낡는다.** 화면에는 안 보이므로 `bun run covers:build --check` 가 찾는다 — 만들 때 쓴 값을 그림 안(EXIF)에 적어 두고 지금 글과 견준다. `ship-post` 가 부른다. ③ **표지를 본문에 넣지 않는다** — 제목을 두 번 읽힌 뒤에야 첫 문단이 나온다. `check-post-markers.ts` 가 막는다.
 - v1 kinds (`src/lib/viz/schema.ts`, Zod): `ProcessSteps` · `Comparison` · `Flowchart` · `Statistics` · `PosterHero` · `PosterEditorial`. Blog style guide: `src/lib/viz/blogVizStyleGuide.ts` (bound to tokens + `design-concept/DIAGRAM_STYLE_GUIDE.md`).
-- **텍스트 넘침이 이 엔진의 고질병이다 (KAN-016 → 재발).** SVG `<text>` 는 리플로도 클리핑도 안 해서 긴 라벨이 **에러 없이** 밖으로 흘러 잘린다(빌드·타입 모두 초록). 그래서 자주 쓰는 kind 셋(`PosterHero` · `Comparison` · `ProcessSteps` = `LOCAL_VIZ_KINDS`)을 레포 로컬 구현으로 대체했고, **hero 는 반드시 `PosterHero`** 를 쓴다(패키지의 `PosterEditorial` 은 한 줄 `<text>` 라 한글 약 10자에서 조용히 잘린다).
+- **텍스트 넘침이 이 엔진의 고질병이다 (KAN-016 → 재발).** SVG `<text>` 는 리플로도 클리핑도 안 해서 긴 라벨이 **에러 없이** 밖으로 흘러 잘린다(빌드·타입 모두 초록). 그래서 자주 쓰는 kind 셋(`PosterHero` · `Comparison` · `ProcessSteps` = `LOCAL_VIZ_KINDS`)을 레포 로컬 구현으로 대체했다. 제목을 크게 쓴 판은 `PosterHero` 를 쓴다(패키지의 `PosterEditorial` 은 한 줄 `<text>` 라 한글 약 10자에서 조용히 잘린다).
   - **재발 방지는 권고가 아니라 `bun run viz:verify` 다** (`scripts/verify-viz.ts`). 비0으로 끝나면 그 그림은 못 나간다. 원인·로컬 구현의 계약(높이는 콘텐츠에서 되뽑고 저작 viewBox 는 폭만 계약)·래스터화 함정은 `.claude/skills/make-image/assets/IMAGE_GUIDE.md` R6.
 - **GitHub Packages**: the package lives on `npm.pkg.github.com`. Project `.npmrc` only maps the `@centurio1987` scope → auth comes from your **global `~/.npmrc`** `read:packages` token, so local dev needs **no per-project setup** (`bun install` just works). CI (`main.yml`, `packages: read`) writes the token to `~/.npmrc` before install (`PACKAGES_READ_TOKEN` PAT if set, else the workflow `GITHUB_TOKEN`). Verify inline paint over **`astro preview` (HTTP)**, not `file://`.
-- **Legacy (retired)**: `[[[…]]]`(OpenAI), ```figure```(make-image HTML templates), `(( ))`(mdx-concept-diagram) → all replaced by ```viz```. The deprecated stubs `scripts/generate-image.ts` / `render-image.ts` / `image-templates.ts` were removed in KAN-015 (viz engine is the only image path).
+- **Legacy (retired)**: `[[[…]]]`(OpenAI), ```figure```(make-image HTML templates), `(( ))`(mdx-concept-diagram) → all replaced by ```viz```. The deprecated stubs `scripts/generate-image.ts` / `render-image.ts` / `image-templates.ts` were removed in KAN-015.
 
 - `init-post` — skip the raws→draft pipeline: scaffold a ready-to-write post directly in `src/content/posts/` (draft:true).
 - `publish-post` does NOT edit any nav/sidebar config — the collection auto-discovers.

@@ -6,6 +6,7 @@ category: [skills|architecture|...]   # src/lib/categories.ts enum 중
 tags: []                              # 비워둠 — post-finalize가 채움
 # series: [시리즈명]                   # 시리즈일 때만
 # order: [1]                           # 시리즈일 때만
+# coverTitle: "[첫 줄]\n[둘째 줄]"      # 표지에 크게 적는 짧은 제목 — 제목이 길 때만
 draft: true
 ---
 
@@ -13,7 +14,8 @@ draft: true
   draft 단계 MDX. tech-deepdive 가 생성하고 publish-post 가 정식화한다.
   - 인터랙티브 시뮬: co-located .tsx 를 import 해서 <Comp client:visible /> 로 삽입(react-sim).
     (MDX 본문에 인라인으로 정의한 컴포넌트는 client:* 가 hydration 되지 않는다.)
-  - 구조형 시각물·hero: ```viz``` 명세 블록으로 남긴다 (make-image=viz 엔진이 코드로 구현). ChatGPT 이미지 생성 안 씀.
+  - 표지: 머리말 coverTitle 에 짧은 제목만 적는다(세 줄, 한 줄 여덟 글자 안팎). 그림은 ship-post 가 찍는다.
+  - 구조형 시각물: ```viz``` 명세 블록으로 남긴다 (make-image=viz 엔진이 코드로 구현). ChatGPT 이미지 생성 안 씀.
   아래 섹션은 메뉴다. 주제에 맞지 않는 조건부 섹션은 지우되 왜 뺐는지 메모를 남긴다.
 */}
 

@@ -4,7 +4,9 @@
 저작자는 본문에 ```` ```viz``` ```` 블록(JSON)을 남기고, `scripts/apply-viz.ts`가 이를 처리한다.
 
 - **inline**(기본): co-located `.tsx` → **SSR 정적 SVG**(무JS 페인트, 전역 shim `src/styles/viz.css`).
-- **hero**: 같은 컴포넌트를 `scripts/render-viz.ts`(Playwright)로 **webp 래스터**(OG·시리즈 썸네일용 실제 파일).
+- **hero**: 같은 컴포넌트를 `scripts/render-viz.ts`(Playwright)로 **webp 래스터**(본문에 그림 파일이 꼭 필요할 때만).
+
+표지(링크 미리보기 그림)는 `viz` 블록으로 만들지 않는다. 머리말 `coverTitle` 에 짧은 제목(세 줄, 한 줄 여덟 글자 안팎, 줄바꿈은 `\n`)을 적어 두면 `ship-post` 가 `bun run covers:build` 로 찍는다.
 
 스타일은 `src/lib/viz/blogVizStyleGuide.ts`(밝은 흙빛 배경 + 잉크 외곽선 + 역할색)가 주입한다. 디자인 원칙은
 `design-concept/DIAGRAM_STYLE_GUIDE.md`를 따른다: **관계가 주인공, 색은 의미(역할)만, 텍스트 최소화**.
@@ -22,7 +24,7 @@
 | `target` | | `"inline"`(기본) \| `"hero"` |
 | `caption` | | 그림 아래 캡션(figcaption) |
 | `alt` | | 접근성 대체텍스트(SVG `<title>`). 없으면 caption/title에서 유도 |
-| `name` | | 컴포넌트/파일명 힌트(hero면 보통 `"hero"`) |
+| `name` | | 컴포넌트/파일명 힌트. `target:"hero"` 면 꼭 적는다(`"hero"` 는 글 표지 자리라 안 받는다) |
 | `viewBox` | | 예 `"0 0 820 220"`. 생략 시 kind별 기본값 |
 
 > **`size`는 없다.** 스키마(`commonShape`)에 없어 Zod가 버린다. hero 픽셀 크기는 **`viewBox` × 2**로 정해진다
@@ -80,11 +82,11 @@ parallelogram · trapezoid · subroutine · doubleCircle · cube · component ·
 분기·판단 노드는 **`diamond`** 다. 마름모는 같은 bbox 의 사각형보다 쓸 수 있는 넓이가 훨씬 좁으니
 (가장 넓은 곳이 세로 중앙선 한 줄뿐) 라벨은 한 줄로 짧게 두고, 폭을 넉넉히 준다.
 
-### R4. hero는 `PosterHero`를 쓴다 — 제목·부제만 크게
+### R4. 제목을 크게 쓴 판은 `PosterHero`를 쓴다
 
-hero는 **링크 미리보기(OG)와 RSS에 쓰는 표지**다. **본문에는 넣지 않는다** — 제목과 요약 바로 밑에 같은 말이 그림으로
-한 번 더 나오고 첫 문단이 첫 화면 밖으로 밀린다(KAN-087). 작은 미리보기에서 읽히지 않는 글자는 없느니만 못하다.
-- **`PosterEditorial`을 hero로 쓰지 마라.** 패키지 구현이 `title`을 **줄바꿈 없는 단일 `<text fontSize=54>`**로
+**글 표지(`hero.webp`)는 이 엔진이 만들지 않는다**(KAN-083). 표지는 `bun run covers:build` 가 사이트 부품으로 찍고,
+본문에는 안 들어간다. 여기는 본문 안에 포스터 판이 필요할 때의 규격이다.
+- **`PosterEditorial`로 긴 제목을 쓰지 마라.** 패키지 구현이 `title`을 **줄바꿈 없는 단일 `<text fontSize=54>`**로
   그려서, 폭을 넘는 제목은 경고 없이 오른쪽이 **잘린다**(한글 약 10자가 한계, `subtitle`·`items`도 같다).
   로컬 kind `PosterHero`(`src/lib/viz/PosterHero.tsx`)가 자동 줄바꿈 + 자동 크기 맞춤으로 이 문제를 없앤다.
 - `viewBox`는 `"0 0 600 338"` 안팎(래스터는 deviceScaleFactor 2로 1200x676 = OG 규격).
@@ -169,19 +171,19 @@ bun run viz:verify vpn-anatomy-7 --base http://localhost:4323
 ```
 - `mode`: `"cards"`(기본) \| `"isotype"` \| `"mosaic"` \| `"waffle"`. `value`는 숫자/문자열, `unit`/`delta`/`count` 선택.
 
-### 5. `PosterHero` — hero 대표 이미지 (로컬 kind, **hero는 이걸 쓴다**)
+### 5. `PosterHero` — 제목을 크게 쓴 판 (로컬 kind)
 ```json
-{ "kind":"PosterHero", "target":"hero", "name":"hero",
+{ "kind":"PosterHero", "target":"hero", "name":"auth-map",
   "alt":"로그인 뒤의 지형도",
   "data": { "eyebrow":"AUTH 해부 · EP1", "title":"로그인 화면 뒤에 숨은 지형도", "subtitle":"인증과 인가의 경계" } }
 ```
-- `target:"hero"`로 써서 `public/images/<slug>/hero.webp`를 만든다(링크 미리보기 + RSS). 블록은 본문에서 사라진다.
+- `public/images/<slug>/auth-map.webp` 가 생기고 블록이 그 그림으로 바뀐다. 글 표지가 아니다.
 - 제목이 길면 **어절 경계에서 자동으로 줄바꿈**하고(균형 줄바꿈), 줄 수와 지면 높이에 맞춰 글자 크기를
   후보 사다리(64→28)에서 자동으로 낮춘다. 부제까지 지면 안에 드는지 함께 본다 — **잘리지 않는다.**
 - 선택 필드: `maxTitleLines`(기본 3, 1~4) · `maxSubtitleLines`(기본 2, 1~3).
 - 구현은 `src/lib/viz/PosterHero.tsx`(패키지 아님). `render-viz`/`apply-viz`의 KIND 맵에 등록돼 있다.
 
-### 5-1. `PosterEditorial` — 패키지 원본 포스터 (**hero로 쓰지 마라**)
+### 5-1. `PosterEditorial` — 패키지 원본 포스터 (긴 글에 쓰지 마라)
 `items` 목록 지면이 필요할 때만 쓴다. `title`/`subtitle`/`items` 모두 **줄바꿈도 말줄임도 없이** 한 줄로
 그려져 폭을 넘으면 잘린다(한글 약 10자). 자세한 건 R4.
 
@@ -200,7 +202,7 @@ bun run viz:verify vpn-anatomy-7 --base http://localhost:4323
 ## 출력·참조 경로 (Astro)
 
 - inline 컴포넌트: `src/components/posts/<slug>/<Name>.tsx`, MDX import `../../components/posts/<slug>/<Name>`.
-- hero 래스터: `public/images/<slug>/hero.webp`. 본문에서 참조하지 않는다(`PostLayout`·`feed.ts`가 경로로 찾는다).
+- 래스터: `public/images/<slug>/<name>.webp`. `hero.webp` 는 글 표지 자리이고 `bun run covers:build` 만 쓴다(`PostLayout`·`feed.ts`가 경로로 찾는다).
 - `<slug>`: 입력 파일 stem에서 `.md`/`.mdx`·`-draft` 제거.
 
 ## 검증 (필수)
@@ -209,7 +211,7 @@ bun run viz:verify vpn-anatomy-7 --base http://localhost:4323
 2. `bun run build` — 전체 빌드(단일 JSX 오류가 사이트 전체를 깬다).
 3. 인라인 SVG 색 페인트는 **`astro preview`(HTTP)** 로 확인. `file://`는 외부 스타일시트 quirk로 색이 안 칠해져 보이니 판단 근거로 쓰지 않는다.
 
-## 사전 요건 (hero 래스터, 발행 시점 로컬만)
+## 사전 요건 (래스터, 발행 시점 로컬만)
 
 - `bun add -d playwright` + `bunx playwright install chromium`.
 - webp 변환: `cwebp`(libwebp) 또는 `sharp`.

@@ -74,12 +74,13 @@ Skill(authoring-kit:authoring-write) --spec tech-deepdive --voice <위에서 고
 
 | 마커 | 무엇 | 위탁처 |
 | --- | --- | --- |
-| ` ```viz ` | 구조형 시각물 — 다이어그램·차트·인포그래픽 **그리고 hero**(`target:"hero"`) | `make-image` |
+| ` ```viz ` | 구조형 시각물 — 다이어그램·차트·인포그래픽 | `make-image` |
+| 머리말 `coverTitle` | 글 표지(링크 미리보기 그림)에 크게 적는 짧은 제목. 세 줄, 한 줄 여덟 글자 안팎이고 줄바꿈은 `\n` 이다. 시리즈 · 편 · 저자는 머리말에서 가져간다 | `ship-post`(`bun run covers:build`) |
 | `<Name client:visible />` | 움직여야 이해되는 것 — 상태 변화·단계 진행·파라미터→결과 | `react-sim` |
 | `<<meme: … >>` | 실재 밈 | `meme-inserter` |
 | `<Mark name="…" />` | 낱개 기호 — 문장 안의 판정·강조 | **위탁 없음. 집필이 그 자리에서 바로 적는다** |
 
-네 마커는 서로 충돌하지 않는다. `viz` 블록은 JSON(`kind` + `data` + `caption`/`alt`)이고,
+본문 마커 넷은 서로 충돌하지 않는다. `viz` 블록은 JSON(`kind` + `data` + `caption`/`alt`)이고,
 시뮬은 컴포넌트명·조작 파라미터·관찰 대상·교육 목표를 명세로 남긴다.
 `make-image` 는 디자인 시스템 컴포넌트로 **직접 구현**한다 — 이미지 생성 모델을 쓰지 않는다.
 
@@ -104,7 +105,7 @@ Skill(authoring-kit:authoring-write) --spec tech-deepdive --voice <위에서 고
   `자주 틀리는 포인트 ( → 교정)` 처럼 구멍이 난다. 제목에서는 기호 대신 말로 쓴다.
 
 **레거시 마커는 은퇴했다** — ` ```figure `·`[[[이미지 단서]]]`·`(( ))` 를 쓰지 않는다.
-전부 ` ```viz ` 로 대체한다(자유 회화형 hero 는 `PosterEditorial` 등 포스터 패턴).
+전부 ` ```viz ` 로 대체한다. 표지는 `viz` 로도 만들지 않는다 — 엔진이 거절한다.
 
 **`[diagram: …]` 같은 텍스트 표시자만 남기면 미완성이다.** 위탁했으면 실제로 렌더된
 결과가 본문에 들어와야 집필이 끝난 것이다.

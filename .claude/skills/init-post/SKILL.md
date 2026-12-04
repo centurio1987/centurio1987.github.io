@@ -37,7 +37,7 @@ disable-model-invocation: true
    draft: true
    ---
 
-   <!-- 여기부터 본문을 작성하세요. 다이어그램·차트·hero 가 필요하면 ```viz``` 명세 블록으로 적어두면
+   <!-- 여기부터 본문을 작성하세요. 다이어그램·차트가 필요하면 ```viz``` 명세 블록으로 적어두면
         make-image(viz 엔진, bbangto-ui-visualization)가 코드로 구현합니다. kind: ProcessSteps/Comparison/Flowchart/Statistics/PosterEditorial. -->
    ```
 

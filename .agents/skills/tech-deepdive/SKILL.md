@@ -80,10 +80,11 @@ research → ~/blog-research/wiki/angles/<slug>.md   (자료 수집·ingest 완�
 - **시각자료는 종류별로 다른 경로에 위탁한다 — 집필은 "어디에 무엇이 필요한지"만 명세한다**:
   - **React 시뮬레이션**(움직여야 이해되는 것: 상태 변화·단계 진행·파라미터→결과): 시뮬 명세(컴포넌트명·조작 파라미터·관찰 대상·교육 목표)를
     남겨 **`react-sim`(react-sim-builder, sonnet)에 위탁**한다. 규약·실제 `.tsx` 작성·타입검증은 `react-sim`이 소유한다(가이드: `react-sim/assets/REACT_SIM_GUIDE.md`).
-  - **구조형 시각물**(다이어그램·차트·인포그래픽 **그리고 hero 대표 이미지**): 펜스드 ```` ```viz``` ```` 명세 블록(JSON: `kind`+`data`+`caption`/`alt`, hero는 `target:"hero"`)을
+  - **구조형 시각물**(다이어그램·차트·인포그래픽): 펜스드 ```` ```viz``` ```` 명세 블록(JSON: `kind`+`data`+`caption`/`alt`)을
     남겨 **`make-image`(viz 엔진, image-maker, sonnet)에 위탁**한다. 유저 디자인 시스템 패키지 컴포넌트로 **직접 구현**하며 **ChatGPT 이미지 생성을 쓰지 않는다**. kind·규격: `make-image/assets/IMAGE_GUIDE.md`.
-  - 마커는 충돌하지 않는다(```viz``` = 구조형/hero, `<Name client:visible />` = 인터랙티브 시뮬, `<<meme: …>>` = 실재 밈).
-  - **레거시 금지**: ```figure```·`[[[이미지 단서]]]`·`(( ))`는 은퇴했다 — 모두 ```viz``` 로 대체한다(자유 회화형 hero는 `PosterEditorial` 등 포스터 패턴으로).
+  - **글 표지**: 표지(링크 미리보기 그림)는 `viz` 블록으로 만들지 않는다. 머리말 `coverTitle` 에 짧은 제목(세 줄, 한 줄 여덟 글자 안팎, 줄바꿈은 `\n`)을 적어 두면 `ship-post` 가 `bun run covers:build` 로 찍는다.
+  - 마커는 충돌하지 않는다(```viz``` = 구조형, `<Name client:visible />` = 인터랙티브 시뮬, `<<meme: …>>` = 실재 밈).
+  - **레거시 금지**: ```figure```·`[[[이미지 단서]]]`·`(( ))`는 은퇴했다 — 모두 ```viz``` 로 대체한다.
 - frontmatter는 임시값으로 채우되 `src/content.config.ts` 스키마와 호환되게 둔다(정식화는 `publish-post`).
 - draft 단계 컴포넌트는 `src/components/posts/<draft-slug>/`에 두고 발행 시 `publish-post`가 위치/슬러그를 정리한다.
 

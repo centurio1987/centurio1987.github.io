@@ -1,10 +1,10 @@
 # Diagram Style Guide v0.2
 
-> 적용 대상: 본문 ```` ```viz``` ```` 블록 → **@centurio1987/bbangto-ui-visualization** 컴포넌트(코드로 구현하는 다이어그램·차트·인포그래픽·hero).
+> 적용 대상: 본문 ```` ```viz``` ```` 블록 → **@centurio1987/bbangto-ui-visualization** 컴포넌트(코드로 구현하는 다이어그램·차트·인포그래픽). 글 표지는 대상이 아니다 — `DESIGN_CONCEPT.md` 「글 표지」.
 > 기준 문서: `design-concept/DESIGN_CONCEPT.md` v0.3 · 스타일가이드 구현: `src/lib/viz/blogVizStyleGuide.ts` · kind 규격: `.claude/skills/make-image/assets/IMAGE_GUIDE.md`.
 > 목표: **엄밀한 구조를 밝고 손맛 있는 표면으로 설명한다.**
 
-viz 시각물은 일반 일러스트가 아니라, 글의 논리 구조를 독자가 빠르게 잡도록 돕는 설명 장치다. `make-image`(viz 엔진)가 ```viz``` 블록을 유저 디자인 시스템 패키지 컴포넌트로 구현한다: 본문은 **SSR 정적 SVG**(무JS 페인트), hero는 **webp 래스터**. **ChatGPT 이미지 생성을 쓰지 않는다**(KAN-013). 아래 §1~§6 디자인 원칙은 `blogVizStyleGuide`(색·폰트)와 kind 선택의 기준이다.
+viz 시각물은 일반 일러스트가 아니라, 글의 논리 구조를 독자가 빠르게 잡도록 돕는 설명 장치다. `make-image`(viz 엔진)가 ```viz``` 블록을 유저 디자인 시스템 패키지 컴포넌트로 구현한다: 본문에는 **SSR 정적 SVG**(무JS 페인트)로 들어간다. **ChatGPT 이미지 생성을 쓰지 않는다**(KAN-013). 아래 §1~§6 디자인 원칙은 `blogVizStyleGuide`(색·폰트)와 kind 선택의 기준이다.
 
 ---
 
@@ -108,7 +108,7 @@ Aggregate, Entity, Value Object, Policy 같은 도메인 구성요소를 보여�
 ```
 ````
 
-- `target:"inline"`(기본) → co-located `.tsx`(SSR 정적 SVG). `target:"hero"` → `public/images/<slug>/hero.webp`.
+- `target:"inline"`(기본) → co-located `.tsx`(SSR 정적 SVG). 그림 파일이 꼭 필요하면 `target:"hero"` + `name` → `public/images/<slug>/<name>.webp`.
 - 텍스트 최소화, 핵심 흐름은 좌→우. kind별 `data` 규격은 `IMAGE_GUIDE.md`.
 - 색은 `blogVizStyleGuide`가 자동 주입한다(아래 §2 역할 팔레트). 블록에서 색을 직접 지정하지 않는다.
 
@@ -123,7 +123,7 @@ Aggregate, Entity, Value Object, Policy 같은 도메인 구성요소를 보여�
 | 절차·단계 | `ProcessSteps` | horizontal/vertical/zigzag |
 | 좌우 비교 | `Comparison` | split/magnitude |
 | 수치·지표 | `Statistics` | cards/isotype/… |
-| hero 대표 이미지 | `PosterEditorial` | `target:"hero"` → webp |
+| 글 표지(링크 미리보기) | 없음 | `viz` 로 만들지 않는다 — 머리말 `coverTitle` + `bun run covers:build` |
 
 색·폰트는 `blogVizStyleGuide`가 주입하므로(§2 팔레트, ink 외곽선, Gowun Dodum/Space Mono) 블록에서 지정하지 않는다.
 ~65종 나머지 kind는 후속 확장(패키지에는 C4·ERDiagram·SequenceDiagram·Timeline 등도 있다).

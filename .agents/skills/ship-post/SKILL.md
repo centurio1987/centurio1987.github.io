@@ -32,6 +32,8 @@ git 처리는 직접 하지 않고 **git-shipper(haiku)** 가 공유 가드 스�
 
 ### 1. 최종 재검증
 - **미처리 마커 하드 게이트**: `bun scripts/check-post-markers.ts` 실행 → 발행 글에 `[[[…]]]`·```viz```·```figure```·`<<meme:` 잔존이 있으면 **종료코드 1**. 실패면 **push로 넘어가지 않고** 처리(구조형은 make-image, 밈은 meme-inserter, 레거시는 viz로 대체/제거) 후 재검증. (CI `main.yml`도 동일 가드를 build 전에 돌린다.)
+- **글 표지 만들기**: `bun run covers:build` 실행 → 낡았거나 없는 표지(`public/images/<slug>/hero.webp`)를 찍는다. 2편째부터는 시리즈 글을 저절로 찾지만, **시리즈의 첫 편이나 시리즈가 아닌 글은 `bun run covers:build <slug>` 로 이름을 적어야** 생긴다. 제목이 세 줄을 넘으면 멈추고 머리말 `coverTitle` 을 적으라고 알린다. **새 편을 올리면 앞 편들의 표지도 함께 바뀐다** — 표지에 총 편수(`03/07`)가 있어서다. 바뀐 그림을 전부 커밋 경로에 넣는다.
+- **표지 하드 게이트**: `bun run covers:build --check` 실행 → 시리즈 이름 · 편 · 총 편수 · 제목 · 저자가 지금 글과 다른 표지가 있으면 **종료코드 1**. 표지는 링크 미리보기와 RSS 에만 나와서 사이트를 열어 봐도 안 보인다.
 - **`bun run build`** 실행 → 회귀 없이 통과하는지 확인(JSX/MDX 오류 1건이 전체 빌드를 깬다). 실패면 멈추고 원인 보고.
 - **링크/이미지 재검증**:
   - 참조 이미지 경로가 실제로 존재하는지, co-located `.tsx` import 경로가 발행 위치 기준으로 맞는지.
@@ -43,7 +45,7 @@ git 처리는 직접 하지 않고 **git-shipper(haiku)** 가 공유 가드 스�
 ### 2. commit & push (git-shipper / haiku)
 `git-shipper` 서브에이전트(haiku)에 위임한다. git-shipper는 직접 git을 쓰지 않고 **`scripts/git-commit-push.sh`만** 호출한다. 인자:
 - `--repo <블로그 레포 경로>` · `--branch main` · `--message "post: <slug> 발행"`
-- `--` 뒤에 **이번 글 관련 경로만**: `src/content/posts/<slug>.mdx`, `src/components/posts/<slug>/`, `public/images/<slug>/`. **전체 add 금지**.
+- `--` 뒤에 **이번 글 관련 경로만**: `src/content/posts/<slug>.mdx`, `src/components/posts/<slug>/`, `public/images/<slug>/`, 그리고 표지가 바뀐 같은 시리즈 글의 `public/images/<다른 편>/hero.webp`. **전체 add 금지**.
 - 가드(브랜치 일치·secret·대용량·`pull --rebase`·`--force` 금지)는 스크립트가 적용. 자동 모드면 실제 push까지.
 - 스크립트가 비0으로 끝나면 멈추고 원인(브랜치 불일치/secret/충돌 등)을 보고(자동 롤백 안 함).
 

@@ -30,7 +30,7 @@ AI로 밈을 **생성**하지 않는다. 브라우저 MCP(aside)로 Pinterest를
 | 마커 | 담당 스킬 | 용도 |
 |------|-----------|------|
 | `<<meme: 힌트>>` | **meme-inserter (이 스킬)** | 실재 인터넷 밈 사진·움짤 |
-| ` ```viz``` ` | make-image (viz 엔진) | 다이어그램·차트·인포그래픽·hero (bbangto-ui-visualization) |
+| ` ```viz``` ` | make-image (viz 엔진) | 다이어그램·차트·인포그래픽 (bbangto-ui-visualization) |
 | `<Name client:visible />` | react-sim | 인터랙티브 시뮬레이션 |
 | ~~`(( ))`·`[[[ ]]]`·```figure```~~ | (은퇴) | 모두 ```viz``` 로 대체 |
 

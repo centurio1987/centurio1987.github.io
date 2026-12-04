@@ -4,7 +4,7 @@ description: >
   작성된 Astro 포스트(또는 draft) 파일을 받아 사후처리하는 스킬.
   본문에서 핵심 키워드를 추출해 frontmatter `tags`에 넣고,
   frontmatter `series` 가 있으면 같은 시리즈 다른 글의 링크 목록을 본문 하단에 삽입한다.
-  모든 구조형 시각물(다이어그램·차트·인포그래픽·hero)은 집필 단계에서 ```` ```viz``` ```` 블록으로 남겨
+  모든 구조형 시각물(다이어그램·차트·인포그래픽)은 집필 단계에서 ```` ```viz``` ```` 블록으로 남겨
   **viz 엔진(`scripts/apply-viz.ts`)이 이미 구현**하므로, 이 스킬은 이미지를 생성하지 않는다.
   잔존한 레거시 마커(`[[[...]]]`·```figure```·`(( ))`)를 만나면 경고만 한다.
   "/post-finalize <파일경로>", "이 글 후처리해줘", "포스트 마무리해줘",
@@ -98,4 +98,4 @@ frontmatter + 본문을 합쳐 원본 경로에 덮어쓴다. 결과를 짧게 �
 
 ## 참조 파일
 
-- 시각물 엔진(레포 루트): `scripts/apply-viz.ts`(inline → co-located `.tsx` SSR 정적 SVG), `scripts/render-viz.ts`(hero → webp), 스키마 `src/lib/viz/schema.ts`
+- 시각물 엔진(레포 루트): `scripts/apply-viz.ts`(inline → co-located `.tsx` SSR 정적 SVG), `scripts/render-viz.ts`(그림 파일), 글 표지는 `bun run covers:build`, 스키마 `src/lib/viz/schema.ts`

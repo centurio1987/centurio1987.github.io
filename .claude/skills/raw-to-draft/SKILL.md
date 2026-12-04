@@ -127,7 +127,7 @@ python3 .claude/skills/meme-inserter/scripts/find_markers.py "<대상 파일>"
 
 ### 6. 다른 마커는 보존
 
-- ` ```viz``` ` (구조형 시각물·hero) → **손대지 않는다.** `make-image`(viz 엔진, bbangto-ui-visualization) 담당.
+- ` ```viz``` ` (구조형 시각물) → **손대지 않는다.** `make-image`(viz 엔진, bbangto-ui-visualization) 담당.
 - `<Name client:visible />` (인터랙티브 시뮬) → 손대지 않는다. `react-sim` 담당.
 - 레거시 마커(`[[[...]]]`·`(( ))`·```figure```)가 있으면 손대지 않되, 새로 만들지 말 것 — 은퇴했다(모두 ```viz```로).
 
@@ -181,6 +181,6 @@ python3 .claude/skills/meme-inserter/scripts/find_markers.py "<대상 파일>"
   `ppangto` voice(`usage: preserve`)로 부른다 — 면제 선언이 등급에서 빠진다.
 - `publish-post` — draft → `src/content/posts/` 정식 발행(`draft:false`)
 - `post-finalize` — 발행물 태그·밈(이미지 생성 없음. 시리즈 링크 삽입은 폐지)
-- `make-image` — ```viz``` 구조형 시각물·hero(bbangto-ui-visualization)
+- `make-image` — ```viz``` 구조형 시각물(bbangto-ui-visualization)
 - `meme-inserter` — `<<meme:>>` 실제 밈 삽입(이 스킬이 위탁)
 - `seal-raws` — 처리 끝난 raws 원본을 `raws/committed/` 로 봉인

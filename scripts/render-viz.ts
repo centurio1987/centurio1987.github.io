@@ -2,7 +2,8 @@
 /**
  * render-viz — bbangto-ui-visualization 컴포넌트를 래스터(webp)로 굽는다.
  *
- * hero / OG / 썸네일처럼 "실제 이미지 파일"이 필요한 자리에서 쓴다.
+ * 본문에 "실제 이미지 파일"이 필요한 자리에서 쓴다. 글 표지(링크 미리보기)는 여기가 아니라
+ * `bun run covers:build` 다.
  * 본문 인라인 다이어그램은 래스터가 필요 없다(그건 apply-viz가 SSR 인라인 SVG로 처리).
  *
  * 파이프라인: React 컴포넌트 → react-dom/server(renderToStaticMarkup)
@@ -10,7 +11,7 @@
  *   → Playwright(chromium) 스크린샷(PNG) → cwebp/sharp 로 webp.
  *
  * 사용:
- *   bun scripts/render-viz.ts --spec '<viz-json>' --out public/images/<slug>/hero.webp [--force]
+ *   bun scripts/render-viz.ts --spec '<viz-json>' --out public/images/<slug>/<name>.webp [--force]
  *
  * 사전 요건(발행 시점 로컬): playwright chromium + cwebp(libwebp) 또는 sharp.
  *   CI(astro build)는 커밋된 webp만 소비하므로 이 스크립트를 실행하지 않는다.
