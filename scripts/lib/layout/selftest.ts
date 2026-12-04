@@ -4,7 +4,7 @@
  * 이 게이트는 측정이 0건이면 통과한다. 그런데 선택자가 빗나가거나 측정 함수가 조용히 빈
  * 배열을 돌려주면 그것도 0건이다 — 죽은 게이트와 깨끗한 사이트가 화면에서 같은 모양이 된다.
  * 그래서 매 실행 첫머리에 실제 지면 하나를 열고 `main` 을 픽스처로 갈아 끼운 뒤, 깨끗한 상태
- * (잡음 0 이어야 한다)와 고장 다섯을 차례로 돌린다. 진짜 글을 쓰지 않는 이유는 글이 고쳐지거나
+ * (잡음 0 이어야 한다)와 고장들을 차례로 돌린다. 진짜 글을 쓰지 않는 이유는 글이 고쳐지거나
  * 도식이 사라져도 이 검사가 안 흔들려야 하기 때문이다. 지면 하나를 빌리는 것은 사이트의 실제
  * CSS·서체 배관 위에서 재야 칸 판정이 의미가 있어서다.
  */
@@ -27,9 +27,21 @@ const preHtml =(lines: string[], cls = "astro-code github-light code-diagram", s
   lines.map((l) => `<span class="line"><span>${l}</span></span>`).join("\n") +
   `</code></pre>`;
 
-export const FIXTURE_CLEAN = `<article class="prose"><p>layout 자가검사 픽스처</p>${preHtml(DIAGRAM)}</article>`;
+/** 물면 안 되는 자리 — 대비·낱말·키보드 축이 이것들을 물면 잡음이다(각 축 모듈의 「빼는 것」). */
+const ALLOWED = [
+  // 일부러 한 글자씩 채우는 칸
+  `<div style="width:80px;word-break:break-all">암호문조각암호문조각암호문조각</div>`,
+  // 낱말이 칸보다 길어 어떻게 해도 한 줄에 안 들어가는 자리
+  `<div style="width:64px;word-break:keep-all;overflow-wrap:break-word">칸보다훨씬긴낱말하나</div>`,
+  // 키보드로 들어갈 수 있는 가로 스크롤 칸
+  `<div style="width:240px;overflow-x:auto" role="region" aria-label="표" tabindex="0"><div style="width:900px">넓은 표</div></div>`,
+].join("");
 
-export type Fault = { name: string; html: string; css?: string; viewport?: "mobile"; expect: "overflow" | "grid" | "font" | "unwrapped" | "jog" };
+export const FIXTURE_CLEAN =
+  `<article class="prose" style="color:#20264a;background:#fff"><p>layout 자가검사 픽스처</p>` +
+  `${ALLOWED}${preHtml(DIAGRAM)}</article>`;
+
+export type Fault = { name: string; html: string; css?: string; viewport?: "mobile"; expect: "overflow" | "grid" | "font" | "unwrapped" | "jog" | "contrast" | "words" | "keyboard" };
 
 export const FAULTS: Fault[] = [
   {
@@ -62,5 +74,27 @@ export const FAULTS: Fault[] = [
     html: `<article class="prose"><p style="font-family:'Layout Gate Fault'">가</p></article>`,
     css: "@font-face { font-family: 'Layout Gate Fault'; src: url('/fonts/__layout-gate-missing__.woff2') format('woff2'); }",
     expect: "font",
+  },
+  {
+    name: "글자를 바탕에 묻히는 회색으로 쓴다 (옛 --ink-3 이 크림 바탕에서 4.01:1 이었다)",
+    html: `<article class="prose"><p style="color:#6f7390;background:#f3eee4">날짜와 설명</p></article>`,
+    expect: "contrast",
+  },
+  {
+    name: "글자에 투명도를 걸어 흐리게 한다 (시리즈 테이프의 SER. 가 그랬다)",
+    html: `<article class="prose"><p style="color:#745208;background:#f0dca8"><span style="opacity:.5">흐린 머리말</span></p></article>`,
+    expect: "contrast",
+  },
+  {
+    name: "낱말 단위 줄바꿈이 빠진다 (body 에 keep-all 이 없던 모양)",
+    html: `<article class="prose"><p style="word-break:normal;width:150px">줄바꿈규칙이 빠지면 한국어낱말이 아무데서나 갈라집니다</p></article>`,
+    viewport: "mobile",
+    expect: "words",
+  },
+  {
+    name: "넓은 표를 tabindex 없이 스크롤 칸에 넣는다 (rehype-wrap-tables 가 그랬다)",
+    html: `<article class="prose"><div class="table-wrap" style="width:240px;overflow-x:auto"><table style="width:900px"><tbody><tr><td>하나</td><td>둘</td></tr></tbody></table></div></article>`,
+    viewport: "mobile",
+    expect: "keyboard",
   },
 ];
