@@ -53,9 +53,11 @@ generated post images.
 Posts are markdown in `src/content/posts/`. Frontmatter schema lives in `src/content.config.ts`
 (Zod) — read it there rather than trusting a copy.
 
-**Authors**: `tony` (빵관 토니, 사람) · `ppangto` (빵토 연구원, AI 완전 집필). Author appears in post meta, post lists, and as a profile card (`AuthorProfile.astro`) at the bottom of every post.
+**Authors**: `ppangto` (빵관 토니, 사람. 스키마 기본값) · `ppangtolab-researcher` · `ppangtolab-prof` · `ppangtolab-teacher` (빵토랩 연구원 · 교수님 · 선생님, AI 완전 집필). AI 가 쓴 글에는 `author` 를 꼭 적는다 — 비우면 사람 이름으로 나간다. Author appears in post meta, post lists, and as a profile card (`AuthorProfile.astro`) at the bottom of every post.
 
-**저자 그림은 마스터 하나에서 두 벌로 굽는다** — 원본은 전부 `design-concept/authors/`(배포 안 함)에 있고, `public/images/authors/`엔 구운 결과물만 남는다. 얼굴 샷 `<id>.webp`(프로필 카드 104px 원 · 목록 22px)는 `scripts/make-author-face.ts`, 전신 컷아웃 `<id>-full.webp`(푸터 라인업)는 `scripts/extract-author-cutout.ts`가 만든다. 셋 다 **배경을 오려낸 투명 webp**라 어느 지면의 종이색 위에도 그대로 앉는다(`.ap-avatar`가 `--paper`를 깐다) — 마스터마다 배경이 크림/흰색/투명으로 갈리는데 그걸 그대로 두면 원 네 개의 바탕색이 미묘하게 어긋난다. **전신샷을 아바타로 돌려 쓰지 마라**(원 안에서 얼굴이 20px로 줄어 누가 누군지 안 보인다). 얼굴 크롭 자리 네 개가 `make-author-face.ts`의 표 하나에 모여 있는 이유는 한 명만 따로 자르면 목록에서 얼굴 크기가 제각각이 되기 때문이고, `bgTol`은 눈대중이 아니라 마스터마다 잰 값이다(흰 볼털 하이라이트가 흰 배경과 같은 255까지 올라가서 넓히면 fill이 볼을 뚫는다 — `extract-author-cutout.ts` (D) 절과 같은 함정). 얼굴 샷을 다시 구우면 **`make-author-avatars.ts`로 64px 사본까지** 다시 굽는다. 근거와 재생성 명령은 `DECO_KIT.md` 8절. If the author has `isAI: true`, an AI banner (`AiBanner.astro`, image at `public/images/authors/ai-banner.webp`) renders at the top of the post — AI가 완전 집필한 글은 frontmatter에 `author: ppangto`만 지정하면 된다.
+**저자 그림은 마스터 하나에서 두 벌로 굽는다** — 원본은 전부 `design-concept/authors/`(배포 안 함)에 있고, `public/images/authors/`엔 구운 결과물만 남는다. 얼굴 샷 `<id>.webp`(프로필 카드 104px 원 · 목록 22px)는 `scripts/make-author-face.ts`, 전신 컷아웃 `<id>-full.webp`(푸터 라인업)는 `scripts/extract-author-cutout.ts`가 만든다. 셋 다 **배경을 오려낸 투명 webp**라 어느 지면의 종이색 위에도 그대로 앉는다(`.ap-avatar`가 `--paper`를 깐다) — 마스터마다 배경이 크림/흰색/투명으로 갈리는데 그걸 그대로 두면 원 네 개의 바탕색이 미묘하게 어긋난다. **전신샷을 아바타로 돌려 쓰지 마라**(원 안에서 얼굴이 20px로 줄어 누가 누군지 안 보인다). 얼굴 크롭 자리 네 개가 `make-author-face.ts`의 표 하나에 모여 있는 이유는 한 명만 따로 자르면 목록에서 얼굴 크기가 제각각이 되기 때문이고, `bgTol`은 눈대중이 아니라 마스터마다 잰 값이다(흰 볼털 하이라이트가 흰 배경과 같은 255까지 올라가서 넓히면 fill이 볼을 뚫는다 — `extract-author-cutout.ts` (D) 절과 같은 함정). 얼굴 샷을 다시 구우면 **`make-author-avatars.ts`로 64px 사본까지** 다시 굽는다. 글 표지에 서는 큰 전신 그림(`design-concept/authors/cover-<id>.webp`)도 같은 원본에서 오린다. 근거와 재생성 명령은 `DECO_KIT.md` 8절.
+
+**글머리 저자 배너도 원본에서 굽는다** — 저자가 `isAI: true` 면 `AiBanner.astro` 가 글 맨 위에 배너를 놓는다. 원본은 `design-concept/authors/*banner-master.webp`, 배포하는 두 크기(800 · 1248px)는 `make-author-avatars.ts` 가 만들고, 폭 표는 `src/lib/authorBanner.ts` 하나다(굽는 쪽 · `srcset` · 미리 부르기가 함께 읽는다 — 어긋나면 그림을 두 번 받는데 화면에는 표시가 안 난다). 배너가 글 상세의 첫 화면에서 가장 큰 그림이라 이것만 미리 부른다.
 
 **Series patterns** (모든 포스트에 자동 적용, `src/lib/seriesNav.ts`가 단일 소스):
 - `PostNav.astro` — 이전화/다음화 카드. 시리즈 글은 `order` 기준 EP 네비게이션, 그 외는 발행일 기준.
@@ -255,9 +257,10 @@ Space Mono 쪽에 남는다(13px 실측 7.97px, 본문 서체 공백의 2.3배) 
 ① **새 글자가 코드블록에 들어오면 `fonts:build` 뒤 `build` 를 한 번 더** 돈다 — 굽기는 `dist/` 에서
 글자를 모으고, 구운 파일은 다음 빌드에서야 `dist/` 로 간다. ② 상자 선이 든 코드블록은 **줄을 접지
 않는다**(`src/lib/shiki-diagram-blocks.mjs` — `wrap: true` 의 예외). ③ `layout:verify` 는 전 지면을
-데스크톱·모바일로 열어 **지면 넘침 · 칸 · 도식(접힘·꺾인 세로선)** 셋을 본다 —
-`talk-crdt-room-optimization` 이 모바일 779px · 도식 전부 어긋난 채로 빌드·타입·토큰·폭 게이트를 다
-통과했던 자리다. 브라우저가 필요해 CI 밖이고, `ship-post` 와 `talk-ingest` 의 확인 단계가 부른다.
+데스크톱·모바일로 열어 여섯을 본다 — **지면 넘침 · 칸 · 도식(접힘·꺾인 세로선) · 글자 대비(4.5:1) · 줄 끝에서
+갈린 한글 낱말 · 키보드로 못 들어가는 스크롤 칸.** 앞의 셋은 `talk-crdt-room-optimization` 이 모바일 779px ·
+도식 전부 어긋난 채로, 뒤의 셋은 37개 지면이 대비 미달 1,030곳 · 갈린 낱말 9,970곳인 채로(KAN-087)
+빌드·타입·토큰·폭 게이트를 다 통과했던 자리다. 브라우저가 필요해 CI 밖이고, `ship-post` 와 `talk-ingest` 의 확인 단계가 부른다.
 
 **데코 키트** — 마스킹테이프·스티커·두들·포스트잇을 부품(`src/components/deco/`)과 적용 패턴으로
 굳힌 **선택 레이어**. 부품 목록·지면별 강도·굳힌 판단·실측 좌표는 **`deco-kit` 스킬**에 있다 —

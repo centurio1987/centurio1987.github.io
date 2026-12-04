@@ -101,7 +101,7 @@ export default function PkceFlowStepper() {
     background: disabled ? IDLE : PANEL,
     // `#a9a294`(비활성 글자) → --ink-muted. KAN-072 배치6 S13 이 「최근접 --ink-3 이
     // Δ74.8 로 멀다」며 판정 대기로 뒀는데, 그 뒤 --ink-muted(#a59c8b)가 서면서 Δ11.5 가
-    // 됐다. 역할도 같다(비활성 글자). 유저 판정 2026-08-29 — DESIGN_CONCEPT.md:85 가
+    // 됐다. 역할도 같다(비활성 글자). 유저 판정 2026-08-29 — DESIGN_CONCEPT.md 「본문 강조 · 상태」가
     // 「셋을 한 값으로 모으는 것은 별도 판정」이라 남겨 둔 자리 중 하나를 닫은 것이다.
     color: disabled ? "var(--ink-muted)" : INK,
     cursor: disabled ? "default" : "pointer",

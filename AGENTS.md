@@ -52,8 +52,9 @@ Astro static site. Source lives entirely under `src/`; `public/` is served at th
     global.css           # base styles, fonts (Jua/Gowun Dodum/Gaegu/Space Mono/JetBrains Mono), sketch underline
   layouts/               # BaseLayout, PostLayout
   components/            # Header, Footer, PostList, CategoryBadge, Logo
-    motifs/              # hand-drawn SVGs: Sparkle, Squiggle, Mascot
-  pages/                 # index, posts/index, posts/[...slug], categories/[category], 404
+    motifs/              # hand-drawn SVGs: Sparkle, Squiggle
+    series/              # SeriesTape, SeriesPanel (post tail), SeriesShelfCard (home)
+  pages/                 # index, posts/index, posts/[...slug], series/index, categories/[category], graph, 404
 /public/                 # favicon, generated post images (/images/<slug>/*.webp)
 /raws/                   # USER-authored idea fragments (input to writing workflow)
 /draft/                  # scaffolds + in-progress posts (pre-publish)

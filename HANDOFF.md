@@ -85,7 +85,8 @@ git config --unset core.hooksPath                     # 없어진 .githooks 를 
 - 「할 일」 칸에는 시작 전 카드 넷이 있습니다: `KAN-048`(좋아요 기능), `KAN-065`(2절로 필요 없어짐),
   `KAN-082-ER9NJ4`(실시간 동기화 서버 상태 대담 — 리서치와 준비 노트
   `raws/talks/_prep/realtime-sync-server-state.md` 는 끝났고, 남은 것은 대화 → export → `talk-ingest`),
-  `KAN-083-1EEG2W`(hero 그림 27장 다시 굽기).
+  `KAN-083-1EEG2W`(hero 그림 27장 다시 굽기 — 2026-12 에 `KAN-087-R0N7W2` 의 하위 카드로 옮겨 표지 27장을
+  새로 만들었습니다).
 
 ## 다른 머신에서 이어 가는 법
 

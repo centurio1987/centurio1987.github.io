@@ -99,7 +99,7 @@ python3 ${CLAUDE_PLUGIN_ROOT}/scripts/authoring.py resolve \
 bun run talk:build <slug>     # → src/content/posts/talk-<slug>.mdx
 bun run talk:verify           # 3계층이 어긋나지 않았는지
 bun run build                 # 실제로 렌더되는지
-bun run layout:verify         # 화면에 들어오는지 · 코드블록이 칸에 서는지
+bun run layout:verify         # 화면에 들어오는지 · 코드블록이 칸에 서는지 · 글자가 읽히는지
 bun scripts/check-post-markers.ts
 bun scripts/check-emphasis.ts && bun scripts/check-emphasis.ts --dist
 ```

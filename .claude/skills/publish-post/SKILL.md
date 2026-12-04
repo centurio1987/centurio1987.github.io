@@ -87,7 +87,7 @@ draft frontmatter에 `category` 가 이미 있으면 재사용하고, 없거나 
 | id | 누구 | 언제 |
 | --- | --- | --- |
 | `ppangto` | 빵관 토니 (사람) | 사람이 직접 쓴 개인 회고·에세이·사이트 공지 |
-| `ppangto` | 빵토 연구원 (AI) | AI가 완전 집필한 기술 심층 시리즈 (기본값에 가장 가깝다) |
+| `ppangtolab-researcher` | 빵토랩 연구원 (AI) | AI가 완전 집필한 기술 심층 시리즈 (가장 자주 쓴다) |
 | `ppangtolab-prof` | 빵토랩 교수님 (AI) | 폭신 대담 |
 | `ppangtolab-teacher` | 빵토랩 선생님 (AI) | 자료구조·알고리즘 강의 톤 |
 
@@ -95,7 +95,7 @@ draft frontmatter에 `category` 가 이미 있으면 재사용하고, 없거나 
 - 없으면: **시리즈 글이면 선수 편의 `author` 를 따라간다**
   (`grep -H "^author:" src/content/posts/*.mdx` — `-h` 로 훑으면 순서가 어긋나 오독하기 쉽다).
 - 시리즈가 아니고 판단이 서지 않으면 **추정하지 말고 사용자에게 묻는다.**
-- **"○○의 해부" 같은 제목 패턴은 저자 단서가 아니다** — `ppangto` 와 `ppangtolab-teacher` 가 모두 쓴다.
+- **"○○의 해부" 같은 제목 패턴은 저자 단서가 아니다** — `ppangtolab-researcher` 와 `ppangtolab-teacher` 가 모두 쓴다.
 
 ### 5. 발행 전 확인
 
