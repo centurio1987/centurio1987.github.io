@@ -31,7 +31,7 @@ const probe = () => {
       if (new Set([...r.getClientRects()].map((q) => Math.round(q.top))).size > 1) broken++;
     }
   }
-  const toc = [...document.querySelectorAll(".post-toc, .post-toc button, .post-toc summary")]
+  const toc = [...document.querySelectorAll(".post-toc, .toc-tab")]
     .some((e) => e.getClientRects().length && getComputedStyle(e).visibility !== "hidden");
   return {
     first: first ? Math.round(first.getBoundingClientRect().top + scrollY) : null,
