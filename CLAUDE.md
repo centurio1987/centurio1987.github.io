@@ -9,7 +9,7 @@ A writing-focused personal blog (빵관 토니 — "Serious Work, Joyful Wit"), 
 ## Commands
 
 CI uses **Bun**; locally either works. Standard Astro scripts (`dev`/`build`/`preview`) plus
-repo-specific ones (`viz:verify`·`deco:verify`·`tokens:verify`·`layout:verify`·`graph:*`·`gen:motion`·`fonts:build`) — see `package.json`.
+repo-specific ones (`viz:verify`·`deco:verify`·`tokens:verify`·`layout:verify`·`gen:motion`·`fonts:build`) — see `package.json`.
 
 **본문 서체는 자체 호스팅이고 굵기 단을 직접 굽는다 (KAN-080).** `bun run fonts:build` 가
 `scripts/build-fonts.ts` 로 Gowun Dodum 500·700 을 만들고 **빌드된 지면이 쓰는 글자로**
@@ -27,7 +27,7 @@ No test suite. Verify by building (`build`) and previewing.
 `process.exit(1)`. 파일 수는 규약이 아니다:
 
 - **판정 축이 하나면 단일 파일**이다 — `verify-viz`·`verify-deco`·`verify-widths`·
-  `verify-talk`·`verify-graph` 다섯이 그렇다.
+  `verify-talk` 넷이 그렇다.
 - **축이 여럿이면 진입점 하나 + `scripts/lib/<게이트명>/` 의 축 모듈**이다.
   **규약은 전부 진입점이 지고 축 모듈은 판정만 돌려준다.** `verify-tokens` 가 그 첫 사례다
   (색·fallback·문서 규칙 셋을 병렬로 저작했고, 자가검사·베이스라인·예외 표가 축과 독립된
@@ -91,29 +91,20 @@ L3 발행물 src/content/posts/talk-<slug>.mdx         파생물. 손으로 고�
 
 Posts are **auto-discovered** — no sidebar/nav registration needed. A post's URL is `/posts/<file-slug>`; categories list at `/categories/<slug>`. `draft: true` hides a post from listings.
 
-### Graph data (연관 글 · /graph 글 지도)
+### 연관 글 · `/graph` 글 지도
 
-연관 글 섹션과 `/graph` 탐색기는 graphify 지식그래프가 떠받친다. 파이프라인 전체 절차·근거·
-실측값·함정은 **`graph-pipeline` 스킬**에 있다 — 그래프를 재생성하거나 자동 갱신 훅·증분 캐시·
-검증·`/graph` 뷰 규약을 손보기 전에 반드시 그 스킬을 읽어라. 아래는 어겨서는 안 되는 것만 남긴 것이다.
+둘 다 `astro build` 가 글에서 바로 계산한다. **커밋하는 데이터 파일도 갱신 절차도 없다** — 새 글은
+다음 빌드에 저절로 들어온다. 예전에는 graphify(LLM 지식그래프 추출기)가 만든 JSON 을 커밋해 썼는데,
+갱신 한 번이 수십 분이고 실패하면 새 글이 지도에서 빠져서 2026-12-04 에 걷어냈다. **LLM 추출을 다시
+넣지 마라.**
 
-- **Contract**: CI/`astro build` never runs graphify — it only imports the committed
-  `src/data/graph.json` (via `src/lib/graph.ts`). 파일이 없어도 빌드는 통과한다: 연관 글은
-  frontmatter 기준(`src/lib/related.ts`)으로, `/graph`는 평범한 글 목록으로 degrade 한다.
-  graphify 의 markdown 추출은 LLM 기반이라 **CI에는 절대 들어가지 않는다.**
-- **재생성은 main 워크트리에서만** (KAN-046). 발행(ship-post)은 그래프를 건드리지 않는다.
-  `refresh-graph.sh`가 브랜치·워크트리를 가드한다(`ALLOW_GRAPH_REFRESH_NON_MAIN=1`로만 우회).
-- **`graphify-out/cache/semantic/` 를 절대 gitignore 하지 마라.** 증분 추출의 상태가 여기 하나뿐이다.
-  지우면 매 실행이 전량 재추출(24편 기준 1.26M in / 40~60분)로 조용히 되돌아간다.
-- **`manifest.json` 은 커밋하지 않는다.** 빈 채로 존재하기만 해도 삭제 감지가 죽어 **지운 글의
-  노드가 그래프에 영원히 남는다.**
-- **`--out .` 을 항상 붙인다.** 빼면 `src/content/posts/` 안에 써서 콘텐츠 디렉터리를 오염시킨다.
-- **검증은 `bun run graph:verify` 하나로 한다.** 손으로 세지 말 것 — 비0으로 끝나면 그 graph.json은 버린다.
-- 폐기할 때는 **먼저 뭐가 바뀌었는지 보고** 되돌린다 — 손수정이 섞여 있으면 같이 날아간다.
-  ```bash
-  git diff --name-only graphify-out/ src/data/graph.json   # 확인 먼저
-  git checkout -- graphify-out/ src/data/graph.json
-  ```
+- **신호는 셋이다** — 본문 링크(`src/lib/graph.ts` 의 `outgoingLinks`) · frontmatter `tags` · `series`.
+  연관 글 순위는 `src/lib/related.ts`, 지도의 선은 `src/pages/graph.astro`, 렌더·인터랙션은
+  `src/components/graph/GraphExplorer.tsx` 다.
+- **글을 지도에서 잇고 싶으면 본문에 `/posts/<slug>` 링크를 걸거나 태그를 맞춘다.** 손볼 데이터가 따로 없다.
+- **지도의 노드는 글뿐이다 (KAN-029).** 키워드는 글에 포인터를 올렸을 때만(터치는 첫 탭) 펼쳐진다.
+- **한 시리즈를 통째로 서로 잇지 않는다.** `order` 순 이웃 화만 잇고, 공유 태그는 **다른 시리즈끼리만**
+  센다 — 시리즈 글은 `VPN` 같은 태그를 전 편이 공유해서 안 거르면 지도가 뭉개진다.
 
 ### RSS 피드 (KAN-047)
 

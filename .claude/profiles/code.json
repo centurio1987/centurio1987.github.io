@@ -3,7 +3,6 @@
 
   "skillOverrides": {
     "react-sim": "user-invocable-only",
-    "graph-pipeline": "user-invocable-only",
     "rss-feeds": "user-invocable-only",
     "ship-post": "user-invocable-only",
     "convert-images-webp": "off",
@@ -21,7 +20,6 @@
     "review-writing": "off",
     "tech-deepdive": "off",
 
-    "graphify": "on",
     "review-plan": "on",
     "process-order": "on",
     "manage-kanban": "user-invocable-only",

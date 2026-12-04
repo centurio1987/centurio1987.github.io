@@ -1,8 +1,8 @@
 # HANDOFF — 블로그 저장소 인수인계
 
 다른 머신에서 새 세션을 열었을 때 이 파일 하나로 이어 갈 수 있게 적은 문서입니다.
-지금 붙잡고 있는 일은 둘입니다. 칸반 진행 중 칸의 초안 다섯 편이 플롯 고르기 단계에서 멈춰 있고,
-11월 6일에 글 지도(graphify 지식그래프) 자동 갱신이 실패해 그래프가 낡은 채로 남아 있습니다.
+지금 붙잡고 있는 일은 하나입니다. 칸반 진행 중 칸의 초안 다섯 편이 플롯 고르기 단계에서 멈춰 있습니다.
+11월 6일에 실패했던 글 지도 자동 갱신은 2026-12-04 에 graphify 를 통째로 걷어내면서 없어진 일이 됐습니다(2절).
 
 - 기준 시각: 2026-11-25 KST
 - 브랜치: `main` (원격 `origin/main` 과 맞춘 뒤 이 파일을 올렸습니다)
@@ -58,63 +58,31 @@
 - 다섯 편 각각 어느 플롯으로 갈지.
 - 넉 달 넘게 멈춘 카드라서, 계속 진행 중 칸에 둘지 백로그로 돌릴지. 칸 이동은 `manage-kanban` 스킬로 합니다.
 
-## 2. 글 지도 자동 갱신 실패 (2026-11-06 14:41)
+## 2. graphify 를 걷어냈습니다 (2026-12-04)
 
-### 목표
+주인 지시는 「graphify 걷어내라. 모든 부분에 있어서 병목이다」였습니다. `graphify-out/` · `src/data/graph.json` ·
+`.githooks/` · `graph:*` 명령 · `graph-pipeline` 스킬을 지웠습니다. 연관 글과 `/graph` 글 지도는 남아 있고,
+`astro build` 가 본문 링크 · 태그 · 시리즈로 바로 계산합니다. 다시 돌릴 갱신 작업은 없습니다.
 
-`src/data/graph.json` 이 지금 글 34편을 모두 반영하고 `bun run graph:verify` 가 0 으로 끝나면 됩니다.
-보드 「할 일」 칸의 `KAN-065`(「문체 스윕 후 graph:refresh 1회 (graph.json 라벨 낡음)」)도 같은 실행으로 끝납니다.
+### 맥(`/Users/centurio/centurio1987.github.io`)에서 처음 받을 때 한 번만
 
-### 지금 상태
+맥에는 11월 6일 실패 산출물이 커밋되지 않은 채 남아 있어서, 그대로 `git pull` 하면 지워진 파일과 부딪혀 멈춥니다.
+버려도 되는 실패 산출물이지만 지우기 전에 목록부터 봅니다.
 
-`71135ef` 커밋 직후 `post-commit` 갈고리(git 커밋 때 자동으로 도는 스크립트)가 자동 갱신을 돌렸고 실패했습니다.
-
-- 로그 `graphify-out/logs/autorefresh-20261106T142436.log` 기준: 의미 추출 37조각 중 32조각이
-  `claude -p exited 1` 로 실패했습니다. 오류 메시지는 비어 있어서 **원인은 확인 안 됨**입니다.
-- 결과로 `graphify-out/graph.json` 이 274노드짜리 부분 그래프가 됐고, 시맨틱 캐시(`graphify-out/cache/semantic/`)
-  54건이 지워지고 7건이 새로 생겼습니다. `src/data/graph.json` 은 검증에서 걸러져 바뀌지 않았습니다.
-- `graph-pipeline` 스킬의 규칙상 「`n/m semantic chunk(s) failed` 가 뜨면 그 자체로 폐기」 대상입니다.
-  그래서 이 실패 산출물은 **커밋하지 않았습니다.** 원격의 `graphify-out/` 은 실패 전 상태(2026-07-29 갱신분)입니다.
-
-### 다음 할 일
-
-다른 머신에서 이어 갈 때는 실패 산출물이 없으니 4번부터 하면 됩니다.
-
-1. (이 머신에서만) 바뀐 파일부터 확인합니다.
-   ```bash
-   git diff --name-only graphify-out/ src/data/graph.json
-   ```
-2. (이 머신에서만) 실패 산출물만 있는 것을 확인한 뒤 되돌립니다.
-   ```bash
-   git checkout -- graphify-out/ src/data/graph.json
-   git clean -n graphify-out/cache/semantic/   # 새로 생긴 캐시 7건 목록부터 봅니다
-   ```
-3. (이 머신에서만) 실패 표식을 지워 재시도를 엽니다. `rm graphify-out/.autorefresh/failed-posts-tree`
-4. `main` 워크트리에서 수동으로 다시 돌립니다. 40~60분 걸리고 조각마다 `claude -p` 를 띄웁니다.
-   ```bash
-   bun run graph:refresh
-   bun run graph:verify
-   ```
-5. 검증이 0 으로 끝나면 `graphify-out/` 과 `src/data/graph.json` 만 커밋합니다.
-   비0 이면 그 결과는 버립니다.
-
-### 이미 정한 것 (`CLAUDE.md`, `graph-pipeline` 스킬)
-
-- 재생성은 `main` 워크트리에서만 합니다. CI 는 graphify 를 돌리지 않습니다.
-- `--out .` 을 항상 붙입니다(`refresh-graph.sh` 가 붙여 줍니다).
-- `graphify-out/cache/semantic/` 은 gitignore 하지 않고, `graphify-out/manifest.json` 은 커밋하지 않습니다.
-
-### 주인에게 물어야 할 것
-
-- `claude -p` 가 왜 32조각에서 멈췄는지는 확인 안 됨입니다. 다시 돌리기 전에 원인을 볼지,
-  그냥 다시 돌려 볼지 정해야 합니다.
+```bash
+git status --short graphify-out src/data/graph.json   # 이 둘 말고 다른 것이 없는지 봅니다
+git checkout -- graphify-out src/data/graph.json
+git pull --ff-only
+rm -rf graphify-out                                   # 로그 · 백업 · 예약 표식(커밋 안 되던 파일)
+git config --unset core.hooksPath                     # 없어진 .githooks 를 가리키는 설정
+```
 
 ## 3. 그 밖에 알아 둘 것
 
 - 브랜치 `centurio1987/kan-008` 의 마지막 커밋 `d47ea55`(같은 브랜치의 KAN-024 카드 추가를
   되돌린 커밋)는 2026-11-26 원격 `origin/centurio1987/kan-008` 에 올렸습니다. `KAN-008` 은 이미 완료 칸이고
   그 글 네 편은 `main` 에 들어와 있어서 진행 중 작업으로 보지 않았습니다. 이 브랜치를 남길지 지울지는 주인 판단입니다.
-- 「할 일」 칸에는 시작 전 카드 넷이 있습니다: `KAN-048`(좋아요 기능), `KAN-065`(위 2절),
+- 「할 일」 칸에는 시작 전 카드 넷이 있습니다: `KAN-048`(좋아요 기능), `KAN-065`(2절로 필요 없어짐),
   `KAN-082-ER9NJ4`(실시간 동기화 서버 상태 대담 — 리서치와 준비 노트
   `raws/talks/_prep/realtime-sync-server-state.md` 는 끝났고, 남은 것은 대화 → export → `talk-ingest`),
   `KAN-083-1EEG2W`(hero 그림 27장 다시 굽기).
@@ -124,10 +92,9 @@
 ```bash
 git fetch && git switch main && git pull --ff-only
 bun install
-bun run graph:hooks      # 클론마다 한 번. 자동 갱신 갈고리를 연결합니다
 ```
 
-- 설치: `bun`, 글 지도를 다시 만들 때는 `graphify` CLI 와 `claude` CLI.
+- 설치: `bun`.
 - 비공개 패키지 `@centurio1987/bbangto-ui-visualization` 이 GitHub Packages 에 있어서,
   전역 `~/.npmrc` 에 `read:packages` 권한 토큰이 있어야 `bun install` 이 됩니다(값은 여기 적지 않습니다).
   CI 는 `PACKAGES_READ_TOKEN` 시크릿을 씁니다.
@@ -136,10 +103,7 @@ bun run graph:hooks      # 클론마다 한 번. 자동 갱신 갈고리를 연�
 
 ### 이 머신에만 있고 원격에 없는 것
 
-- 커밋하지 않은 실패 산출물: `graphify-out/graph.json`, `graphify-out/.graphify_analysis.json`,
-  `graphify-out/.graphify_semantic_marker`, `graphify-out/cache/semantic/` 의 삭제 54건·추가 7건(2절).
-- gitignore 된 자동 갱신 상태: `graphify-out/.autorefresh/`(예약 표식 `pending` 2026-10-23 · 실패 표식),
-  `graphify-out/logs/`, 실패 직전 백업 `graphify-out/2026-11-06/`.
+- 커밋하지 않은 graphify 실패 산출물과 로그. 버릴 것이라 2절 명령으로 지웁니다.
 - 세션 기록: `~/.claude/projects/-Users-centurio-centurio1987-github-io/`.
 - 글감 리서치 저장소 `~/blog-research/` 는 별도 저장소입니다.
 

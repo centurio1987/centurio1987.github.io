@@ -61,7 +61,7 @@ jobs:
         # that name; the StyleGuide export of the same name was removed in KAN-071).
         # CI regenerates it and fails if it drifts from the commit —
         # catching a bumped core/tokens/catalog version or an edited style guide that wasn't
-        # re-generated. No LLM → CI-safe (unlike viz/graphify extraction, which stays out of CI).
+        # re-generated. No LLM → CI-safe.
         run: |
           bun run gen:motion
           git diff --exit-code -- src/styles/motion.css \

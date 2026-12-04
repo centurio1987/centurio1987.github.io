@@ -1,9 +1,9 @@
-// 연관 글 하이브리드 랭킹: graphify 엣지 + frontmatter(series/tags/category) 시그널.
+// 연관 글 랭킹: 본문 링크 + frontmatter(series/tags/category) 시그널.
 import type { CollectionEntry } from "astro:content";
-import { getPostPair } from "./graph";
+import { outgoingLinks } from "./graph";
 
 export interface RelatedReason {
-  type: "series" | "concept" | "tag" | "category" | "recent";
+  type: "series" | "tag" | "category" | "recent";
   label: string;
 }
 
@@ -22,11 +22,13 @@ export function getRelatedPosts(
 ): RelatedItem[] {
   const cur = current.data;
   const candidates = allPosts.filter((p) => p.id !== current.id);
+  const linksFromCurrent = outgoingLinks(current);
 
   const scored = candidates.map((p) => {
     const d = p.data;
-    const pair = getPostPair(current.id, p.id);
-    const graphScore = pair?.score ?? 0;
+    // 방향은 안 따진다 — 어느 쪽이 걸었든 두 글은 이어져 있다.
+    const linkCount =
+      (linksFromCurrent.get(p.id) ?? 0) + (outgoingLinks(p).get(current.id) ?? 0);
     const sharedTags = d.tags.filter((t) => cur.tags.includes(t));
     const sameSeries = !!cur.series && d.series === cur.series;
     const adjacent =
@@ -38,21 +40,19 @@ export function getRelatedPosts(
     const score =
       (sameSeries ? 3.0 : 0) +
       (adjacent ? 1.0 : 0) +
-      2.5 * graphScore +
+      0.4 * Math.min(linkCount, 5) +
       0.5 * Math.min(sharedTags.length, 3) +
       (d.category === cur.category ? 0.5 : 0);
 
-    // 이유 칩: series → 공유 개념 최대 2 → 공유 태그 최대 2 → (없을 때만) category
+    // 이유 칩: series → 공유 태그 최대 2 → (없을 때만) category
     const reasons: RelatedReason[] = [];
     if (sameSeries) reasons.push({ type: "series", label: cur.series! });
-    for (const label of (pair?.sharedConcepts ?? []).slice(0, 2))
-      reasons.push({ type: "concept", label });
     for (const label of sharedTags.slice(0, 2))
       reasons.push({ type: "tag", label });
     if (reasons.length === 0 && d.category === cur.category)
       reasons.push({ type: "category", label: d.category });
 
-    return { post: p, score, reasons: reasons.slice(0, 3), pair };
+    return { post: p, score, reasons, linkCount };
   });
 
   const picked = scored
@@ -60,7 +60,7 @@ export function getRelatedPosts(
     .sort(
       (x, y) =>
         y.score - x.score ||
-        (y.pair?.edgeCount ?? 0) - (x.pair?.edgeCount ?? 0) ||
+        y.linkCount - x.linkCount ||
         y.post.data.pubDate.getTime() - x.post.data.pubDate.getTime() ||
         x.post.id.localeCompare(y.post.id),
     )

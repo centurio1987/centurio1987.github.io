@@ -8,7 +8,7 @@ import type {
   GraphViewLink,
 } from "../components/graph/GraphExplorer.tsx";
 import { getCategory } from "../lib/categories";
-import { graphData, hasGraphData } from "../lib/graph";
+import { outgoingLinks } from "../lib/graph";
 import { formatMonthYear, formatYear } from "../lib/format";
 import TapedBoard from "../components/deco/patterns/TapedBoard.astro";
 import ClippedCard from "../components/deco/patterns/ClippedCard.astro";
@@ -26,31 +26,15 @@ const posts = (await getCollection("posts", ({ data }) => !data.draft)).sort(
 );
 const bySlug = new Map(posts.map((p) => [p.id, p]));
 
-// ── 글별 키워드(개념) ──
-// KAN-029: 개념은 더 이상 초기 뷰의 노드가 아니다. 글 노드에 포인터를 올렸을 때만
-// 그 글의 연관 키워드로 펼쳐지므로, 글 단위로 접어서 넘긴다(페이로드도 크게 준다).
-const KEYWORDS_PER_POST = 8;
-const conceptsBySlug = new Map<string, Map<string, number>>();
-for (const c of graphData.concepts) {
-  if (!c.postSlug || !bySlug.has(c.postSlug)) continue;
-  let m = conceptsBySlug.get(c.postSlug);
-  if (!m) {
-    m = new Map();
-    conceptsBySlug.set(c.postSlug, m);
-  }
-  m.set(c.label, Math.max(m.get(c.label) ?? 0, c.degree)); // 같은 라벨은 최대 degree로
-}
-
 // ── 글↔글 엣지 ──
-// 세 가지 신호를 한 쌍으로 합친다: ① 개념 공유(graphify postPairs) ② 본문 인용(문서 노드 간
-// 직접 엣지) ③ 같은 시리즈의 이웃 화. 정렬된 (a,b) 를 캐논 키로 써서 중복을 막는다.
+// 세 가지 신호를 한 쌍으로 합친다: ① 공유 태그 ② 본문 링크 ③ 같은 시리즈의 이웃 화.
+// 전부 빌드할 때 글에서 바로 나온다. 정렬된 (a,b) 를 캐논 키로 써서 중복을 막는다.
 interface PairAgg {
   a: string;
   b: string;
-  conceptScore: number;
+  sharedTagCount: number;
   citeCount: number;
   series: string | null;
-  shared: string[];
 }
 const pairs = new Map<string, PairAgg>();
 function touch(x: string, y: string): PairAgg {
@@ -58,25 +42,25 @@ function touch(x: string, y: string): PairAgg {
   const key = `${a}|${b}`;
   let v = pairs.get(key);
   if (!v) {
-    v = { a, b, conceptScore: 0, citeCount: 0, series: null, shared: [] };
+    v = { a, b, sharedTagCount: 0, citeCount: 0, series: null };
     pairs.set(key, v);
   }
   return v;
 }
 
-for (const p of graphData.postPairs) {
-  if (!bySlug.has(p.a) || !bySlug.has(p.b)) continue;
-  const v = touch(p.a, p.b);
-  v.conceptScore = Math.max(v.conceptScore, p.score);
-  v.shared = p.sharedConcepts.slice(0, 4);
+// 태그는 **다른 시리즈끼리만** 잇는다. 시리즈 글은 시리즈 이름 격의 태그(VPN · WebRTC)를
+// 전 편이 공유해서, 안 거르면 시리즈마다 클리크가 된다.
+for (const [i, p] of posts.entries()) {
+  for (const q of posts.slice(i + 1)) {
+    if (p.data.series && p.data.series === q.data.series) continue;
+    const shared = p.data.tags.filter((t) => q.data.tags.includes(t)).length;
+    if (shared > 0) touch(p.id, q.id).sharedTagCount = shared;
+  }
 }
-for (const e of graphData.conceptEdges) {
-  if (!e.source.startsWith("post:") || !e.target.startsWith("post:")) continue;
-  const a = e.source.slice(5);
-  const b = e.target.slice(5);
-  if (a === b) continue; // 자기 참조(같은 글 안의 references)는 엣지가 아니다
-  if (!bySlug.has(a) || !bySlug.has(b)) continue;
-  touch(a, b).citeCount += 1;
+for (const p of posts) {
+  for (const [slug, count] of outgoingLinks(p)) {
+    if (bySlug.has(slug)) touch(p.id, slug).citeCount += count;
+  }
 }
 // 시리즈는 클리크로 이으면 지도가 뭉개진다 — order 순 이웃 화만 체인으로 잇는다.
 const seriesGroups = new Map<string, typeof posts>();
@@ -100,12 +84,12 @@ const SERIES_STRENGTH = 0.5;
 const links: GraphViewLink[] = [...pairs.values()]
   .map((v) => {
     const cite = v.citeCount ? Math.min(0.35 + 0.08 * v.citeCount, 0.75) : 0;
-    const strength = Math.min(
-      1,
-      Math.max(v.conceptScore, v.series ? SERIES_STRENGTH : 0, cite),
-    );
+    const tags = v.sharedTagCount
+      ? Math.min(0.2 + 0.1 * v.sharedTagCount, 0.6)
+      : 0;
+    const strength = Math.max(tags, v.series ? SERIES_STRENGTH : 0, cite);
     const kinds: GraphViewLink["kinds"] = [];
-    if (v.conceptScore > 0) kinds.push("concept");
+    if (v.sharedTagCount > 0) kinds.push("tags");
     if (v.citeCount > 0) kinds.push("cites");
     if (v.series) kinds.push("series");
     return {
@@ -113,7 +97,6 @@ const links: GraphViewLink[] = [...pairs.values()]
       target: `post:${v.b}`,
       strength: Number(strength.toFixed(3)),
       kinds,
-      shared: v.shared,
       seriesLabel: v.series ?? undefined,
     };
   })
@@ -171,25 +154,20 @@ if (periodMode === "year") {
   }
 }
 
+// 글에 포인터를 올렸을 때 펼쳐지는 키워드 수.
+const KEYWORDS_PER_POST = 8;
 const viewPosts = posts.map((p) => {
   const cat = getCategory(p.data.category);
-  const byLabel = conceptsBySlug.get(p.id) ?? new Map<string, number>();
-  const ranked = [...byLabel.entries()].sort(
-    (a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1),
-  );
-  // 그래프에 아직 없는 글(추출 대기)은 frontmatter 태그로 degrade — 호버가 빈손이 되지 않게.
-  const keywords = ranked.length
-    ? ranked.slice(0, KEYWORDS_PER_POST).map(([label]) => label)
-    : p.data.tags.slice(0, KEYWORDS_PER_POST);
+  // 소제목까지 검색에 넣는다 — 제목·태그에 안 나온 주제로도 글을 찾을 수 있게.
+  const headings = [...(p.body ?? "").matchAll(/^#{2,3}\s+(.+)$/gm)].map((m) => m[1]);
   return {
     slug: p.id,
     title: p.data.title,
     categoryLabel: cat.label,
     color: cat.color,
     tags: p.data.tags,
-    keywords,
-    // 검색은 개념 노드가 사라져도 유지된다 — 글의 모든 개념 라벨을 검색 텍스트에 접어 넣는다.
-    searchText: [p.data.title, ...p.data.tags, ...ranked.map(([l]) => l)]
+    keywords: p.data.tags.slice(0, KEYWORDS_PER_POST),
+    searchText: [p.data.title, p.data.description ?? "", ...p.data.tags, ...headings]
       .join(" ")
       .toLowerCase(),
     periodKey: periodKeyOf(p.data.pubDate),
@@ -303,106 +281,95 @@ const viewData: GraphViewData = {
         펼쳐지고, 누르면 바로 이동합니다.
       </p>
     </header>
-    {
-      hasGraphData ? (
-        <>
-          <GraphExplorer client:load data={viewData}>
-            {/* P-01 — 지도 상자에 겹쳐 앉는 판. 아일랜드가 연 구멍(slot="deco")에
-                들어가 inset:0 으로 펴진다. 판이 종이·테두리를 다 쥐므로 아래
-                is:global 에서 svg 의 옛 껍데기를 걷어낸다(안 하면 액자가 둘). */}
-            <div slot="deco" class="graph-board">
-              <TapedBoard
-                paper="grid"
-                tone="surface"
-                cell={24}
-                corners="top"
-                tapeA="check"
-                tapeB="stripe"
-                hover={false}
-              >
-                {/* M2 — 인덱스 탭. left 가 128px 인 건 좌상 테이프와의 다툼이다
-                    (DECO_KIT 5절 규칙 8): 테이프가 -20px 에서 126px 폭이라 판
-                    안쪽 106px 까지 차지한다. 문구에 편수를 안 적는 이유는 커맨드
-                    바에 이미 라이브 카운터(글 12/29)가 있어서다 — 한 화면에 편수가
-                    둘이 되고, 게다가 저쪽은 필터에 따라 움직이는데 이쪽은 안 움직인다.
-                    hover={false} 는 규칙 9(지도는 드래그 표면). */}
-                <DecoLayer
-                  left="128px"
-                  top="-14px"
-                  rotate={-2}
-                  tier={1}
-                  z={4}
-                  hover={false}
-                >
-                  <IndexTab text="MAP" tone="blue" />
-                </DecoLayer>
-              </TapedBoard>
-            </div>
+    <GraphExplorer client:load data={viewData}>
+      {/* P-01 — 지도 상자에 겹쳐 앉는 판. 아일랜드가 연 구멍(slot="deco")에
+          들어가 inset:0 으로 펴진다. 판이 종이·테두리를 다 쥐므로 아래
+          is:global 에서 svg 의 옛 껍데기를 걷어낸다(안 하면 액자가 둘). */}
+      <div slot="deco" class="graph-board">
+        <TapedBoard
+          paper="grid"
+          tone="surface"
+          cell={24}
+          corners="top"
+          tapeA="check"
+          tapeB="stripe"
+          hover={false}
+        >
+          {/* M2 — 인덱스 탭. left 가 128px 인 건 좌상 테이프와의 다툼이다
+              (DECO_KIT 5절 규칙 8): 테이프가 -20px 에서 126px 폭이라 판
+              안쪽 106px 까지 차지한다. 문구에 편수를 안 적는 이유는 커맨드
+              바에 이미 라이브 카운터(글 12/29)가 있어서다 — 한 화면에 편수가
+              둘이 되고, 게다가 저쪽은 필터에 따라 움직이는데 이쪽은 안 움직인다.
+              hover={false} 는 규칙 9(지도는 드래그 표면). */}
+          <DecoLayer
+            left="128px"
+            top="-14px"
+            rotate={-2}
+            tier={1}
+            z={4}
+            hover={false}
+          >
+            <IndexTab text="MAP" tone="blue" />
+          </DecoLayer>
+        </TapedBoard>
+      </div>
 
-            {/* P-03 — 후보 패널은 /posts 의 PostFilter 와 **같은 역할의 필터 판**이라
-                같은 처우를 준다(크림 바탕은 아래 is:global). ClippedCard 를 값만
-                베끼지 않고 **빈 판으로 펴서** 쓰는 이유는 드리프트 차단이다 —
-                클립의 top/rotate/tier/z 가 ClippedCard.astro 한 곳에만 남으므로
-                나중에 그 파일만 고쳐도 두 지면이 갈릴 수 없다. 지도 판을 svg 뒤에
-                깐 것과 같은 수법(감쌀 수 없으면 겹쳐 편다).
+      {/* P-03 — 후보 패널은 /posts 의 PostFilter 와 **같은 역할의 필터 판**이라
+          같은 처우를 준다(크림 바탕은 아래 is:global). ClippedCard 를 값만
+          베끼지 않고 **빈 판으로 펴서** 쓰는 이유는 드리프트 차단이다 —
+          클립의 top/rotate/tier/z 가 ClippedCard.astro 한 곳에만 남으므로
+          나중에 그 파일만 고쳐도 두 지면이 갈릴 수 없다. 지도 판을 svg 뒤에
+          깐 것과 같은 수법(감쌀 수 없으면 겹쳐 편다).
 
-                **우상단 모서리에 걸쳐 문다 (유저 지시).** side 는 /posts 와 같아졌고
-                rotate 는 패턴 기본값(14°)을 그대로 쓴다 — 두 필터 판의 클립이 같은
-                손으로 물린 것으로 읽혀야 한다.
+          **우상단 모서리에 걸쳐 문다 (유저 지시).** side 는 /posts 와 같아졌고
+          rotate 는 패턴 기본값(14°)을 그대로 쓴다 — 두 필터 판의 클립이 같은
+          손으로 물린 것으로 읽혀야 한다.
 
-                **offset 이 양수가 아니라 -14px 인 건 규칙 3 때문이다.** 클립은 판 밖
-                위로 21px 나오면서 안쪽으로도 41px 내려오는데, 이 판의 첫 행은 양 끝이
-                **다 차 있다** — 왼쪽에 "기간 범위 · 월 단위"(x 17~119), 오른쪽에
-                기간·편수 읽기 + `전체` 버튼. 그 버튼이 판 오른쪽 변에서 안쪽 17px(상자)
-                ·26px(글자)까지 차 있고 회전한 클립 상자는 35.4px 폭이라, **판 안에
-                두는 어떤 양수 offset 도** 버튼을 문다(모서리에 딱 붙여도 상자 왼쪽
-                변이 안쪽 35.4px 이다). 이 값들은 패딩이 정하므로 폭에 안 딸린다
-                (1280·964·769px 실측 동일).
+          **offset 이 양수가 아니라 -14px 인 건 규칙 3 때문이다.** 클립은 판 밖
+          위로 21px 나오면서 안쪽으로도 41px 내려오는데, 이 판의 첫 행은 양 끝이
+          **다 차 있다** — 왼쪽에 "기간 범위 · 월 단위"(x 17~119), 오른쪽에
+          기간·편수 읽기 + `전체` 버튼. 그 버튼이 판 오른쪽 변에서 안쪽 17px(상자)
+          ·26px(글자)까지 차 있고 회전한 클립 상자는 35.4px 폭이라, **판 안에
+          두는 어떤 양수 offset 도** 버튼을 문다(모서리에 딱 붙여도 상자 왼쪽
+          변이 안쪽 35.4px 이다). 이 값들은 패딩이 정하므로 폭에 안 딸린다
+          (1280·964·769px 실측 동일).
 
-                그래서 음수로 내밀어 모서리에 **걸친다**: -14px 이면 상자가 오른쪽 변
-                안쪽 14.7px ~ 밖 20.7px 이라 버튼 상자와 2.3px, 글자와 11.3px 이 남고,
-                잉크 중심은 변에서 3px 밖 — 종이 모서리를 반쯤 물고 반쯤 밖으로 나온
-                꼴이 된다. 45° 로 돌려 대각으로 무는 게 모서리 클립의 실물 모습이지만
-                그러면 상자가 56.6px 로 벌어져 잉크가 통째로 판 밖으로 나간다.
+          그래서 음수로 내밀어 모서리에 **걸친다**: -14px 이면 상자가 오른쪽 변
+          안쪽 14.7px ~ 밖 20.7px 이라 버튼 상자와 2.3px, 글자와 11.3px 이 남고,
+          잉크 중심은 변에서 3px 밖 — 종이 모서리를 반쯤 물고 반쯤 밖으로 나온
+          꼴이 된다. 45° 로 돌려 대각으로 무는 게 모서리 클립의 실물 모습이지만
+          그러면 상자가 56.6px 로 벌어져 잉크가 통째로 판 밖으로 나간다.
 
-                밖으로 나가는 20.7px 은 패널 오른쪽 페이지 여백(769px 에서 38.4px 가
-                최소)이 받는다 — 가로 스크롤은 안 생기고, 768px 이하는 아래 media
-                query 가 이미 접는다(접는 **사유가 바뀌었다** — 그 주석에 적어 뒀다).
-                위쪽은 클립이 판 밖 20.8px 까지 올라가는데 커맨드 바 밑변이 26px 위라
-                5.2px 남는다(그 간격을 지키는 게 아래 `margin-top:26px` 다 — 오른쪽으로
-                옮겨도 그대로 유효하다). */}
-            <div slot="deco-filter" class="cands-clip">
-              <ClippedCard side="right" offset="-14px" hover={false} />
-            </div>
+          밖으로 나가는 20.7px 은 패널 오른쪽 페이지 여백(769px 에서 38.4px 가
+          최소)이 받는다 — 가로 스크롤은 안 생기고, 768px 이하는 아래 media
+          query 가 이미 접는다(접는 **사유가 바뀌었다** — 그 주석에 적어 뒀다).
+          위쪽은 클립이 판 밖 20.8px 까지 올라가는데 커맨드 바 밑변이 26px 위라
+          5.2px 남는다(그 간격을 지키는 게 아래 `margin-top:26px` 다 — 오른쪽으로
+          옮겨도 그대로 유효하다). */}
+      <div slot="deco-filter" class="cands-clip">
+        <ClippedCard side="right" offset="-14px" hover={false} />
+      </div>
 
-            {/* P-05 짜임 — 펼쳐 둔 안내 쪽지에 테이프 한 장. 오른쪽에 두는 건
-                클립(왼쪽 위)과 세로로 겹치지 않게 하려는 것이다: 도움말이 열리면
-                두 패널이 위아래로 붙는다. 도움말은 토글이라 이 데코의 비용은
-                열릴 때만 든다. */}
-            <div slot="deco-help">
-              <DecoLayer
-                top="-13px"
-                right="44px"
-                rotate={7}
-                tier={3}
-                z={2}
-                hover={false}
-              >
-                <Tape variant="dot" width={96} />
-              </DecoLayer>
-            </div>
-          </GraphExplorer>
-          <noscript>
-            <PostList posts={posts} />
-          </noscript>
-        </>
-      ) : (
-        <>
-          <p class="empty-note">그래프 데이터가 아직 없어요. 대신 전체 글 목록을 보여드릴게요.</p>
-          <PostList posts={posts} />
-        </>
-      )
-    }
+      {/* P-05 짜임 — 펼쳐 둔 안내 쪽지에 테이프 한 장. 오른쪽에 두는 건
+          클립(왼쪽 위)과 세로로 겹치지 않게 하려는 것이다: 도움말이 열리면
+          두 패널이 위아래로 붙는다. 도움말은 토글이라 이 데코의 비용은
+          열릴 때만 든다. */}
+      <div slot="deco-help">
+        <DecoLayer
+          top="-13px"
+          right="44px"
+          rotate={7}
+          tier={3}
+          z={2}
+          hover={false}
+        >
+          <Tape variant="dot" width={96} />
+        </DecoLayer>
+      </div>
+    </GraphExplorer>
+    <noscript>
+      <PostList posts={posts} />
+    </noscript>
   </section>
 </BaseLayout>
 
@@ -453,11 +420,6 @@ const viewData: GraphViewData = {
     margin: var(--space-12) 0 var(--space-24);
     max-width: var(--measure);
   }
-  .empty-note {
-    color: var(--ink-3);
-    margin: 0 0 var(--space-16);
-  }
-
   /* ── P-01 판 ──
      구멍은 지도 상자와 같은 크기라, 판은 그 안에서 inset:0 으로 펴져 지도 **뒤에**
      깔린다(테이프만 z 로 지도 위로 올라온다). TapedBoard·PaperSurface 는 자식

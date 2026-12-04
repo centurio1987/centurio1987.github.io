@@ -27,9 +27,9 @@ export interface GraphViewPost {
   categoryLabel: string;
   color: string;
   tags: string[];
-  /** 호버 시 펼쳐지는 연관 키워드(그래프 개념 상위 N, 없으면 태그) */
+  /** 호버 시 펼쳐지는 연관 키워드(글의 태그 상위 N) */
   keywords: string[];
-  /** 제목·태그·전체 개념 라벨을 접어 넣은 검색용 소문자 텍스트 */
+  /** 제목·설명·태그·소제목을 접어 넣은 검색용 소문자 텍스트 */
   searchText: string;
   /** 기간 버킷 키. 활성 눈금 단위 기준 한 개만 — "2026" 또는 "2026-07" (KAN-051) */
   periodKey: string;
@@ -39,8 +39,7 @@ export interface GraphViewLink {
   target: string;
   /** 0~1. 선 굵기와 링크 거리를 정한다 */
   strength: number;
-  kinds: ("concept" | "cites" | "series")[];
-  shared: string[];
+  kinds: ("tags" | "cites" | "series")[];
   seriesLabel?: string;
 }
 export interface GraphViewData {

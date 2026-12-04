@@ -4,7 +4,6 @@
   "skillOverrides": {
     "convert-images-webp": "user-invocable-only",
     "deco-kit": "user-invocable-only",
-    "graph-pipeline": "user-invocable-only",
     "init-post": "user-invocable-only",
     "make-image": "user-invocable-only",
     "meme-inserter": "user-invocable-only",
@@ -30,7 +29,6 @@
     "consolidate-memory": "user-invocable-only",
     "profile-update": "user-invocable-only",
     "review-plan": "user-invocable-only",
-    "graphify": "user-invocable-only",
     "claude-to-codex": "off",
     "conversation-doc": "off",
     "conversation-graph-mdx": "off",

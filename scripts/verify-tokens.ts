@@ -22,8 +22,8 @@
  *   파일의 남은 역할은 `lib/tokens/baseline.ts` 머리주석에 있다.
  *
  * 왜 파일이 여럿인가.
- *   이 레포의 다른 게이트 다섯(`verify-viz`·`verify-deco`·`verify-widths`·`verify-talk`·
- *   `verify-graph`)은 전부 단일 파일이다. 여기만 다른 이유는 축 셋을 **병렬로** 채우기
+ *   이 레포의 다른 게이트 넷(`verify-viz`·`verify-deco`·`verify-widths`·`verify-talk`)은
+ *   전부 단일 파일이다. 여기만 다른 이유는 축 셋을 **병렬로** 채우기
  *   때문이다(`scripts/lib/tokens/{color,fallback,docrule}.ts`). 규약 — 셰뱅 · 이 주석 ·
  *   failures/notes 분리 · "고치는 법" 한 문단 · 비0 종료 — 은 **전부 이 진입점이 진다.**
  *   축 모듈은 판정만 돌려준다.

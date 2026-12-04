@@ -6,7 +6,6 @@
     "make-image": "on",
     "meme-inserter": "on",
     "react-sim": "on",
-    "graph-pipeline": "on",
     "raw-to-draft": "on",
 
     "convert-images-webp": "user-invocable-only",
@@ -25,7 +24,6 @@
     "manage-kanban": "user-invocable-only",
     "review-plan": "user-invocable-only",
     "image-to-webp": "user-invocable-only",
-    "graphify": "user-invocable-only",
     "process-order": "user-invocable-only",
     "claude-to-codex": "off",
     "consolidate-memory": "off",
