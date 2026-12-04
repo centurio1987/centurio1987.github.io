@@ -2,7 +2,7 @@
 import { getCollection, type CollectionEntry } from "astro:content";
 import { getCategory } from "../lib/categories";
 import { getAuthor } from "../lib/authors";
-import { formatYear, readingTime } from "../lib/format";
+import { formatMonthYear, readingTime } from "../lib/format";
 import { postUrl } from "../lib/urls";
 import { getSeriesBadge } from "../lib/seriesNav";
 import { tapeMetrics } from "../lib/seriesTape";
@@ -52,7 +52,7 @@ const allPosts = await getCollection("posts", ({ data }) => !data.draft);
                 <span class="dot">·</span>
                 <AuthorByline authorId={post.data.author} />
                 <span class="dot">·</span>
-                <span>{formatYear(post.data.pubDate)}</span>
+                <span>{formatMonthYear(post.data.pubDate)}</span>
                 <span class="dot">·</span>
                 <span>{minutes}분</span>
               </span>

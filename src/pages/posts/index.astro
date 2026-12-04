@@ -95,6 +95,8 @@ const posts = (await getCollection("posts", ({ data }) => !data.draft)).sort(
     padding: var(--space-48) var(--page-pad) 0;
   }
   h1 {
+    font-family: var(--font-display);
+    font-weight: var(--font-weight-regular); /* Jua 는 400 하나뿐이라 700 을 주면 가짜로 굵어진다 */
     /* 끝값 30·40 은 §5 역할값 밖이었다. H1 역할의 끝값(28·38)으로 맞추면 /categories
        의 제목과 **완전히 같은 램프**가 된다 — 두 목록 지면은 같은 얼굴이어야 한다.
        6vw 를 5vw(--text-h1 원값)로 바꾸지 않는 이유가 그것이다. */

@@ -28,7 +28,9 @@ const probe = () => {
     for (const m of t.textContent.matchAll(/[가-힣]{2,}/g)) {
       const r = document.createRange();
       r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);
-      if (new Set([...r.getClientRects()].map((q) => Math.round(q.top))).size > 1) broken++;
+      // 기울어진 테이프에서는 같은 줄의 조각도 높이가 0.2px 씩 다르다. 반 글자 넘게 벌어져야 줄이 바뀐 것이다.
+      const q = [...r.getClientRects()];
+      if (q.some((c) => Math.abs(c.top - q[0].top) > q[0].height / 2)) broken++;
     }
   }
   const toc = [...document.querySelectorAll(".post-toc, .toc-tab")]
