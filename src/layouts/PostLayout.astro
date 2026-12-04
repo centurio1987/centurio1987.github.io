@@ -7,20 +7,19 @@ import RelatedPosts from "../components/RelatedPosts.astro";
 import AuthorProfile from "../components/AuthorProfile.astro";
 import AiBanner from "../components/AiBanner.astro";
 import PostNav from "../components/PostNav.astro";
-import SeriesEpisodes from "../components/SeriesEpisodes.astro";
 import PostToc from "../components/PostToc.astro";
+import SeriesPanel from "../components/series/SeriesPanel.astro";
 import SeriesTape from "../components/series/SeriesTape.astro";
 import Squiggle from "../components/motifs/Squiggle.astro";
-import TicketStub from "../components/deco/TicketStub.astro";
 import Stamp from "../components/deco/Stamp.astro";
 import { formatDate, readingTime } from "../lib/format";
 import { getAuthor } from "../lib/authors";
 import { BANNER_SIZES, bannerSrcset } from "../lib/authorBanner";
 import { getRelatedPosts } from "../lib/related";
-import { getSeriesPosts, getSeriesBadge, episodeNumber } from "../lib/seriesNav";
+import { getSeriesPosts, getSeriesBadge } from "../lib/seriesNav";
 import { getCollection, type CollectionEntry } from "astro:content";
 import type { MarkdownHeading } from "astro";
-// 데코 키트는 opt-in — 인용(P-04) · 코드블록(P-05) · 시리즈 꼬리말(P-08)이 여기 살아서
+// 데코 키트는 opt-in — 인용(P-04) · 코드블록(P-05) · 편 목록의 손글씨와 도장(P-08)이 여기 살아서
 // 이 레이아웃이 토큰·강도 게이트를 지고 온다. TalkLayout 은 들여오지 않는다.
 import "../styles/deco.css";
 
@@ -42,15 +41,14 @@ const banner =
 const allPosts = await getCollection("posts", ({ data }) => !data.draft);
 const related = getRelatedPosts(post, allPosts);
 
-// ── P-08 시리즈 꼬리말 ──
-// 티켓 스텁은 값이 **둘**일 때 쓰는 부품이라 (이 회차, 전체 편수) 짝을 넣는다.
-// 완결 도장은 마지막 편에만 — 매 편 찍으면 "여기서 끝"이라는 뜻이 사라진다.
+// ── P-08 시리즈 꼬리 ──
+// 편 목록 판 위에 손글씨 한 줄을 적고, 마지막 편에만 완결 도장을 찍는다 — 매 편 찍으면
+// "여기서 끝"이라는 뜻이 사라진다.
 const seriesPosts = getSeriesPosts(post, allPosts);
 // 글 머리의 시리즈 테이프. 꼬리의 편 목록은 2편부터 나오므로 1편뿐이면 갈 곳이 없어 링크를 안 건다.
 const badge = getSeriesBadge(post, allPosts);
-const seriesEp = seriesPosts.length > 1 ? episodeNumber(post, seriesPosts) : null;
-const isSeriesEnd =
-  seriesEp != null && seriesPosts[seriesPosts.length - 1].id === post.id;
+const hasSeries = seriesPosts.length > 1;
+const isSeriesEnd = hasSeries && seriesPosts[seriesPosts.length - 1].id === post.id;
 
 const slug = post.id.replace(/\.(md|mdx)$/, "");
 let postImage = "/tony-deco.webp";
@@ -114,7 +112,7 @@ if (fs.existsSync(heroPath)) {
               name={badge.name}
               n={badge.n}
               total={badge.total}
-              href={seriesPosts.length > 1 ? "#series" : undefined}
+              href={hasSeries ? "#series" : undefined}
             />
           )
         }
@@ -141,30 +139,21 @@ if (fs.existsSync(heroPath)) {
       )
     }
     <PostNav post={post} allPosts={allPosts} />
-    <SeriesEpisodes post={post} allPosts={allPosts} />
     {
-      seriesEp != null && (
-        /* P-08 — 티켓 + 손글씨 (+ 마지막 편이면 완결 도장).
-           티켓 문구는 PostNav·SeriesEpisodes 가 이미 읽어주는 값이라 장식으로 두고,
-           읽히는 건 손글씨 한 줄이다. */
-        <div class="series-foot">
-          <span class="foot-ticket">
-            <TicketStub
-              code={`EP ${String(seriesEp).padStart(2, "0")}`}
-              note={`총 ${seriesPosts.length}편`}
-              notch="var(--paper)"
-            />
-          </span>
-          <p class="foot-hand">
-            {isSeriesEnd
-              ? "시리즈 끝! 여기까지 읽어주셔서 고마워요 ♡"
-              : "여기까지가 이번 편. 다음 편에서 이어집니다."}
-          </p>
-          {isSeriesEnd && (
-            <span class="foot-stamp" aria-hidden="true">
-              <Stamp variant="round" text="BAKED" sub="빵관토니" size={58} />
-            </span>
-          )}
+      hasSeries && (
+        <div class="post-series">
+          <SeriesPanel id="series" name={post.data.series!} episodes={seriesPosts} current={post.id}>
+            {isSeriesEnd && (
+              <span slot="stamp" class="series-stamp" aria-hidden="true">
+                <Stamp variant="round" text="BAKED" sub="빵관토니" size={58} />
+              </span>
+            )}
+            <p slot="note" class="series-hand">
+              {isSeriesEnd
+                ? "시리즈 끝! 여기까지 읽어주셔서 고마워요\u00A0♡"
+                : "여기까지가 이번 편. 다음 편에서 이어집니다."}
+            </p>
+          </SeriesPanel>
         </div>
       )
     }
@@ -262,34 +251,31 @@ if (fs.existsSync(heroPath)) {
     margin-top: var(--space-48);
   }
 
-  /* ── P-08 시리즈 꼬리말 ── */
-  .series-foot {
-    display: flex;
-    align-items: center;
-    gap: var(--space-16);
-    flex-wrap: wrap;
-    margin-top: var(--space-32);
-    padding-top: var(--space-24);
-    border-top: var(--stroke-hair) dashed var(--border);
+  /* ── P-08 시리즈 꼬리 ── 판 위쪽 모서리에 테이프가 걸쳐서 그만큼 더 띄운다 */
+  .post-series {
+    margin-top: var(--space-48);
   }
-  /* 손으로 얹은 티가 나게 살짝 기운다 — 각도는 -12°~12° 안(DECO_KIT 5절 규칙 7) */
-  .foot-ticket {
-    display: inline-flex;
-    transform: rotate(-1.5deg);
-  }
-  .foot-hand {
-    flex: 1;
-    min-width: 0;
-    margin: 0;
+  .series-hand {
+    margin: 0 0 var(--space-16);
     font-family: var(--font-hand);
     font-weight: var(--font-weight-bold);
     font-size: var(--text-h3);
-    color: var(--ink-3);
+    line-height: var(--font-leading-title);
+    color: var(--ink-2);
   }
-  .foot-stamp {
+  /* 손으로 찍은 티가 나게 기운다 — 각도는 -12°~12° 안(DECO_KIT 5절 규칙 7).
+     판 오른쪽 위 모서리에 걸쳐 찍어서 손글씨와 편 제목을 안 가린다. */
+  .series-stamp {
+    position: absolute;
+    top: calc(-1 * var(--space-24));
+    right: var(--space-24);
     display: inline-flex;
-    flex: none;
     transform: rotate(-12deg);
+  }
+  @media (max-width: 560px) {
+    .series-stamp {
+      right: var(--space-8);
+    }
   }
 </style>
 

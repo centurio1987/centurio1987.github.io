@@ -82,7 +82,7 @@ const now = episodes.find((p) => p.id === current);
     border-top: var(--stroke-hair) solid var(--border);
   }
   /* 지금 읽는 편은 종이 한 장을 얹은 모양이라 위아래 선이 필요 없다 */
-  .ep.is-now,
+  .ep + .ep.is-now,
   .ep.is-now + .ep {
     border-top-color: transparent;
   }

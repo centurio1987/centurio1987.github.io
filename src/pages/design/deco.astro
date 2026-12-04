@@ -31,8 +31,11 @@ import MarkedQuote from "../../components/deco/patterns/MarkedQuote.astro";
 import MarkedCode from "../../components/deco/patterns/MarkedCode.astro";
 import DecoHeading from "../../components/deco/patterns/DecoHeading.astro";
 import PhotoFrame from "../../components/deco/patterns/PhotoFrame.astro";
+import SeriesPanel from "../../components/series/SeriesPanel.astro";
 import { DECO_INTENSITY, TONY_DIECUT } from "../../lib/deco";
 import { DOODLE_MARKS, MARK_NAMES } from "../../lib/doodleMarks";
+import { getCollection } from "astro:content";
+import { getSeriesPosts } from "../../lib/seriesNav";
 import {
   PHOTO_FRAMES,
   FRAME_CASES,
@@ -54,6 +57,10 @@ const REJECT_LABEL: Record<FrameReject, string> = {
   repeat: "반복",
 };
 import "../../styles/deco.css";
+
+/** P-08 은 글의 편 목록이라 견본 글자가 아니라 실제 시리즈로 그린다(편 수가 적은 것 하나). */
+const posts = await getCollection("posts", ({ data }) => !data.draft);
+const seriesDemo = getSeriesPosts(posts.find((p) => p.data.series === "WebRTC 해부") ?? posts[0], posts);
 
 /**
  * 액자 칸의 시연값 — 부품이 아니라 **이 칸의 예시**다(W1·W3 칸과 같은 판단).
@@ -454,21 +461,26 @@ ping: local error: message too long, mtu=1420</code></pre>
       </div>
     </section>
 
-    <!-- P-08 시리즈 꼬리말 -->
-    <section class="pat">
-      <p class="pat-head"><span class="pid">P-08</span> 시리즈 꼬리말 — 글 상세 하단</p>
-      <div class="pat-body pad">
-        <div class="series-foot">
-          <span style="transform:rotate(-1.5deg);display:inline-flex">
-            <TicketStub code="EP 07" note="다음 편 없음" notch="var(--paper)" />
-          </span>
-          <span class="foot-hand">시리즈 끝! 읽어주셔서 고마워요 ♡</span>
-          <span class="foot-stamp" style="transform:rotate(-12deg)">
-            <Stamp variant="round" text="BAKED" sub="빵관토니" size={58} />
-          </span>
-        </div>
-      </div>
-    </section>
+    <!-- P-08 시리즈 꼬리 -->
+    {
+      seriesDemo.length > 1 && (
+        <section class="pat">
+          <p class="pat-head"><span class="pid">P-08</span> 편 목록 + 손글씨 — 글 상세 하단 (마지막 편에만 도장)</p>
+          <div class="pat-body pad" style="background:var(--paper)">
+            <SeriesPanel
+              name={seriesDemo[0].data.series!}
+              episodes={seriesDemo}
+              current={seriesDemo[seriesDemo.length - 1].id}
+            >
+              <span slot="stamp" class="series-stamp" aria-hidden="true">
+                <Stamp variant="round" text="BAKED" sub="빵관토니" size={58} />
+              </span>
+              <p slot="note" class="series-hand">시리즈 끝! 여기까지 읽어주셔서 고마워요{"\u00A0"}♡</p>
+            </SeriesPanel>
+          </div>
+        </section>
+      )
+    }
   </div>
 </BaseLayout>
 
@@ -1128,22 +1140,20 @@ ping: local error: message too long, mtu=1420</code></pre>
     overflow-x: auto;
   }
 
-  .series-foot {
-    display: flex;
-    align-items: center;
-    gap: var(--space-16);
-    padding-top: var(--space-24);
-    border-top: var(--stroke-hair) dashed color-mix(in srgb, var(--ink) 26%, transparent);
-  }
-  .foot-hand {
+  .series-hand {
+    margin: 0 0 var(--space-16);
     font-family: var(--font-hand);
     font-weight: var(--font-weight-bold);
     font-size: var(--text-h3);
-    color: var(--deco-pink-ink);
+    line-height: var(--font-leading-title);
+    color: var(--ink-2);
   }
-  .foot-stamp {
-    margin-left: auto;
+  .series-stamp {
+    position: absolute;
+    top: calc(-1 * var(--space-24));
+    right: var(--space-24);
     display: inline-flex;
+    transform: rotate(-12deg);
   }
 
   @media (max-width: 768px) {

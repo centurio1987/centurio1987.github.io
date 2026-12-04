@@ -4,7 +4,7 @@ description: >
   작성된 Astro 포스트(또는 draft) 파일을 받아 사후처리하는 스킬.
   본문에서 핵심 키워드를 추출해 frontmatter `tags`에 넣고,
   `<<meme: ...>>` 마커가 남아 있으면 `meme-inserter`에 위탁한다.
-  시리즈 네비게이션은 `PostNav`·`SeriesEpisodes` 가 자동 렌더하므로 본문에 넣지 않는다 —
+  시리즈 네비게이션은 `PostNav`·`SeriesPanel` 이 자동 렌더하므로 본문에 넣지 않는다 —
   `## 이 시리즈의 다른 글` 섹션이 남아 있으면 오히려 **제거**한다.
   모든 구조형 시각물(다이어그램·차트·인포그래픽·hero)은 집필 단계에서 ```` ```viz``` ```` 블록으로 남겨
   **`make-image`(apply-viz 엔진)가 이미 구현**하므로, 이 스킬은 이미지를 생성하지 않는다.
@@ -28,7 +28,7 @@ argument-hint: <post-file-path>
 ## 대상과 경로 규약 (Astro)
 
 - 포스트 본체: `src/content/posts/<slug>.md`/`.mdx` (발행 전이면 `draft/<…>` 도 가능)
-- 시리즈 네비게이션은 `PostNav.astro`·`SeriesEpisodes.astro` 가 자동 렌더한다 — 본문에 링크를 넣지 않는다.
+- 시리즈 네비게이션은 `PostNav.astro`·`SeriesPanel.astro` 가 자동 렌더한다 — 본문에 링크를 넣지 않는다.
 
 ## 동작 순서
 
@@ -62,7 +62,7 @@ argument-hint: <post-file-path>
 
 **`## 이 시리즈의 다른 글` 섹션은 더 이상 본문에 넣지 않는다.** 삽입 로직은 폐지됐다.
 
-이유: `PostNav.astro`(이전화/다음화)와 `SeriesEpisodes.astro`(지난 에피소드 카드 그리드)가
+이유: `PostNav.astro`(이전화/다음화)와 `SeriesPanel.astro`(편 목록)가
 **모든 글에 시리즈 네비게이션을 자동 렌더**하므로 본문 수동 섹션은 순수한 중복이다.
 게다가 수동 목록은 형제 편이 발행될 때마다 손으로 갱신해야 해서 "(작성 예정)" 같은
 stale 항목과 404 링크를 남긴다 — 자동 렌더는 그 문제가 원천적으로 없다.

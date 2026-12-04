@@ -18,7 +18,7 @@ argument-hint: <post-file-path>
 작성 완료된 포스트 마크다운/MDX 파일에 대해 다음을 수행한다.
 
 1. 본문에서 핵심 키워드를 뽑아 frontmatter `tags` 에 머지
-2. 본문에 `## 이 시리즈의 다른 글` 섹션이 남아 있으면 **제거**(삽입 로직은 KAN-042에서 폐지 — `PostNav`·`SeriesEpisodes` 가 자동 렌더)
+2. 본문에 `## 이 시리즈의 다른 글` 섹션이 남아 있으면 **제거**(삽입 로직은 KAN-042에서 폐지 — `PostNav`·`SeriesPanel` 이 자동 렌더)
 3. 잔존 레거시 마커(`[[[...]]]`·```figure```·`(( ))`) 검사 → 경고
 
 본문을 새로 쓰거나 리뷰하지 않는다. **이미지를 생성하지 않는다**(시각물은 이미 `viz` 엔진이 처리).
@@ -26,7 +26,7 @@ argument-hint: <post-file-path>
 ## 대상과 경로 규약 (Astro)
 
 - 포스트 본체: `src/content/posts/<slug>.md`/`.mdx` (발행 전이면 `draft/<…>.md`/`.mdx` 도 가능)
-- 시리즈 네비게이션은 `PostNav.astro`·`SeriesEpisodes.astro` 가 자동 렌더한다 — 본문에 링크를 넣지 않는다.
+- 시리즈 네비게이션은 `PostNav.astro`·`SeriesPanel.astro` 가 자동 렌더한다 — 본문에 링크를 넣지 않는다.
 
 ## 동작 순서
 
