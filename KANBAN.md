@@ -4,7 +4,7 @@
 > 카드 메타(생성/최종/갱신)는 manage-kanban 스킬이 관리한다. 규칙은 스킬 SKILL.md를 따른다.
 
 ## 백로그
-<!-- 아직 착수 결정 전. 우선순위 미정 후보 풀. 백로그→할 일 이동이 "할지 고민" → "하기로 확정" 전환점. -->
+<!-- 아직 시작 결정 전. 우선순위 미정 후보 풀. 백로그→할 일 이동이 "할지 고민" → "하기로 확정" 전환점. -->
 - `KAN-024` 집필 파이프라인: 완성 글 스캔 → 연관 시리즈 자동 링크 삽입 — 생성:유저 · 최종:유저 · 갱신:2026-07-27
   - 메모: 발행 완료 글을 스캔해 연관 내용을 포착하고, 해당 시리즈로 가는 링크를 본문에 삽입하는 단계를 집필 워크플로에 추가
   - 원문:
@@ -80,8 +80,8 @@
 ## 할 일
 - `KAN-048` 포스트에 좋아요를 누르는 기능을 추가할 수 있나, 있다면 추가 계획을 세우고 수행해라. — 생성:유저 · 최종:ai · 갱신:2026-07-30
   - 메모: 실행전략(5단계): ① 인프라 Cloudflare Workers+D1 — 무료 Workers 10만req/일·D1 쓰기 10만행/일, 저활동 정지 없음(Supabase 는 7일 정지로 탈락) ② 스키마 counts(slug,likes,shares)+dedupe(sha256(salt+ip+slug+day)), 증가는 ON CONFLICT DO UPDATE 로 원자적, 원본 IP 미저장 ③ 엔드포인트 GET /stats?slugs= 배치조회·POST /like(IP당 1일 1회, 토글 허용)·POST /share, CORS 오리진 고정 ④ 프론트 React 아일랜드 금지 — .astro + is:inline vanilla 를 astro:page-load 바인딩, 숫자 폭 예약으로 CLS 0, 조회 실패시 숫자만 숨기고 글에는 영향 0 ⑤ 공유수는 플랫폼 카운트 API 부재로 '공유 버튼 클릭' 집계(X·링크복사·navigator.share) — 라벨을 정직하게 표기
-- `KAN-065` 문체 스윕 후 graph:refresh 1회 (graph.json 라벨 낡음) — 생성:ai · 최종:ai · 갱신:2026-08-04
-  - 메모: 2026-08-04 「함정」 은유 제거 + F5/D5/D8/D9/D11 전수 스윕으로 본문 27개·컴포넌트 2개의 소제목이 대량 변경됐다. src/data/graph.json 은 그 커밋에 포함하지 않았으므로 라벨이 낡은 상태다(「함정 1: command not found」 등 4건). main 워크트리에서 bun run graph:refresh 1회 → bun run graph:verify. CI 는 stale 을 감지하지 않아 빌드는 통과하지만, 푸시하면 /graph 글 지도와 연관 글에 낡은 라벨이 독자에게 보인다 — 푸시 전에 반드시 먼저 돌린다. graphify-out/cache/semantic/ 삭제 금지, manifest.json 커밋 금지.
+- `KAN-065` 문체 스윕 후 graph:refresh 1회 (graph.json 라벨 낡음) — 생성:ai · 최종:ai · 갱신:2026-12-04
+  - 메모: 필요 없어진 카드다(2026-12-04). 유저 지시 「graphify 걷어내라. 모든 부분에 있어서 병목이다」로 graphify 와 src/data/graph.json · graph:refresh 명령을 지웠다. 연관 글과 /graph 글 지도는 빌드할 때 본문 링크 · 태그 · 시리즈로 계산하므로 낡은 라벨이 남을 자리가 없다. 실행할 일은 없고, 완료로 옮기거나 보관할지만 정하면 된다.
   - 원문:
     ```text
     - vpn 7편에서 제목 "다섯 기준으로 고르고, 운영 함정 셋은 그대로 남습니다" 의미 조차 알 수 없는 텍스트다. 개선해라.
@@ -339,7 +339,7 @@
 - `KAN-066-KK9Q50` 폭신 대담: 대화 원본 → 정형 구조화 저장 기능 (원문 보존 포함) — 생성:유저 · 최종:ai · 갱신:2026-08-18
   - 메모: 빵토교수님 대담(template: "talk", TalkLayout) 컨텐츠 제작 입력 단계. 대화 원본을 넣으면 ① 데이터 구조·파일 형식을 정형화해 저장(대담 에피소드 MDX 의 <QA n q> 골격과 어디까지 대응시킬지 포함) ② 톤앤매너·비문·맞춤법 교정 ③ 개선 방향이 바뀔 때 다시 굽을 수 있도록 대화 원문을 별도 보존 — 즉 원문/교정본 2계층. 착수 시 정할 것: 저장 위치(raws/ 인지 별도 디렉터리인지)·파일 포맷·스킬로 만들지 스크립트로 만들지·src/templates/talk-episode.mdx 및 init-post --talk 와의 접점.
   - 실행 문서: KANBAN/cards/KAN-066-KK9Q50.md (7/7 · 최근 08-18)
-  - 계획 리포트: KANBAN/reports/KAN-066-KK9Q50.report.html (낡음)
+  - 계획 리포트: KANBAN/reports/KAN-066-KK9Q50.report.html (지난 계획)
   - 검토 문서: KANBAN/reviews/KAN-066-KK9Q50.review.md (승인 5/6 · 승인)
   - 원문:
     ```text
@@ -348,7 +348,7 @@
 - `KAN-067-NH9SDQ` 폭신 대담에서 사용할 주제는 아래와 같다. 미리 주제에 대해 리서치를 하고, 대화를 대비한 준비를 해둬라. — 생성:유저 · 최종:ai · 갱신:2026-08-19
   - 메모: 폭신 대담(template: "talk") 에피소드용 주제 2건 + 사전 리서치 요구. 주제① 한 페이지의 여러 시각화가 대규모 aggregated 데이터를 한 번에 당겨와 생기는 반응성 문제 — 유저가 낸 갈래 셋(service worker+IndexedDB 프리패치·stale 판정 / socket 압축 스트리밍 / skeleton·loading UI)에 더해 그 외 방법까지 요구. 성능축·UX축 양쪽에서 볼 것. 주제② 요청이 영속성 데이터 조회에서 시작하면 성능이 DB 질의에 지배되어 자료구조·알고리즘 개입 여지가 없는 문제 — 버퍼로 올리는 것 말고 어떤 전략이 있는지. 착수 시 research 스킬로 두 주제를 수집한 뒤 대담 준비 노트를 만든다. 대화 원본 저장 규격은 KAN-066 과 맞물린다.
   - 실행 문서: KANBAN/cards/KAN-067-NH9SDQ.md (10/10 · 최근 08-19)
-  - 계획 리포트: KANBAN/reports/KAN-067-NH9SDQ.report.html (낡음)
+  - 계획 리포트: KANBAN/reports/KAN-067-NH9SDQ.report.html (지난 계획)
   - 검토 문서: KANBAN/reviews/KAN-067-NH9SDQ.review.md (승인 2/5 · 승인)
   - 원문:
     ```text
@@ -362,7 +362,7 @@
     ```
 - `KAN-068-5KMRV8` UI QA — 생성:유저 · 최종:ai · 갱신:2026-08-24
   - 실행 문서: KANBAN/cards/KAN-068-5KMRV8.md (5/5 · 최근 08-24)
-  - 계획 리포트: KANBAN/reports/KAN-068-5KMRV8.report.html (낡음)
+  - 계획 리포트: KANBAN/reports/KAN-068-5KMRV8.report.html (지난 계획)
   - 검토 문서: KANBAN/reviews/KAN-068-5KMRV8.review.md (승인 4/4 · 추가 의견 총 2 · 승인)
   - 원문:
     ```text
@@ -388,7 +388,7 @@
   - 목표: bun run tokens:verify 가 감사 수치를 히트 단위로 재현하고, 위반이 늘면 CI 가 막는다
   - 메모: 감사 P3-1(게이트) + P3-2(react-sim 규칙 개정). 래칫으로 세운다 — 위반 1,567건이라 하드월은 첫 푸시부터 main 을 막는다
   - 실행 문서: KANBAN/cards/KAN-070-DRF0QF.md (10/10 · 최근 08-25)
-  - 계획 리포트: KANBAN/reports/KAN-070-DRF0QF.report.html (낡음)
+  - 계획 리포트: KANBAN/reports/KAN-070-DRF0QF.report.html (지난 계획)
   - 검토 문서: KANBAN/reviews/KAN-070-DRF0QF.review.md (승인 7/7 · 추가 의견 총 9 · 승인)
   - 원문:
     ```text
@@ -450,7 +450,7 @@
   - 목표: 게이트 베이스라인이 0 으로 수렴해 tokens:verify 를 순수 하드월로 승격할 수 있다
   - 메모: 하위 6장으로 순서를 강제한다. 루트 넷으로 두면 scope 가 src/** 로 전부 겹쳐 루트 독립성이 그 자리에서 깨진다 — 칸반 3.6 의 상위 신설
   - 실행 문서: KANBAN/cards/KAN-072-CPJCT1.md (16/16 · 최근 08-28)
-  - 계획 리포트: KANBAN/reports/KAN-072-CPJCT1.report.html (낡음)
+  - 계획 리포트: KANBAN/reports/KAN-072-CPJCT1.report.html (지난 계획)
   - 검토 문서: KANBAN/reviews/KAN-072-CPJCT1.review.md (승인 8/8 · 추가 의견 총 2 · 승인)
   - 원문:
     ```text
@@ -481,7 +481,7 @@
   - 목표: fontSize·borderRadius·padding 같은 숫자 스타일과 삼항 안 리터럴이 판정에 들어오고, 그때 드러나는 건수로 새 기준선이 선다
   - 메모: KAN-072-CPJCT1 검토 항목 2 승인(2026-08-28). 게이트 코드는 KAN-070 계열 소유
   - 실행 문서: KANBAN/cards/KAN-073-CVD8X7.md (6/6 · 최근 08-28)
-  - 계획 리포트: KANBAN/reports/KAN-073-CVD8X7.report.html (낡음)
+  - 계획 리포트: KANBAN/reports/KAN-073-CVD8X7.report.html (지난 계획)
   - 검토 문서: KANBAN/reviews/KAN-073-CVD8X7.review.md (승인 6/6 · 승인)
   - 원문:
     ```text
@@ -494,7 +494,7 @@
   - 목표: bun run tokens:verify 의 래칫 대상이 0 이 되고 화면 변화가 검증된 상태로 남는다
   - 메모: KAN-073 검토 항목 1·5 승인(2026-08-28). 대부분이 인라인 숫자값이라 옮기면 화면이 바뀐다 — 그림 액자가 2px 씩 줄고 반픽셀 글자가 정수로 접힌다. KAN-072 처럼 격리 사본 대조 하네스가 필요하고 그 하네스가 조용히 통과하는 고장 셋은 KANBAN.cards/KAN-072-CPJCT1.md:229 에 있다. 드리프트 608 은 값이 같아 화면 변화 0 이라 먼저 갚을 수 있다
   - 실행 문서: KANBAN/cards/KAN-074-MQ9KRB.md (8/8 · 최근 08-29)
-  - 계획 리포트: KANBAN/reports/KAN-074-MQ9KRB.report.html (낡음)
+  - 계획 리포트: KANBAN/reports/KAN-074-MQ9KRB.report.html (지난 계획)
   - 검토 문서: KANBAN/reviews/KAN-074-MQ9KRB.review.md (승인 2/2 · 추가 의견 총 2 · 승인)
 - `KAN-075-7DF37H` 게이트 인식층 — 여러 줄에 걸쳐 쓴 CSS 선언 47건을 판정에 넣는다 — 생성:ai · 최종:ai · 갱신:2026-08-30
   - 짧은 제목: 여러 줄 선언 인식
@@ -503,7 +503,7 @@
   - 목표: src/components/Logo.astro:58 의 세 줄짜리 box-shadow 안 값이 판정에 뜨고 옛 히트는 안 움직인다
   - 메모: KAN-073 검토 항목 5 승인(2026-08-28). 감사 정본 design-concept/UI_CONSISTENCY_AUDIT.md 6절 11항. 실측 47건 · 약 12파일. 다른 갈래와 다른 점이 하나 있다 — 옛 정규식 자체를 고쳐야 해서 KAN-073 이 지킨 「옛 히트 한 건도 안 움직인다」 계약이 성립하지 않는다. 감사 원자료 3,539 히트와의 대조를 어떻게 유지할지가 이 카드의 첫 판단이다
   - 실행 문서: KANBAN/cards/KAN-075-7DF37H.md (6/6 · 최근 08-29)
-  - 계획 리포트: KANBAN/reports/KAN-075-7DF37H.report.html (낡음)
+  - 계획 리포트: KANBAN/reports/KAN-075-7DF37H.report.html (지난 계획)
   - 검토 문서: KANBAN/reviews/KAN-075-7DF37H.review.md (승인 2/2 · 승인)
 - `KAN-076-X1C8PY` 게이트 인식층 — 선 굵기 81건에 viewBox 를 아는 판정 규칙을 세운다 — 생성:ai · 최종:ai · 갱신:2026-08-30
   - 짧은 제목: 선 굵기 판정 규칙
@@ -512,7 +512,7 @@
   - 목표: 스케일되는 SVG 와 안 되는 SVG 를 갈라 판정하고 그 갈림선이 코드와 문서에 적힌다
   - 메모: KAN-073 검토 항목 5 승인(2026-08-28). 감사 정본 6절 12항. 실측 81건(속성 표기 72 · JSX 3 · 인라인 3 · CSS 3, 전부 생성물 밖). 갈림선은 viewBox 유무다 — src/components/deco/Doodle.astro:437 의 stroke-width=9 는 86x74 viewBox 사용자 단위라 화면 px 로는 1~2px 이고 값 분포가 9·8·10·3.6·3.4 로 스케일이 아니라 손그림 굵기의 연속 스펙트럼이다. 반대로 src/components/graph/GraphExplorer.tsx:1308 의 strokeWidth={2} 는 안 스케일되는 인라인 SVG 라 1단위=1px 이고 --stroke-bold 와 값이 같다
   - 실행 문서: KANBAN/cards/KAN-076-X1C8PY.md (7/7 · 최근 08-30)
-  - 계획 리포트: KANBAN/reports/KAN-076-X1C8PY.report.html (낡음)
+  - 계획 리포트: KANBAN/reports/KAN-076-X1C8PY.report.html (지난 계획)
   - 검토 문서: KANBAN/reviews/KAN-076-X1C8PY.review.md (승인 4/4 · 승인)
 - `KAN-077-RA2SYG` 게이트 회피 경로를 막는다 — 상수로 끌어올린 리터럴 15건을 판정에 넣는다 — 생성:ai · 최종:ai · 갱신:2026-08-31
   - 짧은 제목: 상수 승격 리터럴
@@ -521,7 +521,7 @@
   - 목표: const 에 든 시각 값이 판정에 들어오고, 상수로 올려 게이트를 피하는 길이 닫힌다
   - 메모: KAN-073 검토 항목 5 승인(2026-08-28). 실측 15건이고 3색이 6파일에 복제돼 있다(SAND #e8c97a · TEAL_TINT #e5f0ed · MUTED #b8b0a0, 주석에 최근접 토큰과 색차까지 적혀 있는데 근거를 걸 자리가 없어 게이트가 못 본다). 다른 갈래와 기법이 다르다 — 정규식으로는 그 상수가 시각 값인지 알 수 없고 사용처를 따라가야 한다. 실측 전례: KANBAN.cards/KAN-072-CPJCT1.md:223 에서 상수로 올렸다가 시야를 벗어나 6건을 원래 인라인 자리로 되돌린 기록이 있다
   - 실행 문서: KANBAN/cards/KAN-077-RA2SYG.md (10/10 · 최근 08-30)
-  - 계획 리포트: KANBAN/reports/KAN-077-RA2SYG.report.html (낡음)
+  - 계획 리포트: KANBAN/reports/KAN-077-RA2SYG.report.html (지난 계획)
   - 검토 문서: KANBAN/reviews/KAN-077-RA2SYG.review.md (승인 5/5 · 추가 의견 총 4 · 승인)
 - `KAN-078-D44PD1` render:compare 가 대조를 안 하고도 「전후 동일」이라고 답한다 — 거짓 통과를 막는다 — 생성:ai · 최종:ai · 갱신:2026-08-31
   - 짧은 제목: compare-render 거짓 통과
@@ -530,7 +530,7 @@
   - 목표: 자가검사만 돌린 실행이 「전후 동일」로 끝나지 않고, 같은 거짓 통과가 다시 나면 검사가 문다
   - 메모: scripts/compare-render.ts:667 에서 SELF_TEST 갈래와 실제 전후 대조가 if/else 로 갈리는데 파일 끝의 console.log("✓ 전후 동일.") 이 두 갈래 공통이라, 자가검사만 돌린 실행이 **대조를 한 번도 안 하고** 통과로 끝난다. 실측(KAN-077 S8): S7 직후 --self-test 로 돌려 「✓ 전후 동일」을 받았고 옵션만 빼고 다시 돌리니 background-color 28건 차이가 나왔다 — 그 사이 코드는 한 글자도 안 바뀌었다. 이 도구는 「값을 바꿨는데 화면이 안 바뀌었음」을 증명하려고 만든 것이라 그 증명이 거짓으로 통과하는 것은 도구 자신이 막으려던 실패 모드다. 고칠 것은 한 줄이지만 **고치는 것으로 끝내지 않는다** — 그 거짓 통과를 재현하는 자가검사를 함께 둔다(KAN-076 S8 이 selfTestFaults 로 같은 종류의 자기 축소를 막은 선례). 갈래 후보 둘: ①자가검사 뒤에도 실제 대조를 이어서 돈다 ②자가검사만 돌았으면 마지막 줄을 「자가검사 통과(대조 안 함)」로 가른다. KAN-077 은 이 파일이 scope 밖이라 안 고치고 넘겼다(검토 4항, 유저 판정 「새카드」 2026-08-30).
   - 실행 문서: KANBAN/cards/KAN-078-D44PD1.md (3/3 · 최근 08-31)
-  - 계획 리포트: KANBAN/reports/KAN-078-D44PD1.report.html (낡음)
+  - 계획 리포트: KANBAN/reports/KAN-078-D44PD1.report.html (지난 계획)
   - 검토 문서: KANBAN/reviews/KAN-078-D44PD1.review.md (승인 5/5 · 승인)
   - 원문:
     ```text
@@ -554,7 +554,7 @@
   - 목표: 위반·드리프트가 하나라도 있으면 CI 가 막고, 기준선 파일이 「지금 수」가 아니라 「0」을 뜻하게 된다
   - 메모: 승격은 네 번 미뤄졌다 — KAN-072·074·075·076 이 각각 래칫을 0 으로 만들었지만 그때마다 게이트가 못 보던 인식 갈래가 새로 열려 다시 비0 이 됐다(KAN-073 셋 → 0 이 778 로, KAN-075 넷째, KAN-076 다섯째, KAN-077 여섯째). **KAN-077 이 마지막 갈래를 열었고 지금 위반 0 · 드리프트 0 이다.** 진단 정본 design-concept/UI_CONSISTENCY_AUDIT.md §6 에 남은 13항(한 줄 200자 초과 선언)은 지금 src/** 에 0건이라 열 대상이 아니다. **왜 위험한가:** .github/workflows/main.yml 에서 게이트가 build 잡 안 astro build 앞에 돌고 deploy 가 needs: build 로 물려 있어, 하드월로 올린 뒤 위반이 하나라도 들어오면 **사이트 배포까지 멈춘다.** 그래서 인식층을 넓힌 커밋과 안 섞고 별건으로 뺐다(KAN-077 검토 5항, 유저 승인 2026-08-30). **정할 것 셋:** ① 「정당한 예외 10」과 「판정 불가 1130」은 하드월 대상이 아니다 — 기준선 파일에 그 둘을 계속 둘지, 예외만 남길지 ② 승격 뒤 기준선(scripts/tokens-baseline.json)의 역할이 「지금 수」에서 「0 이어야 한다」로 바뀌므로 --update-baseline 이 위반을 굳히는 문이 되면 안 된다 ③ selfTestFaults 래칫(KAN-076 S8)과 예외 표 자가검사는 그대로 둔다. **착수 첫 수는 그 시점의 래칫이 여전히 0 인지 확인하는 것이다** — 아니면 이 카드가 CI 를 빨갛게 만들면서 착수하게 되고 그동안 배포가 멈춘다.
   - 실행 문서: KANBAN/cards/KAN-079-1QVHJ2.md (9/9 · 최근 09-04)
-  - 계획 리포트: KANBAN/reports/KAN-079-1QVHJ2.report.html (낡음)
+  - 계획 리포트: KANBAN/reports/KAN-079-1QVHJ2.report.html (지난 계획)
   - 검토 문서: KANBAN/reviews/KAN-079-1QVHJ2.review.md (승인 6/6 · 승인)
   - 원문:
     ```text
