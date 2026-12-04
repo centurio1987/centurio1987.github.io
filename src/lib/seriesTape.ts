@@ -40,7 +40,8 @@ export function tapeMetrics(name: string): TapeMetrics {
 /** 두 자리로 채운 편수. 총 편수를 모르면 `??` — 회차 표시가 통째로 빠지지 않게 한다. */
 export const pad2 = (n: number | null): string => (n == null ? "??" : String(n).padStart(2, "0"));
 
-/** 화면 낭독기가 읽을 말. `03/07` 은 소리로 읽으면 날짜나 분수가 된다. */
-export function tapeLabel(name: string, n: number, total: number | null): string {
+/** 화면 낭독기가 읽을 말. `03/07` 은 소리로 읽으면 날짜나 분수가 된다. 편 번호가 없으면 시리즈 소개다. */
+export function tapeLabel(name: string, n: number | undefined, total: number | null): string {
+  if (n == null) return `시리즈 ${name}, 모두 ${total}편`;
   return `시리즈 ${name}, ${total == null ? `${n}편 (총 편수 미정)` : `${total}편 중 ${n}편`}`;
 }

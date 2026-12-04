@@ -1,0 +1,174 @@
+---
+/**
+ * SeriesPanel — 한 시리즈의 편 목록. 편마다 한 줄이다 (KAN-087).
+ *
+ * 글 꼬리에는 편마다 카드 한 장이 있었다. 카드 위쪽 그림이 글 제목을 크게 적은 표지라 바로 아래
+ * 제목과 같은 말이었고, 7편짜리 시리즈는 그것만으로 화면 하나를 넘겼다. 다음에 읽을 편을 고르는
+ * 데 필요한 것은 번호와 제목이다.
+ *
+ * ── 두 곳에서 쓴다
+ *   글 꼬리(`PostLayout`)   `current` 를 준다 — 그 줄에 표시가 붙고 테이프가 `03/07` 을 적는다.
+ *                           손글씨(`note`)와 마지막 편의 도장(`stamp`)이 슬롯으로 들어온다.
+ *   시리즈 화면(`/series/`)  `current` 가 없다 — 테이프가 편수만 적는다.
+ *
+ * 대담(`TalkLayout`)은 여기가 아니라 `SeriesEpisodes`(카드 격자)를 쓴다. 자기 시각 언어가 있다.
+ */
+import type { CollectionEntry } from "astro:content";
+import SeriesTape from "./SeriesTape.astro";
+import { episodeNumber, episodeTitle } from "../../lib/seriesNav";
+import { pad2 } from "../../lib/seriesTape";
+import { postUrl } from "../../lib/urls";
+
+interface Props {
+  name: string;
+  /** 편 순서로 정렬된 글(`getSeriesPosts` · `getSeriesGroups` 가 정렬해서 준다). */
+  episodes: CollectionEntry<"posts">[];
+  /** 지금 읽는 글의 id. 없으면 시리즈 소개로 그린다. */
+  current?: string;
+  id?: string;
+}
+const { name, episodes, current, id } = Astro.props;
+const now = episodes.find((p) => p.id === current);
+---
+
+<section class="panel" id={id} aria-label={`${name} 편 목록`}>
+  <h2 class="panel-head">
+    <SeriesTape name={name} n={now && episodeNumber(now, episodes)} total={episodes.length} />
+  </h2>
+  <slot name="stamp" />
+  <slot name="note" />
+  <ol class="eps">
+    {
+      episodes.map((ep) => (
+        <li class:list={["ep", { "is-now": ep.id === current }]}>
+          <a href={postUrl(ep.id)} aria-current={ep.id === current ? "page" : undefined}>
+            <span class="ep-no">EP.{pad2(episodeNumber(ep, episodes))}</span>
+            <span class="ep-title">{episodeTitle(ep)}</span>
+            {ep.id === current && <span class="ep-now">지금 읽는 중</span>}
+          </a>
+        </li>
+      ))
+    }
+  </ol>
+</section>
+
+<style>
+  .panel {
+    position: relative;
+    margin: 0;
+    /* 위쪽은 테이프가 걸친 만큼 더 비운다 */
+    padding: var(--space-48) var(--space-32) var(--space-16);
+    border-radius: var(--radius-lg);
+    background: var(--cream);
+    /* 글 머리의 시리즈 테이프가 여기로 온다 — sticky 헤더가 판 위 테이프를 덮지 않게 한다 */
+    scroll-margin-top: calc(var(--header-h) + var(--space-32));
+  }
+  /* 판 왼쪽 위 모서리에 붙인 테이프 */
+  .panel-head {
+    position: absolute;
+    top: calc(-1 * var(--space-14));
+    left: var(--space-16);
+    /* 테이프 폭의 상한(100%)이 이 상자를 잰다 */
+    max-width: calc(100% - var(--space-32));
+    margin: 0;
+    line-height: var(--font-leading-flat);
+  }
+  .eps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .ep + .ep {
+    border-top: var(--stroke-hair) solid var(--border);
+  }
+  /* 지금 읽는 편은 종이 한 장을 얹은 모양이라 위아래 선이 필요 없다 */
+  .ep.is-now,
+  .ep.is-now + .ep {
+    border-top-color: transparent;
+  }
+  .ep a {
+    display: grid;
+    grid-template-columns: var(--space-48) minmax(0, 1fr) auto;
+    align-items: baseline;
+    column-gap: var(--space-16);
+    padding: var(--space-12) 0;
+    color: var(--ink);
+    text-decoration: none;
+    font-size: var(--text-small);
+    line-height: var(--font-leading-ui);
+  }
+  .ep-no {
+    font-family: var(--font-mono);
+    font-size: var(--text-meta);
+    color: var(--ink-3);
+    white-space: nowrap;
+  }
+  /* 긴 제목은 두 줄까지 보인다 — 편 목록은 훑는 곳이라 한 편이 화면을 차지하지 않게 한다 */
+  .ep-title {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+    font-weight: var(--font-weight-medium);
+    transition: color var(--dur) var(--ease);
+  }
+  .ep a:hover .ep-title,
+  .ep a:focus-visible .ep-title {
+    color: var(--accent);
+  }
+  .ep.is-now a {
+    position: relative;
+    margin: 0 calc(-1 * var(--space-16));
+    padding-inline: var(--space-16);
+    border-radius: var(--radius-sm);
+    background: var(--surface-hi);
+  }
+  .ep.is-now a::before {
+    content: "";
+    position: absolute;
+    inset: var(--space-8) auto var(--space-8) 0;
+    width: 4px;
+    border-radius: var(--radius-xs);
+    background: var(--accent);
+  }
+  .ep.is-now .ep-no {
+    color: var(--accent);
+  }
+  .ep-now {
+    align-self: center;
+    padding: var(--space-4) var(--space-10);
+    border-radius: var(--btn-radius);
+    background: var(--accent);
+    color: var(--paper);
+    font-family: var(--font-label-ko);
+    font-size: var(--text-nano);
+    font-weight: var(--font-weight-bold);
+    letter-spacing: var(--font-track-label-ko);
+    line-height: var(--font-leading-flat);
+    white-space: nowrap;
+  }
+
+  @media (max-width: 560px) {
+    .panel {
+      padding-inline: var(--space-16);
+    }
+    .panel-head {
+      left: var(--space-8);
+      max-width: calc(100% - var(--space-16));
+    }
+    .ep a {
+      column-gap: var(--space-8);
+    }
+    .ep.is-now a {
+      margin-inline: calc(-1 * var(--space-8));
+      padding-inline: var(--space-8);
+    }
+    /* 제목 옆에 두면 제목이 한 줄에 열 글자로 눌린다. 제목 아래로 내린다 */
+    .ep-now {
+      grid-column: 2;
+      justify-self: start;
+      margin-top: var(--space-6);
+    }
+  }
+</style>

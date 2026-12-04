@@ -1,4 +1,4 @@
-// 시리즈 네비게이션 헬퍼 — PostNav(이전화/다음화) · SeriesEpisodes(에피소드 카드)의 단일 소스
+// 시리즈 헬퍼 — PostNav(이전화/다음화) · SeriesPanel(편 목록) · SeriesEpisodes(대담의 카드 격자)의 단일 소스
 import type { CollectionEntry } from "astro:content";
 
 type Post = CollectionEntry<"posts">;
@@ -20,6 +20,21 @@ export function getSeriesPosts(current: Post, allPosts: Post[]): Post[] {
 export function episodeNumber(post: Post, seriesPosts: Post[]): number {
   if (post.data.order != null) return post.data.order;
   return seriesPosts.findIndex((p) => p.id === post.id) + 1;
+}
+
+/**
+ * 편 목록에 적을 짧은 제목.
+ *
+ * 제목이 `<시리즈 이름> N편 — ` 으로 시작하면 그 앞부분을 뗀다. 편 목록에서는 시리즈 이름이 판 위
+ * 테이프에, 편 번호가 줄 맨 앞에 이미 있어서 같은 말이 세 번 나온다. **글자를 줄이는 함수가
+ * 아니다** — 이 꼴이 아니면 제목을 그대로 돌려준다(`OSI 7계층, 외우지 말고…` 처럼 시리즈 이름과
+ * 비슷하게 시작하는 제목을 건드리지 않으려고 `series` 값과 정확히 견준다).
+ */
+export function episodeTitle(post: Post): string {
+  const { title, series } = post.data;
+  if (!series || !title.startsWith(`${series} `)) return title;
+  const m = /^\d+편 — (.+)$/.exec(title.slice(series.length + 1));
+  return m ? m[1] : title;
 }
 
 export interface SeriesBadge {

@@ -18,8 +18,8 @@ import { pad2, tapeLabel, tapeMetrics } from "../../lib/seriesTape";
 interface Props {
   /** 시리즈 이름 */
   name: string;
-  /** 이 글의 편 번호 */
-  n: number;
+  /** 이 글의 편 번호. 없으면 `03/07` 대신 편수만 `07편` 으로 적는다(시리즈를 소개하는 자리). */
+  n?: number;
   /** 총 편수. 모르면 null — `??` 로 적는다. */
   total: number | null;
   /** 누르면 갈 곳. 없으면 글자만 있는 테이프다(목록은 항목 전체가 이미 링크다). */
@@ -41,8 +41,8 @@ const Tag = href ? "a" : "span";
     <span class="st-text">{name}</span>
   </span>
   <span class="st-no" aria-hidden="true">
-    <span class="st-n">{pad2(n)}</span>
-    <span class="st-total">/{pad2(total)}</span>
+    <span class="st-n">{pad2(n ?? total)}</span>
+    {n == null ? <span class="st-unit">편</span> : <span class="st-total">/{pad2(total)}</span>}
   </span>
 </Tag>
 
@@ -122,12 +122,18 @@ const Tag = href ? "a" : "span";
     font-size: var(--text-h3);
     line-height: var(--font-leading-flat);
   }
-  .st-total {
+  .st-total,
+  .st-unit {
     align-self: center;
     padding-top: var(--space-6);
     font-family: var(--font-mono);
     font-size: var(--text-nano);
     line-height: var(--font-leading-flat);
+  }
+  /* 순한글 라벨은 본문 서체로 쓴다(DESIGN_CONCEPT §5) */
+  .st-unit {
+    font-family: var(--font-label-ko);
+    font-weight: var(--font-weight-bold);
   }
   /* 링크일 때 — 목록에서 항목에 올렸을 때와 같은 움직임이다. */
   a.series-tape {
