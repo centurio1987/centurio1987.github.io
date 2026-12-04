@@ -2,8 +2,8 @@
 import { getCollection } from "astro:content";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { getCategory } from "../lib/categories";
-import { getAuthor } from "../lib/authors";
 import { formatMonthYear } from "../lib/format";
+import AuthorByline from "../components/AuthorByline.astro";
 import AmbientAurora from "../components/motion/AmbientAurora.tsx";
 import { getSeriesShelf } from "../lib/seriesNav";
 import { postUrl, POSTS_URL, SERIES_URL } from "../lib/urls";
@@ -103,8 +103,15 @@ const shelfCount = shelf.reduce((n, s) => n + s.episodes.length, 0);
   <!-- ── RECENT POSTS: List ── -->
   <section class="recent" data-deco="4">
     {/* P-06 — 제목 + 편수 배지(정보라 스크린리더에 노출된다) + 레터링 테이프.
-        기존 .recent-head 의 윗선·간격을 패턴이 그대로 쥔다(rule). */}
-    <DecoHeading badge={`${recent.length}편`} badgeType="tab" tape="BAKED FRESH">
+        제목 위 경계선은 안 그린다(rule=false) — 바로 위가 히어로의 아랫선이라 33px 사이에 같은
+        선이 둘이었다. 테이프는 남은 그 선에 붙인다: 위 여백 32 + 테이프 반 높이 15 + 선 반 굵기. */}
+    <DecoHeading
+      badge={`${recent.length}편`}
+      badgeType="tab"
+      tape="BAKED FRESH"
+      tapeTop="calc(-1 * var(--space-48))"
+      rule={false}
+    >
       <h2>최근 글</h2>
       {hasMore && <a slot="aside" href={POSTS_URL} class="view-all">전체 보기 →</a>}
     </DecoHeading>
@@ -113,25 +120,27 @@ const shelfCount = shelf.reduce((n, s) => n + s.episodes.length, 0);
       <ul class="post-list">
         {recent.map((post, i) => {
           const cat = getCategory(post.data.category);
-          const author = getAuthor(post.data.author);
           return (
             <li>
               <a href={postUrl(post.id)} class="post-row" data-reveal="up" style={`--reveal-i:${i}`}>
-                <span class="post-label">
-                  {formatMonthYear(post.data.pubDate)} · {cat.label} · {author.name}
+                <span class="post-date">{formatMonthYear(post.data.pubDate)}</span>
+                <span class="post-cat" style={`--cat:${cat.color}`}>{cat.label}</span>
+                <span class="post-title">
+                  {post.data.title}
+                  {/* P-07 — 도장은 가장 최신 글 **하나**에만. 전부 찍으면
+                      "이것만 특별"이라는 뜻이 사라진다(DECO_KIT 5절 규칙 4).
+                      제목 칸 안에 두는 이유는 자리 때문이다 — 저자 칸 폭은 이름 길이를 따라가므로
+                      줄 끝에서 재면 이름이 긴 저자의 글에서 도장이 이름 위로 올라탄다.
+                      hover={false} — 도장이 링크 안이라 갸웃을 받을 이유가 없다. */}
+                  {i === 0 && (
+                    <DecoLayer right="0" top="-24px" rotate={-13} tier={2} z={2} hover={false}>
+                      <Stamp variant="round" text="NEW" size={52} />
+                    </DecoLayer>
+                  )}
                 </span>
-                <span class="post-title">{post.data.title}</span>
+                <AuthorByline authorId={post.data.author} tag={false} />
                 <span class="post-arrow" aria-hidden="true">→</span>
               </a>
-              {/* P-07 — 도장은 가장 최신 글 **하나**에만. 전부 찍으면
-                  "이것만 특별"이라는 뜻이 사라진다(DECO_KIT 5절 규칙 4). */}
-              {i === 0 && (
-                /* hover={false} — 도장이 화살표·제목 위에 걸치는 자리라, 호버 갸웃을
-                   받으려고 pointer-events 를 되살리면 그 아래 링크 클릭을 먹는다. */
-                <DecoLayer right="40px" top="-6px" rotate={-13} tier={2} z={2} hover={false}>
-                  <Stamp variant="round" text="NEW" size={52} />
-                </DecoLayer>
-              )}
             </li>
           );
         })}
@@ -318,8 +327,7 @@ const shelfCount = shelf.reduce((n, s) => n + s.episodes.length, 0);
   .recent {
     max-width: var(--wide-max); /* 넓은 판 — .hero-inner 와 같은 선 (KAN-068) */
     margin: 0 auto;
-    /* DecoHeading 의 레터링 테이프가 윗선 위로 16px 걸치므로 그만큼 숨통을 준다
-       (8px 이면 히어로 아래 테두리를 타고 넘는다). */
+    /* 위 여백이 BAKED FRESH 테이프의 자리를 정한다(DecoHeading 의 tapeTop) — 바꾸면 그쪽도 함께 바꾼다 */
     padding: var(--space-32) var(--page-pad) var(--space-64);
   }
   .recent h2,
@@ -341,30 +349,26 @@ const shelfCount = shelf.reduce((n, s) => n + s.episodes.length, 0);
   .view-all:hover {
     color: var(--accent);
   }
+  /* 날짜 · 카테고리 · 제목 · 저자 네 칸(끝에 화살표). 한 덩어리 라벨이 160px 칸에서
+     `2026.09 · 아키텍처 · 빵관 / 토니` 로 갈렸다(KAN-087). 칸 폭을 px 로 안 박고 목록 전체가
+     나눠 쓰는 격자(subgrid)로 두어서, 가장 긴 카테고리와 저자 이름이 폭을 정한다. */
   .post-list {
+    display: grid;
+    grid-template-columns: auto auto minmax(0, 1fr) auto auto;
+    column-gap: var(--space-24);
     list-style: none;
-    /* NEW 도장이 첫 항목 위로 삐져나오므로, 섹션 머리의 "전체 보기" 링크와
-       스치지 않을 만큼 목록을 내린다 */
     margin: var(--space-16) 0 0;
     padding: 0;
+    border-top: var(--stroke-hair) solid var(--border);
   }
-  /* 도장(DecoLayer)의 절대배치 기준 */
-  .post-list li {
-    position: relative;
-  }
-  /* 도장이 앉을 자리를 첫 항목 제목이 비켜준다 — 제목이 길어도 잉크에 안 깔린다.
-     값은 원래 74px 이었고 §9 스케일 밖이라 64px 로 스냅했다(KAN-072). 1280px 실측:
-     도장 원의 왼쪽 끝 1050, 글자가 갈 수 있는 가장 오른쪽 1033.8 — 여유 16.2px
-     (74px 일 때 26.2px). 모바일은 이 값을 그대로 쓴다: 화살표가 사라져 도장이 제목
-     줄 바로 위까지 내려오지만, 예전의 58px 보다 오히려 6px 더 비켜서므로 따로 줄일
-     이유가 없어졌다(값을 둘로 나누면 다음에 조용히 갈린다). */
-  .post-list li:first-child .post-title {
-    padding-right: var(--space-64);
+  .post-list li,
+  .post-row {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
   }
   .post-row {
-    display: flex;
     align-items: center;
-    gap: var(--space-24);
     padding: var(--space-16) var(--space-4);
     border-bottom: var(--stroke-hair) solid var(--border);
     color: var(--ink);
@@ -375,23 +379,38 @@ const shelfCount = shelf.reduce((n, s) => n + s.episodes.length, 0);
     color: var(--accent);
     transform: translateX(4px);
   }
-  .post-label {
+  .post-date {
     font-family: var(--font-mono);
-    font-size: var(--text-label);
+    font-size: var(--text-meta);
     color: var(--accent);
-    width: 160px;
-    flex: none;
-    transition: color var(--dur) var(--ease);
+    white-space: nowrap;
+  }
+  .post-cat {
+    font-size: var(--text-meta);
+    font-weight: var(--font-weight-medium);
+    color: color-mix(in srgb, var(--cat) 65%, var(--ink));
+    white-space: nowrap;
   }
   .post-title {
+    /* 도장(DecoLayer)의 절대배치 기준 */
+    position: relative;
     font-family: var(--font-body);
     font-size: var(--text-body);
-    flex: 1;
+  }
+  /* 도장이 앉을 자리를 첫 글의 제목이 비켜준다 — 제목이 칸을 다 채워도 도장에 안 깔린다.
+     도장 52px(기울인 폭 62px)이 제목 칸 오른쪽 끝에 붙어 있다. */
+  .post-list li:first-child .post-title {
+    padding-right: var(--space-64);
+  }
+  .post-row :global(.post-author) {
+    font-size: var(--text-meta);
+    font-weight: var(--font-weight-medium);
+    color: var(--ink-2);
+    white-space: nowrap;
   }
   .post-arrow {
     color: var(--accent);
     font-size: var(--text-body);
-    flex: none;
   }
   .empty {
     color: var(--ink-2);
@@ -442,14 +461,14 @@ const shelfCount = shelf.reduce((n, s) => n + s.episodes.length, 0);
       width: 100%;
       max-width: 380px;
     }
+    /* 두 줄로 접는다 — 날짜 · 카테고리 · 저자가 한 줄, 제목이 그 아래 */
     .post-row {
-      flex-direction: column;
-      align-items: flex-start;
-      gap: var(--space-6);
-      padding: var(--space-16) var(--space-4);
+      grid-template-columns: auto auto 1fr;
+      gap: var(--space-6) var(--space-12);
     }
-    .post-label {
-      width: auto;
+    .post-title {
+      grid-row: 2;
+      grid-column: 1 / -1;
     }
     .post-arrow {
       display: none;

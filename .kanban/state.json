@@ -1,6 +1,6 @@
 {
   "next_id": 88,
-  "next_seq": 389,
+  "next_seq": 390,
   "cards": {
     "KAN-024": {
       "col": "backlog",
@@ -1585,12 +1585,12 @@
       "parent": "KAN-087-R0N7W2"
     },
     "KAN-087.5-9HGF0A": {
-      "col": "todo",
+      "col": "doing",
       "title": "5단계 글 목록과 어긋난 화면 — 모바일 필터, 날짜 형식, 큰 제목 서체, 404 를 맞춘다",
       "verbatim": "",
       "생성": "ai",
       "최종": "ai",
-      "갱신": "2026-12-04",
+      "갱신": "2026-12-05",
       "title_hash": "4b5f2b0d1ec095ca0b428e89a37e551057dc2b2d",
       "verbatim_hash": "da39a3ee5e6b4b0d3255bfef95601890afd80709",
       "short": "글 목록 정리",
@@ -1620,7 +1620,6 @@
     "KAN-065",
     "KAN-082-ER9NJ4",
     "KAN-083-1EEG2W",
-    "KAN-087.5-9HGF0A",
     "KAN-001",
     "KAN-002",
     "KAN-003",
@@ -1701,9 +1700,20 @@
     "KAN-087.1-2BH79Q",
     "KAN-087.2-BDNC00",
     "KAN-087.3-6T5JPS",
-    "KAN-087.4-RJDQH1"
+    "KAN-087.4-RJDQH1",
+    "KAN-087.5-9HGF0A"
   ],
   "recent": [
+    {
+      "seq": 389,
+      "t": "2026-12-05T01:02",
+      "a": "ai",
+      "id": "KAN-087.5-9HGF0A",
+      "op": "move",
+      "w": "FYJ93K",
+      "from": "todo",
+      "to": "doing"
+    },
     {
       "seq": 388,
       "t": "2026-12-05T00:49",
@@ -2360,16 +2370,6 @@
       "w": "G6B22S",
       "from": "review",
       "to": "done"
-    },
-    {
-      "seq": 341,
-      "t": "2026-08-31T15:37",
-      "a": "ai",
-      "id": "KAN-078-D44PD1",
-      "op": "move",
-      "w": "G6B22S",
-      "from": "doing",
-      "to": "review"
     }
   ],
   "waivers": [

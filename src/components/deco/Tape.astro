@@ -24,6 +24,11 @@ interface Props {
    * 글씨를 크림으로 뒤집는다.
    */
   tone?: "light" | "dark";
+  /**
+   * 비치지 않는 바탕(T4 의 light 만). 선 위에 붙일 때 쓴다 — 기본값은 반투명이라 선이 글자를
+   * 가로질러 보인다. 종이색(`--paper`) 위에서는 기본값과 같은 색이다.
+   */
+  opaque?: boolean;
   class?: string;
 }
 const {
@@ -31,12 +36,13 @@ const {
   width = 150,
   label = "MEMO · MEMO",
   tone = "light",
+  opaque = false,
   class: className = "",
 } = Astro.props;
 ---
 
 <span
-  class:list={["tape", variant, `on-${tone}`, className]}
+  class:list={["tape", variant, `on-${tone}`, { opaque }, className]}
   style={`--w:${width}px`}
   aria-hidden="true"
 >
@@ -119,6 +125,9 @@ const {
     min-width: max-content;
     background: color-mix(in srgb, var(--accent) 13%, transparent);
     clip-path: polygon(0 0, 100% 4%, 98% 100%, 2% 96%);
+  }
+  .letter.opaque {
+    background: color-mix(in srgb, var(--accent) 13%, var(--paper));
   }
   .letter.on-dark {
     background: color-mix(in srgb, var(--accent) 55%, transparent);

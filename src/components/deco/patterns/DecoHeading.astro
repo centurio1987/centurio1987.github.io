@@ -22,6 +22,11 @@ interface Props {
   tone?: "pink" | "blue" | "yellow";
   /** 오른쪽 위 레터링 테이프 문구. 비우면 안 붙인다. */
   tape?: string;
+  /**
+   * 테이프의 세로 자리. 기본값은 제목 위 경계선(`rule`)에 걸치는 값이다. 경계선을 안 그리고 바로 위
+   * 구획의 선에 붙일 때는 그 선까지의 거리만큼 올린다.
+   */
+  tapeTop?: string;
   /** 제목 위 경계선 */
   rule?: boolean;
   class?: string;
@@ -31,6 +36,7 @@ const {
   badgeType = "tab",
   tone = "pink",
   tape = "",
+  tapeTop = "-16px",
   rule = true,
   class: className = "",
 } = Astro.props;
@@ -55,8 +61,8 @@ const {
 
   {
     tape && (
-      <DecoLayer top="-16px" right="60px" rotate={-4} tier={3} z={2}>
-        <Tape variant="letter" width={104} label={tape} />
+      <DecoLayer top={tapeTop} right="60px" rotate={-4} tier={3} z={2}>
+        <Tape variant="letter" width={104} label={tape} opaque />
       </DecoLayer>
     )
   }
