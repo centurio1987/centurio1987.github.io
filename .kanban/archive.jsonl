@@ -329,3 +329,13 @@
 {"seq": 323, "t": "2026-08-28T22:46", "a": "ai", "id": "KAN-074-MQ9KRB", "op": "move", "w": "XR3P1E", "from": "backlog", "to": "doing"}
 {"seq": 324, "t": "2026-08-29T02:30", "a": "ai", "id": "KAN-074-MQ9KRB", "op": "move", "w": "XR3P1E", "from": "doing", "to": "review"}
 {"seq": 325, "t": "2026-08-29T18:00", "a": "ai", "id": "KAN-074-MQ9KRB", "op": "move", "w": "XR3P1E", "from": "review", "to": "done"}
+{"seq": 326, "t": "2026-08-29T18:17", "a": "ai", "id": "KAN-075-7DF37H", "op": "move", "w": "2F7CRQ", "from": "backlog", "to": "doing"}
+{"seq": 327, "t": "2026-08-29T19:15", "a": "ai", "id": "KAN-075-7DF37H", "op": "move", "w": "2F7CRQ", "from": "doing", "to": "review"}
+{"seq": 328, "t": "2026-08-30T03:10", "a": "ai", "id": "KAN-075-7DF37H", "op": "move", "w": "2F7CRQ", "from": "review", "to": "done"}
+{"seq": 329, "t": "2026-08-30T13:16", "a": "ai", "id": "KAN-076-X1C8PY", "op": "move", "w": "G8E4E9", "from": "backlog", "to": "doing"}
+{"seq": 330, "t": "2026-08-30T13:32", "a": "ai", "id": "KAN-076-X1C8PY", "op": "move", "w": "G8E4E9", "from": "doing", "to": "review"}
+{"seq": 331, "t": "2026-08-30T14:55", "a": "ai", "id": "KAN-076-X1C8PY", "op": "move", "w": "G8E4E9", "from": "review", "to": "done"}
+{"seq": 332, "t": "2026-08-30T15:03", "a": "ai", "id": "KAN-077-RA2SYG", "op": "move", "w": "WTCH92", "from": "backlog", "to": "todo"}
+{"seq": 333, "t": "2026-08-30T15:13", "a": "ai", "id": "KAN-077-RA2SYG", "op": "move", "w": "JJMGQR", "from": "todo", "to": "doing"}
+{"seq": 334, "t": "2026-08-30T15:51", "a": "ai", "id": "KAN-077-RA2SYG", "op": "move", "w": "JJMGQR", "from": "doing", "to": "review"}
+{"seq": 335, "t": "2026-08-30T21:06", "a": "ai", "id": "KAN-077-RA2SYG", "op": "move", "w": "JJMGQR", "from": "review", "to": "doing"}

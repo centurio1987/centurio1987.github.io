@@ -1,0 +1,132 @@
+[
+ {
+  "name": "ink / paper",
+  "fg": "#20264A",
+  "bg": "#F3EEE4"
+ },
+ {
+  "name": "ink-2 / paper",
+  "fg": "#4A4F6A",
+  "bg": "#F3EEE4"
+ },
+ {
+  "name": "ink-3 / paper",
+  "fg": "#5D617D",
+  "bg": "#F3EEE4"
+ },
+ {
+  "name": "ink-2 / cream",
+  "fg": "#4A4F6A",
+  "bg": "#EDE6D8"
+ },
+ {
+  "name": "ink-3 / cream",
+  "fg": "#5D617D",
+  "bg": "#EDE6D8"
+ },
+ {
+  "name": "ink-3 / surface-hi",
+  "fg": "#5D617D",
+  "bg": "#FFFDF8"
+ },
+ {
+  "name": "ink-3 / surface",
+  "fg": "#5D617D",
+  "bg": "#F8F3E8"
+ },
+ {
+  "name": "ink-3 / accent-tint2",
+  "fg": "#5D617D",
+  "bg": "#DFE3FF"
+ },
+ {
+  "name": "ink / cream",
+  "fg": "#20264A",
+  "bg": "#EDE6D8"
+ },
+ {
+  "name": "ink / surface-hi",
+  "fg": "#20264A",
+  "bg": "#FFFDF8"
+ },
+ {
+  "name": "ink / surface",
+  "fg": "#20264A",
+  "bg": "#F8F3E8"
+ },
+ {
+  "name": "pop-ink / pop-tint",
+  "fg": "#745208",
+  "bg": "#F0DCA8"
+ },
+ {
+  "name": "ink / pop",
+  "fg": "#20264A",
+  "bg": "#D8A33F"
+ },
+ {
+  "name": "ink / deco-pink",
+  "fg": "#20264A",
+  "bg": "#E0919F"
+ },
+ {
+  "name": "paper / accent",
+  "fg": "#F3EEE4",
+  "bg": "#2B3FD4"
+ },
+ {
+  "name": "accent / paper",
+  "fg": "#2B3FD4",
+  "bg": "#F3EEE4"
+ },
+ {
+  "name": "accent / cream",
+  "fg": "#2B3FD4",
+  "bg": "#EDE6D8"
+ },
+ {
+  "name": "accent / surface",
+  "fg": "#2B3FD4",
+  "bg": "#F8F3E8"
+ },
+ {
+  "name": "accent / accent-tint2",
+  "fg": "#2B3FD4",
+  "bg": "#DFE3FF"
+ },
+ {
+  "name": "accent / surface-hi",
+  "fg": "#2B3FD4",
+  "bg": "#FFFDF8"
+ },
+ {
+  "name": "paper / ink",
+  "fg": "#F3EEE4",
+  "bg": "#20264A"
+ },
+ {
+  "name": "cat-skills-text / cat-skills-badge",
+  "fg": "#34535F",
+  "bg": "#DEE0D6"
+ },
+ {
+  "name": "cat-skills-text / paper",
+  "fg": "#34535F",
+  "bg": "#F3EEE4"
+ },
+ {
+  "name": "cat-daily-text / paper",
+  "fg": "#714B65",
+  "bg": "#F3EEE4"
+ },
+ {
+  "name": "cat-architecture-text / paper",
+  "fg": "#3E5487",
+  "bg": "#F3EEE4"
+ },
+ {
+  "name": "cat-research-text / paper",
+  "fg": "#7E5D38",
+  "bg": "#F3EEE4"
+ }
+]
