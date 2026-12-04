@@ -92,7 +92,7 @@ export default function ProposalTreeBuilder() {
         })}
       </div>
 
-      <div style={{ background: PANEL, borderRadius: "var(--radius-sm)", border: `${HAIR} solid ${tint(INK, 9.4)}`, padding: "var(--space-14)", fontFamily: "var(--font-code)", fontSize: "var(--text-meta)", lineHeight: "var(--font-leading-read)", color: INK, overflowX: "auto" }}>
+      <div role="region" tabIndex={0} aria-label="SA payload 나무" style={{ background: PANEL, borderRadius: "var(--radius-sm)", border: `${HAIR} solid ${tint(INK, 9.4)}`, padding: "var(--space-14)", fontFamily: "var(--font-code)", fontSize: "var(--text-meta)", lineHeight: "var(--font-leading-read)", color: INK, overflowX: "auto" }}>
         <div style={{ color: CORE, fontWeight: "var(--font-weight-bold)" }}>
           SA payload · length {saPayloadLen}
         </div>

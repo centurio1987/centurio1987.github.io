@@ -89,4 +89,6 @@ import WindowSim from "../../components/posts/tcp-flow/WindowSim";
 - 최초 렌더에서 `window` 접근 → SSR 크래시. `useEffect`로 미룬다.
 - `client:load` 남발 → 모두 즉시 hydration. 본문 중간 시뮬은 `client:visible`이 적절.
 - import 경로 오류: draft 위치(`draft/`) vs 발행 위치(`src/content/posts/`) 기준이 다르다. 발행 시 `publish-post`가 경로를 맞춘다.
+- 가로로 스크롤되는 칸(`overflowX: "auto"`)에는 `role="region" tabIndex={0} aria-label="무슨 표인지"` 를 함께 준다. 없으면 모바일에서 키보드로 표를 밀 수 없고 `bun run layout:verify` 가 실패한다.
+- 글자색은 바탕과 4.5:1 이상이어야 한다. 흐린 글자는 `var(--ink-3)` 까지만 쓰고 `opacity` 로 흐리게 하지 않는다. 채움색(`--pop`, `--accent-tint`)은 글자색으로 쓰지 않는다. 같은 검사가 잰다.
 - 컴포넌트는 `export default` 권장(import 이름 자유). named export면 import도 named로 맞춘다.

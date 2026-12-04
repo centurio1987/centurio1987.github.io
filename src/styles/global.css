@@ -58,6 +58,13 @@ body {
   line-height: var(--font-leading-read);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+  /* **한국어는 낱말 단위로 줄을 바꾼다** (KAN-087). 브라우저 기본값은 한글을 아무 글자에서나
+     끊어서 37개 지면에 갈린 낱말이 9,970곳 있었다(「빵관 토 / 니」). 줄 오른쪽 끝은 전보다
+     들쭉날쭉해지고, 칸보다 긴 낱말(긴 URL·경로)만 아래 줄에서 끊긴다.
+     좁은 flex·grid 칸은 최소 폭이 긴 낱말만큼 커지므로 `min-width: 0` 을 함께 준다 —
+     `bun run layout:verify` 가 갈린 낱말과 넘친 지면을 함께 본다. */
+  word-break: keep-all;
+  overflow-wrap: break-word;
 }
 
 h1,

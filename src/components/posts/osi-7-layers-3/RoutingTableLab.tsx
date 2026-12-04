@@ -142,7 +142,7 @@ export default function RoutingTableLab() {
         ))}
       </div>
 
-      <div style={{ overflowX: "auto" }}>
+      <div role="region" tabIndex={0} aria-label="라우팅 테이블" style={{ overflowX: "auto" }}>
         <table style={{ borderCollapse: "collapse", width: "100%", fontSize: "var(--text-meta)" }}>
           <thead>
             <tr style={{ color: INK_SOFT, textAlign: "left" }}>

@@ -7,9 +7,11 @@
  * `word-break: keep-all` 한 줄이 막는데, 그 한 줄이 빠지거나 부품이 되돌려도 화면이 조금
  * 어수선해질 뿐이라 검사가 없으면 조용히 돌아온다.
  *
- * 판정: 한글이 두 글자 이상 이어진 조각의 사각형이 두 줄에 걸치면 갈린 것이다. 빼는 것은 셋이다.
+ * 판정: 한글이 두 글자 이상 이어진 조각의 사각형이 두 줄에 걸치면 갈린 것이다. 빼는 것은 넷이다.
  * - `<pre>` 와 SVG — 줄바꿈 규칙이 다르다.
  * - `word-break: break-all` 을 일부러 준 칸 — 해시·암호문을 한 글자씩 채우는 시뮬레이션이다.
+ * - `white-space: nowrap` 인 칸 — 줄이 바뀔 수 없다. 말줄임표로 잘린 글자가 기울어진 테이프 위에
+ *   있으면 잘린 쪽과 남은 쪽의 높이가 달라 두 줄처럼 재인다(글 목록의 시리즈 테이프).
  * - 낱말이 칸보다 길어서 어떻게 해도 한 줄에 안 들어가는 경우 — 끊는 것이 넘치는 것보다 낫다.
  *
  * 이 함수는 `page.evaluate` 로 브라우저 안에서 돈다 — 바깥 식별자를 쓰지 않는다.
@@ -45,7 +47,8 @@ export function measureWordbreak(root: string | null): WordbreakResult {
       range.setEnd(t, m.index + m[0].length);
       const rects = [...range.getClientRects()].filter((r) => r.width > 0);
       if (new Set(rects.map((r) => Math.round(r.top))).size < 2) continue;
-      if (getComputedStyle(el).wordBreak === "break-all") continue;
+      const cs = getComputedStyle(el);
+      if (cs.wordBreak === "break-all" || cs.whiteSpace === "nowrap") continue;
       // 1px 은 소수점 아래 반올림 몫이다.
       if (rects.reduce((w, r) => w + r.width, 0) > columnWidth(el) + 1) continue;
       const around = s.slice(Math.max(0, m.index - 10), m.index + m[0].length + 10).replace(/\s+/g, " ").trim();

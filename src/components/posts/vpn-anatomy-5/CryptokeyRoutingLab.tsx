@@ -118,7 +118,7 @@ export default function CryptokeyRoutingLab() {
       {/* 표 */}
       <div style={{ fontSize: "var(--text-label)", color: MUTED, marginBottom: "var(--space-6)" }}>Cryptokey Routing 표 (백서 Configuration 1a 재구성)</div>
       {/* 공개키가 끊을 자리 없는 긴 문자열이라 좁은 화면에서 표가 지면을 민다 — 표 안에서 스크롤한다. */}
-      <div style={{ overflowX: "auto", marginBottom: "var(--space-16)" }}>
+      <div role="region" tabIndex={0} aria-label="Cryptokey Routing 표" style={{ overflowX: "auto", marginBottom: "var(--space-16)" }}>
       <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "var(--text-meta)" }}>
         <thead>
           <tr style={{ color: MUTED, textAlign: "left" }}>

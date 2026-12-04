@@ -214,6 +214,9 @@ export default function PermissionGate() {
           3. capabilities JSON 미리보기
         </div>
         <pre
+          tabIndex={0}
+          role="region"
+          aria-label="capabilities JSON"
           style={{
             margin: 0,
             padding: "var(--space-12) var(--space-14)",

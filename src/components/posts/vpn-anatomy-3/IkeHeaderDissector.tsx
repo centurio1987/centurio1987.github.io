@@ -109,7 +109,7 @@ export default function IkeHeaderDissector() {
         </button>
       </div>
 
-      <div style={{ overflowX: "auto" }}>
+      <div role="region" tabIndex={0} aria-label="IKE 헤더 필드 표" style={{ overflowX: "auto" }}>
         <table style={{ borderCollapse: "collapse", width: "100%", fontSize: "var(--text-meta)", background: PANEL }}>
           <thead>
             <tr style={{ color: MUTED, textAlign: "left" }}>
