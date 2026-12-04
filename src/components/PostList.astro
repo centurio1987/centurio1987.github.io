@@ -5,7 +5,9 @@ import { getAuthor } from "../lib/authors";
 import { formatYear, readingTime } from "../lib/format";
 import { postUrl } from "../lib/urls";
 import { getSeriesBadge } from "../lib/seriesNav";
+import { tapeMetrics } from "../lib/seriesTape";
 import AiTag from "./AiTag.astro";
+import SeriesTape from "./series/SeriesTape.astro";
 
 interface Props {
   posts: CollectionEntry<"posts">[];
@@ -15,34 +17,6 @@ const { posts } = Astro.props;
 // 회차·전체 편수는 이 목록이 무엇으로 걸러졌는지와 무관해야 한다(카테고리 페이지,
 // /posts 필터). 그래서 넘겨받은 posts 가 아니라 컬렉션 전체를 기준으로 센다.
 const allPosts = await getCollection("posts", ({ data }) => !data.draft);
-// 총 편수를 모르면(getSeriesBadge 가 null) `??` — 회차 표시가 통째로 빠지지 않게 한다.
-const pad = (n: number | null) => (n == null ? "??" : String(n).padStart(2, "0"));
-
-// ── 시리즈 테이프 폭 산정 ───────────────────────────────────────────────────
-// 테이프는 한 줄짜리라 폭이 시리즈 이름 길이를 그대로 따라간다. 그래서 ① 이름이
-// 길면 글자를 단계적으로 줄이고 ② 그래도 넘치면 상한에서 말줄임한다. 그리고 이렇게
-// 구한 폭을 CSS 상한(--tape-w)으로 **강제**해, 제목이 비켜준 자리를 테이프가 절대
-// 넘지 못하게 만든다 — 아래 추정이 빗나가도 침범이 일어나지 않는다.
-const WIDE_CHAR = /[ᄀ-ᇿ㄰-㆏가-힯　-〿一-鿿！-｠]/;
-const NAME_CAP_PX = 150; // 이름이 차지할 수 있는 최대 폭
-const INK_BLOCK_PX = 72; // 회차 잉크 블록(숫자 + /총편 + 좌우 패딩)
-
-/** 한글·CJK 는 1em, 그 외는 0.6em 로 보고 letter-spacing(.1em)까지 더한 근사 폭 */
-function nameEm(s: string): number {
-  let em = 0;
-  for (const ch of s) em += (WIDE_CHAR.test(ch) ? 1 : 0.6) + 0.1;
-  return em;
-}
-
-function tapeMetrics(name: string) {
-  const em = nameEm(name);
-  // 길수록 작게 — 상한에서 잘려나가는 글자를 줄인다
-  const fontPx = em <= 9 ? 12 : em <= 12 ? 11 : em <= 15 ? 10 : 9;
-  const nameW = Math.min(Math.ceil(em * fontPx * 1.12), NAME_CAP_PX);
-  //            이름 + "SER." + gap 9 + 좌우 padding 32 + 잉크 블록
-  const tapeW = nameW + Math.ceil(4 * 0.7 * fontPx) + 9 + 32 + INK_BLOCK_PX;
-  return { fontPx, nameW, tapeW };
-}
 ---
 
 <ul class="post-list">
@@ -57,38 +31,20 @@ function tapeMetrics(name: string) {
       // 부차 목록엔 부여하지 않는다). 값은 PostLayout <h1> 과 동일 규칙.
       const titleTransition = `post-${post.id.replace(/\.(md|mdx)$/, "")}-title`;
       const series = getSeriesBadge(post, allPosts);
-      const tape = series ? tapeMetrics(series.name) : null;
-      const epLabel = series
-        ? series.total == null
-          ? `${series.n}편 (총 편수 미정)`
-          : `${series.total}편 중 ${series.n}편`
-        : "";
+      // 테이프가 덮는 띠에서 제목이 비켜줄 폭 — 부품과 같은 계산을 쓴다.
+      const tapeW = series ? tapeMetrics(series.name).tapeW : null;
       return (
         <li
           class:list={["post-item", { "has-series": series }]}
           data-reveal="up"
-          style={`--reveal-i:${i}${tape ? `;--tape-w:${tape.tapeW}px;--tape-name:${tape.nameW}px;--tape-font:${tape.fontPx}px` : ""}`}
+          style={`--reveal-i:${i}${tapeW ? `;--tape-w:${tapeW}px` : ""}`}
           data-cat={post.data.category}
           data-author={author.id}
         >
           <a href={postUrl(post.id)} class="post-link">
             <span class="bullet" style={`--cat:${cat.color}`} aria-hidden="true" />
             <span class="post-body">
-              {series && (
-                <span class="series-tape">
-                  <span class="visually-hidden">
-                    시리즈 {series.name}, {epLabel}
-                  </span>
-                  <span class="st-name" aria-hidden="true">
-                    <span class="st-pre">SER.</span>
-                    <span class="st-text">{series.name}</span>
-                  </span>
-                  <span class="st-no" aria-hidden="true">
-                    <span class="st-n">{pad(series.n)}</span>
-                    <span class="st-total">/{pad(series.total)}</span>
-                  </span>
-                </span>
-              )}
+              {series && <SeriesTape name={series.name} n={series.n} total={series.total} />}
               <span class="post-meta">
                 <span class="post-cat" style={`--cat:${cat.color}`}>
                   {cat.label}
@@ -240,95 +196,17 @@ function tapeMetrics(name: string) {
     row-gap: var(--space-4);
   }
 
-  /* ── 시리즈 라벨 2b: 찢긴 테이프 + 회차 잉크 블록 ────────────────────────────
-     테이프는 한 줄짜리라 폭이 시리즈 이름 길이를 따라간다(2a 의 고정폭 186 과
-     대조). 그래서 제목이 비켜줄 폭도 그만큼 더 잡는다. 떼어지는 모션은 없다. */
-  .series-tape {
+  /* ── 시리즈 테이프의 자리 ── 생김새는 `series/SeriesTape.astro` 에 있고, 여기서는 항목
+     오른쪽 위에 붙이는 일만 한다. */
+  .post-item :global(.series-tape) {
     position: absolute;
     top: -11px;
     right: 0;
     z-index: 1;
-    display: flex;
-    align-items: stretch;
-    /* 제목이 비켜준 폭을 넘지 못하게 하는 강제 상한(li 인라인 스타일에서 주입).
-       폭 추정이 빗나가도 이 상한이 침범을 막고, 넘치는 이름은 말줄임된다. */
-    max-width: min(var(--tape-w, 240px), 100%);
-    transform: rotate(-1.6deg);
-    transform-origin: 100% 100%;
-    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.14));
-    transition:
-      transform 280ms cubic-bezier(0.34, 1.4, 0.64, 1),
-      filter 280ms ease;
-  }
-  .st-name {
-    display: flex;
-    align-items: center;
-    gap: var(--space-8);
-    min-width: 0;
-    padding: var(--space-10) var(--space-16);
-    background: var(--pop-tint);
-    /* 찢긴 마스킹테이프 끝단 */
-    clip-path: polygon(
-      0 6%,
-      5px 0,
-      11px 9%,
-      17px 1%,
-      23px 7%,
-      100% 4%,
-      100% 96%,
-      22px 100%,
-      15px 92%,
-      8px 99%,
-      0 91%
-    );
-    font-family: var(--font-mono);
-    /* 이름이 길수록 작아진다(12 → 11 → 10 → 9px). 주입값은 tapeMetrics() 산정. */
-    font-size: var(--tape-font, 12px);
-    line-height: var(--font-leading-flat);
-    /* 0.1em 이던 자리다. 이 상자는 `SER.`(라틴 캡스)과 시리즈명(한글)을 같이 담는데
-       한 요소 안에서 둘의 자간을 나눌 수단이 CSS 에 없다 — §5 대로 한글 기준으로
-       고른다(wide 에서 한 단 아래). `VPN의 해부` 가 §5 가 이름으로 든 자리다. */
-    letter-spacing: var(--font-track-label);
-    color: var(--pop-ink);
-    white-space: nowrap;
-  }
-  .st-pre {
-    flex: none;
-  }
-  /* 상한을 넘는 이름은 여기서 잘린다 — 잉크 블록은 절대 밀려나지 않는다 */
-  .st-text {
-    min-width: 0;
-    max-width: var(--tape-name, none);
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .st-no {
-    display: flex;
-    align-items: baseline;
-    gap: var(--space-2);
-    flex: none;
-    margin-left: -2px;
-    padding: 0 var(--space-12);
-    background: var(--ink);
-    color: var(--paper);
-    clip-path: polygon(0 4%, 100% 0, calc(100% - 4px) 52%, 100% 100%, 0 96%);
-  }
-  .st-n {
-    align-self: center;
-    font-family: var(--font-mono);
-    font-size: var(--text-h3);
-    line-height: var(--font-leading-flat);
-  }
-  .st-total {
-    align-self: center;
-    padding-top: var(--space-6);
-    font-family: var(--font-mono);
-    font-size: var(--text-nano);
-    line-height: var(--font-leading-flat);
   }
   /* 떼어짐 — 항목 전체가 링크이므로 트리거도 항목 단위로 잡는다(키보드 포함) */
-  .post-link:hover .series-tape,
-  .post-link:focus-visible .series-tape {
+  .post-link:hover :global(.series-tape),
+  .post-link:focus-visible :global(.series-tape) {
     transform: rotate(-3.2deg) translate(-2px, -3px) scale(1.02);
     filter: drop-shadow(0 5px 7px rgba(0, 0, 0, 0.22));
   }
@@ -347,17 +225,11 @@ function tapeMetrics(name: string) {
     .post-item.has-series .post-title {
       padding-right: 0;
     }
-    .series-tape {
+    .post-item :global(.series-tape) {
       position: static;
       align-self: flex-start;
       max-width: 100%;
       margin: var(--space-2) 0 var(--space-10);
-    }
-    .st-name {
-      padding: var(--space-8) var(--space-12);
-    }
-    .st-n {
-      font-size: var(--text-body);
     }
   }
 </style>
