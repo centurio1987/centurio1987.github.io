@@ -7,6 +7,10 @@
  *                      + 블록을 <Name /> 로 치환 (client directive 없음 = SSR 정적 SVG)
  *  - target:"hero"   → 컴포넌트를 Playwright로 래스터해 public/images/<slug>/<name>.webp 생성
  *                      + 블록을 ![alt](경로) 로 치환   (hero 래스터는 render-viz.ts 위임)
+ *                        **이름이 "hero" 인 것만 예외다** — 표지는 파일만 만들고 블록을 지운다.
+ *                        표지는 글 제목을 크게 적은 그림이라, 본문에 넣으면 제목·요약 바로 밑에
+ *                        같은 말이 한 번 더 나오고 첫 문단이 첫 화면 밖으로 밀린다(KAN-087 실측
+ *                        31편 중 26편). 링크 미리보기·RSS 는 본문이 아니라 파일 경로로 찾는다.
  *
  * 규격: src/lib/viz/schema.ts (Zod, v1 5종). 스타일: src/lib/viz/blogVizStyleGuide.ts.
  * 렌더 색 바인딩: src/styles/viz.css(전역 shim).
@@ -101,6 +105,9 @@ ${body}
 `;
 }
 
+/** 링크 미리보기에 쓰는 표지의 파일 이름. `check-post-markers` 가 같은 이름을 본문에서 막는다. */
+const COVER_NAME = "hero";
+
 // ---------- MDX block regex ----------
 const VIZ_BLOCK = /```viz\s*\n([\s\S]*?)\n```/g;
 
@@ -160,7 +167,8 @@ async function main() {
       const outRel = `public/images/${slug}/${heroName}.webp`;
       const { title } = a11yText(spec);
       const alt = spec.alt ?? spec.caption ?? title;
-      const mdImg = `![${alt}](/images/${slug}/${heroName}.webp)`;
+      // 표지는 본문에 안 들어간다 — 빈 문자열이면 블록과 그 뒤 빈 줄을 함께 지운다(아래 적용부).
+      const mdImg = heroName === COVER_NAME ? "" : `![${alt}](/images/${slug}/${heroName}.webp)`;
       if (args.dry) {
         heroCreated.push(`${outRel} [dry]`);
         replacements.push({ from: m[0], to: mdImg });
@@ -201,7 +209,14 @@ async function main() {
   }
 
   // apply block replacements
-  for (const r of replacements) body = body.replace(r.from, r.to);
+  for (const r of replacements) {
+    if (r.to) {
+      body = body.replace(r.from, r.to);
+      continue;
+    }
+    const at = body.indexOf(r.from);
+    body = body.slice(0, at) + body.slice(at + r.from.length).replace(/^\n{1,2}/, "");
+  }
 
   // insert new imports (dedup against whole file)
   const importsToAdd = newImports.filter((l) => !content.includes(l));

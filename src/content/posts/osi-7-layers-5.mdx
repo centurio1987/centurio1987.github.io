@@ -14,8 +14,6 @@ draft: false
 import TlsHandshakeLab from "../../components/posts/osi-7-layers-5/TlsHandshakeLab";
 import EncodingLab from "../../components/posts/osi-7-layers-5/EncodingLab";
 
-![L5·L6 해부: 도착한 bytes를 '같은 뜻'으로, 그리고 대화를 잇기](/images/osi-7-layers-5/hero.webp)
-
 4편까지 데이터는 정확한 프로세스에 **도착**했고, 빠짐없이 순서대로 도착하는 것까지 보장됐습니다. 그런데 **도착과 이해는 다릅니다.** 같은 바이트 묶음이라도 보내는 쪽과 받는 쪽이 다른 약속으로 읽으면 글자가 깨지고, 엿보는 제3자가 그대로 읽으면 비밀이 새어 나갑니다. 게다가 한 번의 대화가 여러 연결과 재접속에 걸쳐 이어질 때, 그 연속성은 누가 책임질까요?
 
 이런 문제는 현업에서 묘한 얼굴로 찾아옵니다. 연결은 멀쩡한데 글자가 `cafÃ©`처럼 깨지고, 한 사이트만 인증서에서 막히고, 로그인이 자꾸 풀립니다. 네트워크가 안 되는 것이 아니라 **도착한 뒤의 문제**죠.

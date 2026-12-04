@@ -12,6 +12,7 @@
  *   - ```` ```figure ```` (구 make-image 블록)
  *   - `<<meme:`          (미치환 밈)
  *   - 본문 이모지          (두들 마크로 갈아 끼울 자리 — 아래 EMOJI_RE 주석)
+ *   - 자기 글의 표지        (`/images/<slug>/hero.*` — 아래 coverRe 주석)
  * (`(( ))` 는 수식/코드 오탐 위험이 커 하드 검사에서 제외 — 필요 시 수동 확인)
  *
  * 사용: bun scripts/check-post-markers.ts   (문제 있으면 종료코드 1)
@@ -66,6 +67,18 @@ const EMOJI_RE = new RegExp(
   "gu",
 );
 
+/**
+ * 본문에 든 자기 표지 — **하드 실패.**
+ *
+ * 표지(`hero.webp`)는 링크 미리보기와 RSS 가 파일 경로로 찾는 그림이다. 본문 첫머리에 넣으면
+ * 제목과 요약 바로 밑에 같은 말이 그림으로 한 번 더 나오고, 첫 문단이 첫 화면 밖으로 밀린다
+ * (KAN-087 이 뺄 때 잰 값 — 데스크톱 31편 중 26편, 모바일 16편). 빌드도 타입도 초록이라 눈
+ * 말고는 안 잡히고, 옛 글을 본떠 쓰는 세션이 다시 넣기 쉬워서 그물을 둔다.
+ * **남의 글 표지는 안 막는다** — 다른 글을 소개하며 그 표지를 보여 주는 것은 다른 일이다.
+ */
+const coverRe = (slug: string) =>
+  new RegExp(`/images/${slug.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}/hero\\.(webp|png|jpe?g)`);
+
 async function main() {
   let entries: string[];
   try {
@@ -80,6 +93,7 @@ async function main() {
   for (const name of entries) {
     const full = path.join(POSTS_DIR, name);
     const lines = (await readFile(full, "utf8")).split("\n");
+    const cover = coverRe(name.replace(/\.(md|mdx)$/, ""));
     let inFence = false;
     lines.forEach((text, i) => {
       for (const { re, label } of LINE_MARKERS) {
@@ -89,6 +103,7 @@ async function main() {
          펜스 여는 줄이라, 먼저 뒤집으면 미처리 viz 블록이 코드로 취급돼 안 잡힌다. */
       if (/^\s*```/.test(text)) inFence = !inFence;
       if (inFence) return;
+      if (cover.test(text)) hits.push({ file: `src/content/posts/${name}`, line: i + 1, marker: "본문에 든 자기 표지 — 그 줄을 지운다(파일은 둔다)", text: text.trim().slice(0, 80) });
       for (const m of text.matchAll(EMOJI_RE)) {
         emoji.push({
           file: `src/content/posts/${name}`,

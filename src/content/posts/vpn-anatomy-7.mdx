@@ -15,8 +15,6 @@ import KernelVsUserspace from "../../components/posts/vpn-anatomy-7/KernelVsUser
 
 import SplitTunnelLab from "../../components/posts/vpn-anatomy-7/SplitTunnelLab";
 
-![VPN의 해부 EP7 완결 — 선택의 다섯 가지 기준, 그리고 추가로 살펴봐야 할 나머지 세 가지. 선택 매트릭스와 운영 점검 항목을 한 장으로 정리한다.](/images/vpn-anatomy-7/hero.webp)
-
 "WireGuard가 IPsec보다 빠르다"는 벤치마크 표의 숫자 하나를 근거로 전사 VPN을 갈아탔다고 해 봅시다. 이관 첫날, 지원팀에 같은 신고가 쏟아집니다 — "사내 위키는 열리는데 첨부파일만 받다가 멈춘다", "화상회의는 되는데 화면 공유를 켜면 끊긴다". 그리고 며칠 뒤 보안팀이 묻습니다. "왜 우리 DNS 서버 로그에 없는 도메인 질의가 외부 리졸버로 나가고 있죠?"
 
 프로토콜은 최신으로 바꿨는데 증상은 그대로입니다. 바꾼 것이 잘못이어서가 아닙니다. 이 문제들이 **애초에 프로토콜 선택과 다른 갈래에 있기 때문**입니다. 첨부파일이 멈추는 건 [4편](/posts/vpn-anatomy-4/)에서 본 MTU 블랙홀이고, DNS가 새는 건 터널을 어떻게 구성했는가의 문제이지 WireGuard냐 IPsec이냐의 문제가 아닙니다.

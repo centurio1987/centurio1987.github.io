@@ -24,7 +24,7 @@ tools: ["Skill", "Read", "Edit", "Bash", "Grep", "Glob"]
 2. `Bash`로 엔진 실행:
    `bun scripts/apply-viz.ts <대상 MDX> [--slug <slug>] [--force]`
    - inline(`target:"inline"`, 기본): `src/components/posts/<slug>/<Name>.tsx` 생성 + MDX import 삽입 + 블록을 `<Name />`로 치환(무 client directive = SSR 정적 SVG).
-   - hero(`target:"hero"`): `scripts/render-viz.ts`(Playwright)로 `public/images/<slug>/<name>.webp` 래스터 + 블록을 `![alt](경로)`로 치환.
+   - hero(`target:"hero"`): `scripts/render-viz.ts`(Playwright)로 `public/images/<slug>/<name>.webp` 래스터. 이름이 `hero`면(표지) 블록만 지우고 본문에는 넣지 않는다. 다른 이름이면 블록을 `![alt](경로)`로 치환.
    - Zod 검증 실패 블록은 그대로 두고 이유를 보고(부분 실패 허용). v1 kind 5종: ProcessSteps/Comparison/Flowchart/Statistics/PosterEditorial.
    - hero 래스터 사전요건(playwright chromium + cwebp/sharp) 미충족: 자동 모드 필수 이미지면 **hard fail**(설치 안내 보고, 조용한 skip 금지).
 3. 검증: `bunx tsc --noEmit` → `bun run build` 통과 확인. 인라인 색 페인트는 **`astro preview`(HTTP)** 로 확인(file://는 quirk).

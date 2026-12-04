@@ -34,7 +34,7 @@ tech-deepdive (구조형·hero 자리에 ```viz``` 명세 블록을 남김)
 - **입력**: 펜스드 ```` ```viz``` ```` 명세 블록(JSON)이 든 MDX 경로 + 글 slug.
 - **출력**:
   - `target:"inline"` → `src/components/posts/<slug>/<Name>.tsx` 생성 + MDX 상단 import 삽입 + 블록을 `<Name />`로 치환(무 client directive = SSR 정적 SVG).
-  - `target:"hero"` → `public/images/<slug>/<name>.webp` 생성 + 블록을 `![alt](/images/<slug>/<name>.webp)`로 치환.
+  - `target:"hero"` → `public/images/<slug>/<name>.webp` 생성. **이름이 `hero`면(표지) 블록을 지우고 본문에 아무것도 넣지 않는다.** 다른 이름이면 블록을 `![alt](/images/<slug>/<name>.webp)`로 치환.
   - 잔존 `viz` 블록 0개(검사 통과).
 - **v1 지원 kind(6종)**: `ProcessSteps`(단계) · `Comparison`(비교) · `Flowchart`(흐름) · `Statistics`(수치) · `PosterHero`(hero, 로컬 kind) · `PosterEditorial`(패키지 원본 — hero로는 쓰지 마라, 긴 제목이 잘린다). 그 외/오타는 Zod 검증 실패로 명확히 보고. (`src/lib/viz/schema.ts`)
 
@@ -50,7 +50,7 @@ tech-deepdive (구조형·hero 자리에 ```viz``` 명세 블록을 남김)
 ```
 ````
 
-- `target` 생략 시 `"inline"`. hero(본문 대표 이미지·OG)면 `"hero"` + `"name":"hero"`.
+- `target` 생략 시 `"inline"`. 표지(링크 미리보기·RSS 그림)면 `"hero"` + `"name":"hero"`. 표지는 파일만 생기고 **본문에는 들어가지 않는다** — 본문에 넣으면 `scripts/check-post-markers.ts`가 막는다.
 - kind별 `data` 필수 필드는 `assets/IMAGE_GUIDE.md` 참조.
 - `alt`(접근성)·`caption`은 권장. `viewBox`·`size`(hero)는 선택.
 

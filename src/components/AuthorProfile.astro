@@ -40,8 +40,10 @@ const [primary, secondary] = author.links;
     </aside>
   ) : (
     <aside class="ap-card" data-reveal="up">
+      {/* 글 맨 아래 카드라 사진은 늦게 부른다 — 바로 부르면 글머리 배너와 회선을 나눠 가진다
+          (KAN-087 실측 64~100KB). */}
       {author.avatar ? (
-        <img class="ap-avatar" src={author.avatar} alt={author.name} />
+        <img class="ap-avatar" src={author.avatar} alt={author.name} loading="lazy" decoding="async" />
       ) : (
         <span class="ap-avatar ap-avatar--hatch">
           <span class="ap-initial ap-initial--lg">{author.name.slice(0, 1)}</span>

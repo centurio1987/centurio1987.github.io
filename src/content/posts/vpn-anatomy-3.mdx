@@ -16,8 +16,6 @@ import VizComparisonSpi from "../../components/posts/vpn-anatomy-3/VizComparison
 import IkeHeaderDissector from "../../components/posts/vpn-anatomy-3/IkeHeaderDissector";
 import ProposalTreeBuilder from "../../components/posts/vpn-anatomy-3/ProposalTreeBuilder";
 
-![VPN의 해부 EP3 — IKEv2 협상](/images/vpn-anatomy-3/hero.webp)
-
 터널을 구축하고 로그를 봅니다. 이름 세 개가 스쳐 지나갑니다 — `IKE_SA_INIT`, `IKE_AUTH`, 그리고 `CHILD_SA`. 설정 파일을 열어 보니 암호 제안이 `proposals`(IKE용)와 `esp_proposals`(ESP용)로 **따로** 적혀 있고, `swanctl --list-sas`는 SA를 **두 개** 보여 줍니다. 분명히 "IPsec 하나"를 켰는데, 튀어나온 부품은 하나가 아닙니다.
 
 이 어긋남은 실수가 아닙니다. **"IPsec을 쓴다"는 말 자체가 정확하지 않기 때문입니다.** IPsec(Internet Protocol Security)은 하나의 프로토콜이 아니라 여러 조각을 묶는 **아키텍처**(RFC 4301)이고, 그중 협상을 맡는 조각이 IKEv2(Internet Key Exchange version 2)입니다. 실제 데이터를 나르는 일은 협상이 끝난 **다음**입니다 — 그건 [4편](/posts/vpn-anatomy-4/)에서 ESP로 볼 이야기이고, 이 편은 그 앞 — 두 낯선 장비가 어떻게 **같은 키를 쥔 사이**가 되는지 — 를 다룹니다.

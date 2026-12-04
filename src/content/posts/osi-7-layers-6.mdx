@@ -14,8 +14,6 @@ draft: false
 import DnsResolveLab from "../../components/posts/osi-7-layers-6/DnsResolveLab";
 import RequestJourneyLab from "../../components/posts/osi-7-layers-6/RequestJourneyLab";
 
-![L7 해부: DNS와 HTTP, 그리고 한 줄의 curl로 끝나는 여행](/images/osi-7-layers-6/hero.webp)
-
 다섯 편에 걸쳐 우리는 신호에서 출발해 프레임과 패킷, 연결을 지나 표현과 세션까지 올라왔습니다. 그 모든 노고는 사실 **이 마지막 계층 하나를 위한 준비**였습니다. 사용자는 전압도 MAC 주소도 순서번호도 인증서도 직접 원하지 않습니다. 그가 원하는 것은 이 페이지를 보여 달라거나 이 메일을 보내 달라는 **기능**이죠. 그 기능을 정의하는 곳이 L7(Application)입니다.
 
 그래서 L7 장애가 가장 헷갈립니다. `ping`은 멀쩡하고 연결도 서는데 페이지는 `503`을 뱉거나, 이름이 끝내 안 풀립니다. 1편을 열었던 그 막막한 한마디가 여기서 다시 나오는데, 이번에는 정체가 다릅니다. 이름 해석이 실패했거나, 의미가 실패한 것이거든요.

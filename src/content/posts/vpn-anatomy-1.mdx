@@ -15,8 +15,6 @@ import VizFlowchart4 from "../../components/posts/vpn-anatomy-1/VizFlowchart4";
 
 import ObserverView from "../../components/posts/vpn-anatomy-1/ObserverView";
 
-![VPN의 해부 1편 표지 — VPN 아닌 것부터 지운다](/images/vpn-anatomy-1/hero.webp)
-
 카페에서 노트북을 열고 회사 VPN을 켭니다. 사내 위키는 열립니다. 그런데 옆자리 동료가 묻습니다. "그거 켜면 카페 와이파이에서 내가 뭘 보는지 안 새는 거지?" 잠시 뒤 다른 동료가 덧붙입니다. "나는 그냥 `ssh -D 1080`으로 터널 뚫고 쓰는데, 그것도 VPN이잖아." 그리고 누군가 마무리합니다. "집 공유기도 IP를 바꿔주니까 비슷한 거 아냐?"
 
 네 가지가 한 대화 안에 섞였습니다. 회사 VPN(Virtual Private Network), 상용 VPN, SSH 동적 포워딩, 그리고 공유기가 하는 NAT(Network Address Translation). 이 넷 중 **어떤 트래픽이 보호될지를 라우팅 테이블로 정하는 것은 하나뿐**이고, **암호화를 아예 하지 않는 것도 하나** 섞여 있습니다. 나머지는 "그 도구를 쓰도록 설정된 연결"만 다룹니다. 뭉뚱그린 채로 "VPN 켰으니 괜찮다"고 판단하면, 실제로는 아무것도 보호되지 않는 구성에 안심하게 됩니다.

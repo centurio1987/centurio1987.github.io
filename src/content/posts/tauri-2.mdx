@@ -15,8 +15,6 @@ import VizComparison4 from "../../components/posts/tauri-2/VizComparison4";
 import VizFlowchart5 from "../../components/posts/tauri-2/VizFlowchart5";
 import PermissionGate from "../../components/posts/tauri-2/PermissionGate";
 
-![Tauri 해부 2편 표지 — 개념을 코드로 옮기는 구현기](/images/tauri-2/hero.webp)
-
 [1편](/posts/tauri-1)에서는 Tauri가 렌더러와 Node.js 런타임을 번들에서 빼고 얻는 것, 전권을 쥔 Rust Core가 통제된 WebView를 오케스트레이션하는 구조, 그리고 permissions·scopes·capabilities로 짜인 v2의 보안 모델을 그렸습니다. 구조는 손에 잡히셨을 겁니다.
 
 그런데 막상 에디터를 열면 다른 질문이 옵니다. **그래서 그 개념들은 어느 파일의 몇 번째 줄에 있는가.** 커맨드는 `lib.rs`에 쓰는지 `main.rs`에 쓰는지, 케이퍼빌리티 JSON은 누가 만들어 주는지, 진행률은 반환값으로 주면 되는 것 아닌지, 사이드카 파일 이름 뒤에 붙는다는 그 긴 접미사는 손으로 쳐야 하는지. 개념도와 실제 프로젝트 사이에는 생각보다 넓은 강이 있습니다.

@@ -16,8 +16,6 @@ import MtuBlackhole from "../../components/posts/vpn-anatomy-4/MtuBlackhole";
 import AntiReplayLab from "../../components/posts/vpn-anatomy-4/AntiReplayLab";
 import EspOverheadLab from "../../components/posts/vpn-anatomy-4/EspOverheadLab";
 
-![VPN의 해부 EP4 — 국경을 두 번 넘는 패킷. IPsec ② — ESP · NAT-T · MTU.](/images/vpn-anatomy-4/hero.webp)
-
 [3편](/posts/vpn-anatomy-3/)에서 IKEv2(Internet Key Exchange version 2) 협상이 끝났습니다. 양쪽은 이제 같은 키를 쥐고 있고, 어떤 트래픽을 어떻게 보호할지도 합의했습니다. 그런데 협상은 협상일 뿐입니다. **실제 데이터를 나르는 일은 전혀 다른 프로토콜이 맡습니다** — 그게 ESP입니다.
 
 그리고 여기서 현업의 골칫거리가 시작됩니다. 터널은 분명히 올라왔습니다. `ping`도 잘 나갑니다. 그런데 그 터널로 파일을 받으면 32KB쯤에서 멈춰 버립니다. SSH는 붙는데 `ls` 결과가 긴 디렉터리에서만 먹통이 됩니다. 애플리케이션 로그에는 "타임아웃" 말고 아무 단서도 없습니다.

@@ -9,13 +9,15 @@ import AiBanner from "../components/AiBanner.astro";
 import PostNav from "../components/PostNav.astro";
 import SeriesEpisodes from "../components/SeriesEpisodes.astro";
 import PostToc from "../components/PostToc.astro";
+import SeriesTape from "../components/series/SeriesTape.astro";
 import Squiggle from "../components/motifs/Squiggle.astro";
 import TicketStub from "../components/deco/TicketStub.astro";
 import Stamp from "../components/deco/Stamp.astro";
 import { formatDate, readingTime } from "../lib/format";
 import { getAuthor } from "../lib/authors";
+import { BANNER_SIZES, bannerSrcset } from "../lib/authorBanner";
 import { getRelatedPosts } from "../lib/related";
-import { getSeriesPosts, episodeNumber } from "../lib/seriesNav";
+import { getSeriesPosts, getSeriesBadge, episodeNumber } from "../lib/seriesNav";
 import { getCollection, type CollectionEntry } from "astro:content";
 import type { MarkdownHeading } from "astro";
 // 데코 키트는 opt-in — 인용(P-04) · 코드블록(P-05) · 시리즈 꼬리말(P-08)이 여기 살아서
@@ -31,6 +33,12 @@ const { post, headings } = Astro.props;
 const { title, description, pubDate, updatedDate, category } = post.data;
 const author = getAuthor(post.data.author);
 const minutes = readingTime(post.body);
+// 저자 배너가 글 상세의 LCP 다. 폰트 뒤에 줄을 서면 느린 회선에서 10초 넘게 늦게 온다
+// (KAN-087 실측, Slow 3G · CPU 4배 — 16.8초). 홈의 마스코트와 같은 방법으로 앞세운다(KAN-059).
+const banner =
+  author.isAI && author.banner && fs.existsSync(path.join(process.cwd(), "public", author.banner))
+    ? author.banner
+    : null;
 const allPosts = await getCollection("posts", ({ data }) => !data.draft);
 const related = getRelatedPosts(post, allPosts);
 
@@ -38,6 +46,8 @@ const related = getRelatedPosts(post, allPosts);
 // 티켓 스텁은 값이 **둘**일 때 쓰는 부품이라 (이 회차, 전체 편수) 짝을 넣는다.
 // 완결 도장은 마지막 편에만 — 매 편 찍으면 "여기서 끝"이라는 뜻이 사라진다.
 const seriesPosts = getSeriesPosts(post, allPosts);
+// 글 머리의 시리즈 테이프. 꼬리의 편 목록은 2편부터 나오므로 1편뿐이면 갈 곳이 없어 링크를 안 건다.
+const badge = getSeriesBadge(post, allPosts);
 const seriesEp = seriesPosts.length > 1 ? episodeNumber(post, seriesPosts) : null;
 const isSeriesEnd =
   seriesEp != null && seriesPosts[seriesPosts.length - 1].id === post.id;
@@ -78,27 +88,44 @@ if (fs.existsSync(heroPath)) {
 }
 ---
 
-<BaseLayout title={title} description={description} image={postImage} type="article">
+<BaseLayout
+  title={title}
+  description={description}
+  image={postImage}
+  type="article"
+  preloadImages={banner ? [{ href: banner, srcset: bannerSrcset(banner), sizes: BANNER_SIZES }] : []}
+>
   {/* 읽는 화면이라 강도 3(은근하게) — 인용 테이프·코드 테이프까지만 보이고
       잉여 장식(티어 4)은 접힌다. DECO_KIT 2절. */}
   <article class="post" data-deco="3">
     {
-      author.isAI && author.banner && (
+      banner && (
         <AiBanner
-          src={author.banner}
+          src={banner}
           alt={author.bannerAlt ?? `${author.name} 퍼소나가 집필했습니다`}
         />
       )
     }
     <header class="post-header">
-      <div class="post-meta">
-        <CategoryBadge category={category} asLink />
-        <span class="dot">·</span>
-        <span class="post-author">{author.name}</span>
-        <span class="dot">·</span>
-        <time datetime={pubDate.toISOString()}>{formatDate(pubDate)}</time>
-        <span class="dot">·</span>
-        <span>{minutes}분</span>
+      <div class="post-top">
+        {
+          badge && (
+            <SeriesTape
+              name={badge.name}
+              n={badge.n}
+              total={badge.total}
+              href={seriesPosts.length > 1 ? "#series" : undefined}
+            />
+          )
+        }
+        <div class="post-meta">
+          <CategoryBadge category={category} asLink />
+          <span class="post-author">{author.name}</span>
+          <span class="dot">·</span>
+          <time datetime={pubDate.toISOString()}>{formatDate(pubDate)}</time>
+          <span class="dot">·</span>
+          <span>{minutes}분</span>
+        </div>
       </div>
       <h1 transition:name={`post-${slug}-title`}>{title}</h1>
       {description && <p class="lead">{description}</p>}
@@ -154,7 +181,7 @@ if (fs.existsSync(heroPath)) {
     from { opacity: 0; translate: 0 12px; }
     to   { opacity: 1; translate: 0 0;    }
   }
-  .post-meta {
+  .post-top {
     animation: fadeUp 240ms var(--ease) both;
     animation-delay: 0ms;
   }
@@ -172,10 +199,26 @@ if (fs.existsSync(heroPath)) {
     margin: 0 auto;
     padding: var(--space-48) var(--page-pad) 0;
   }
-  .post-meta {
+  /* 날짜 줄 오른쪽 끝에 시리즈 테이프가 붙는다. 소스에서는 테이프가 먼저다 — 좁은 화면에서
+     배너 바로 아래 한 줄로 내려오는 순서가 그대로 읽는 순서가 된다. */
+  .post-top {
     display: flex;
     align-items: center;
+    gap: var(--space-14);
+  }
+  /* 테이프(37px)가 날짜 줄(22px)보다 높다. 위아래로 조금 걸치게 해서 테이프가 있는 글과 없는
+     글의 제목 높이가 크게 벌어지지 않게 한다. */
+  .post-top :global(.series-tape) {
+    flex: none;
+    order: 1;
+    margin: calc(-1 * var(--space-4)) 0 calc(-1 * var(--space-4)) auto;
+  }
+  .post-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
     gap: var(--space-8);
+    min-width: 0;
     font-size: var(--text-meta);
     color: var(--ink-3);
     font-weight: var(--font-weight-medium);
@@ -188,6 +231,19 @@ if (fs.existsSync(heroPath)) {
     /* 끊을 자리가 없는 긴 런(`command·state·channel·capability·sidecar를`)이 제목 칸을 넘어
        390px 지면을 524px 로 밀었다(tauri-2). 끊을 자리가 없을 때만 그 자리에서 끊는다. */
     overflow-wrap: anywhere;
+  }
+  @media (max-width: 768px) {
+    .post {
+      padding-top: var(--space-24);
+    }
+    .post-top {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    .post-top :global(.series-tape) {
+      order: 0;
+      margin: 0;
+    }
   }
   .lead {
     font-size: var(--text-body);

@@ -82,7 +82,8 @@ parallelogram · trapezoid · subroutine · doubleCircle · cube · component ·
 
 ### R4. hero는 `PosterHero`를 쓴다 — 제목·부제만 크게
 
-hero는 본문 최상단이자 **OG 이미지이자 시리즈 카드 썸네일**이다. 작은 썸네일에서 읽히지 않는 글자는 없느니만 못하다.
+hero는 **링크 미리보기(OG)와 RSS에 쓰는 표지**다. **본문에는 넣지 않는다** — 제목과 요약 바로 밑에 같은 말이 그림으로
+한 번 더 나오고 첫 문단이 첫 화면 밖으로 밀린다(KAN-087). 작은 미리보기에서 읽히지 않는 글자는 없느니만 못하다.
 - **`PosterEditorial`을 hero로 쓰지 마라.** 패키지 구현이 `title`을 **줄바꿈 없는 단일 `<text fontSize=54>`**로
   그려서, 폭을 넘는 제목은 경고 없이 오른쪽이 **잘린다**(한글 약 10자가 한계, `subtitle`·`items`도 같다).
   로컬 kind `PosterHero`(`src/lib/viz/PosterHero.tsx`)가 자동 줄바꿈 + 자동 크기 맞춤으로 이 문제를 없앤다.
@@ -182,7 +183,7 @@ viewBox 로 가두면 콘텐츠 기준 높이를 쓰는 kind 가 letterbox 된�
   "alt":"로그인 뒤의 지형도",
   "data": { "eyebrow":"AUTH 해부 · EP1", "title":"로그인 화면 뒤에 숨은 지형도", "subtitle":"인증과 인가의 경계" } }
 ```
-- `target:"hero"`로 써서 `public/images/<slug>/hero.webp`를 만든다(본문 최상단 + OG + 시리즈 썸네일 겸용).
+- `target:"hero"`로 써서 `public/images/<slug>/hero.webp`를 만든다(링크 미리보기 + RSS). 블록은 본문에서 사라진다.
 - 제목이 길면 **어절 경계에서 자동으로 줄바꿈**하고(균형 줄바꿈), 줄 수와 지면 높이에 맞춰 글자 크기를
   후보 사다리(64→28)에서 자동으로 낮춘다. 부제까지 지면 안에 드는지 함께 본다 — **잘리지 않는다.**
 - 선택 필드: `maxTitleLines`(기본 3, 1~4) · `maxSubtitleLines`(기본 2, 1~3).
@@ -207,7 +208,7 @@ viewBox 로 가두면 콘텐츠 기준 높이를 쓰는 kind 가 letterbox 된�
 ## 출력·참조 경로 (Astro)
 
 - inline 컴포넌트: `src/components/posts/<slug>/<Name>.tsx`, MDX import `../../components/posts/<slug>/<Name>`.
-- hero 래스터: `public/images/<slug>/hero.webp`, 본문 참조 `/images/<slug>/hero.webp`.
+- hero 래스터: `public/images/<slug>/hero.webp`. 본문에서 참조하지 않는다(`PostLayout`·`feed.ts`가 경로로 찾는다).
 - `<slug>`: 입력 파일 stem에서 `.md`/`.mdx`·`-draft` 제거.
 
 ## 검증 (필수)

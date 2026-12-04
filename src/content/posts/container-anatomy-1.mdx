@@ -15,8 +15,6 @@ import VizFlowchart4 from "../../components/posts/container-anatomy-1/VizFlowcha
 
 import OverlayLab from "../../components/posts/container-anatomy-1/OverlayLab";
 
-![컨테이너의 해부 1편 표지. docker run 한 줄 뒤에서 움직이는 다섯 계층을 소개한다.](/images/container-anatomy-1/hero.webp)
-
 터미널에 `docker run -d nginx`를 치고 Enter를 누릅니다. 1초쯤 뒤에 컨테이너가 뜹니다.
 
 그 1초 동안 무슨 일이 일어났을까요? "도커가 컨테이너를 띄웠죠"라는 대답은 틀리진 않습니다. 다만 아무것도 설명하지 않습니다. 실제로는 **다섯 개의 서로 다른 사용자 공간 프로그램**이 순서대로 바통을 넘겼고, 그중 셋은 이름조차 들어본 적 없으실 겁니다.

@@ -26,7 +26,7 @@ const thumbOf = (p: CollectionEntry<"posts">): string | null => {
 
 {
   episodes.length > 1 && (
-    <section class="episodes" aria-label="시리즈 에피소드">
+    <section class="episodes" id="series" aria-label="시리즈 에피소드">
       <h2 class="episodes-title">{title ?? `${post.data.series} 다시보기`}</h2>
       <div class="episodes-grid">
         {episodes.map((ep, i) => {
@@ -63,6 +63,8 @@ const thumbOf = (p: CollectionEntry<"posts">): string | null => {
 
 <style>
   .episodes {
+    /* 글 머리의 시리즈 테이프가 여기로 온다 — sticky 헤더가 판 위쪽을 덮지 않게 한다. */
+    scroll-margin-top: calc(var(--header-h) + var(--space-32));
     margin-top: var(--space-32);
     background: var(--cream);
     border-radius: var(--radius-lg);

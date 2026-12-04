@@ -15,8 +15,6 @@ import WgVsIpsec from "../../components/posts/vpn-anatomy-5/WgVsIpsec";
 
 import CryptokeyRoutingLab from "../../components/posts/vpn-anatomy-5/CryptokeyRoutingLab";
 
-![VPN의 해부 EP5 — WireGuard: 선택지를 없애서 얻은 148바이트. 협상을 지운 자리에서 고정 크기가 태어난다.](/images/vpn-anatomy-5/hero.webp)
-
 [4편](/posts/vpn-anatomy-4/)까지 두 편에 걸쳐 IPsec을 봤습니다. 협상을 맡는 IKEv2, 데이터를 나르는 ESP, NAT을 넘기 위한 UDP 캡슐화, 그리고 그 오버헤드가 만드는 MTU 블랙홀까지 — 부품이 많았습니다. 기능은 충분하지만 손이 많이 가는 물건이라는 인상도 함께 남았을 겁니다.
 
 그런데 WireGuard 설정을 처음 써 보면 정반대의 불안이 찾아옵니다. **너무 짧아서 뭔가 빠뜨린 것 같은** 불안입니다. 고를 암호 알고리즘이 없습니다. phase 1과 phase 2가 없습니다. NAT-T를 켜는 스위치도 없습니다. 피어마다 적는 것은 공개키 한 줄과 IP 주소 몇 개가 전부입니다. IPsec의 `swanctl.conf`를 한참 만지다 온 사람이라면 "이게 정말 다야?" 하고 되묻게 됩니다.

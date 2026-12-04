@@ -1,6 +1,8 @@
 ---
 import fs from "node:fs";
 import path from "node:path";
+import { imageMetadata } from "astro/assets/utils";
+import { BANNER_SIZES, bannerSrcset } from "../lib/authorBanner";
 
 /**
  * AI 완전 집필 배너 — author.isAI 인 글 상단에, 해당 퍼소나의 고유 banner로 표시.
@@ -11,15 +13,27 @@ interface Props {
   alt: string;
 }
 const { src, alt } = Astro.props;
-const exists = fs.existsSync(
-  path.join(process.cwd(), "public", src.replace(/^\//, ""))
-);
+const file = path.join(process.cwd(), "public", src.replace(/^\//, ""));
+const exists = fs.existsSync(file);
+// 그림보다 글이 먼저 그려진다. 크기를 안 적으면 배너가 도착하는 순간 제목과 본문이 아래로
+// 밀린다(느린 회선 실측 CLS 0.082). 그림을 바꿔도 안 어긋나게 파일에서 읽는다.
+const size = exists ? await imageMetadata(fs.readFileSync(file), file) : null;
 ---
 
 {
   exists && (
     <figure class="ai-banner">
-      <img src={src} alt={alt} loading="eager" decoding="async" />
+      <img
+        src={src}
+        srcset={bannerSrcset(src)}
+        sizes={BANNER_SIZES}
+        alt={alt}
+        width={size?.width}
+        height={size?.height}
+        loading="eager"
+        fetchpriority="high"
+        decoding="async"
+      />
     </figure>
   )
 }

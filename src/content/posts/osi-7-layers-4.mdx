@@ -14,8 +14,6 @@ draft: false
 import HandshakeLab from "../../components/posts/osi-7-layers-4/HandshakeLab";
 import SlidingWindowLab from "../../components/posts/osi-7-layers-4/SlidingWindowLab";
 
-![L4 해부: 포트와 소켓, 그리고 TCP가 신뢰를 만드는 법](/images/osi-7-layers-4/hero.webp)
-
 3편에서 패킷은 마침내 목적지 호스트에 도착했습니다. IP는 자기 일을 끝냈습니다. 이 기계까지 데이터를 옮겨 놓았으니까요. 그런데 그 기계 안에서는 브라우저와 메신저, 백그라운드 업데이트가 동시에 수십 개의 통신을 하고 있습니다. **이 패킷은 그중 누구의 것일까요?** 그리고 IP는 보내기만 하고 도착까지는 책임지지 않는 계층인데, 우리가 보는 웹페이지는 어떻게 한 글자도 빠짐없이 순서대로 도착할까요?
 
 현업에서 이 질문은 두 가지 골치 아픈 증상으로 찾아옵니다. 연결이 아예 수립되지 않는 경우, 그리고 연결은 되는데 업로드가 기어가는 경우죠. 둘은 전혀 다른 문제인데도 네트워크가 느리다는 한마디로 뭉뚱그려지기 일쑤입니다.
