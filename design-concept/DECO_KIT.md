@@ -473,7 +473,7 @@ P-07 은 부품 하나를 그 자리에서 얹는 것이라 컴포넌트로 굳�
 | 홈 "최근 글" | 4 | **P-06** 탭 배지 + `BAKED FRESH` 테이프(제목 위 선을 안 그리고 **히어로의 아랫선**에 붙인다 — `rule={false}` + `tapeTop`) · **P-07** 첫 글 NEW 도장(제목 칸의 오른쪽 끝, 저자 칸 앞) | 〃 |
 | 홈 "시리즈 서가" | 4 | 안 얹는다 — 카드마다 시리즈 테이프(정보)가 이미 있고, 바로 위 최근 글이 배지·테이프·도장을 쥐고 있다 | 〃 |
 | 글 목록 제목 | 3 | **P-06** 리본 배지(`전부 N편`) | `src/pages/posts/index.astro` |
-| 글 목록 필터 | 3 | **P-03** `ClippedCard` + 크림 카드 | `src/components/PostFilter.astro` |
+| 글 목록 필터 | 3 | **P-03** `ClippedCard` + 크림 카드 — 클립은 글 지도 후보 패널처럼 우상단 모서리에 **걸쳐** 문다(`offset` 음수). 560px 이하에서는 판이 화면 끝까지 펴져 물 모서리가 없으므로 접는다 | `src/components/PostFilter.astro` |
 | 글 목록 첫 글 | 3 | **P-07** NEW 도장 (768px 이하 접음) | `src/pages/posts/index.astro` |
 | 글 상세 인용 | 3 | **P-04** `MarkedQuote` — 마크다운 `blockquote` 자동 치환 (**모든 인용**) | `src/components/deco/mdx/ProseQuote.astro` |
 | 글 상세 코드 | 3 | **P-05** `MarkedCode` — 마크다운 `pre` 자동 치환 (**모든 코드블록**) | `src/components/deco/mdx/ProseCode.astro` |

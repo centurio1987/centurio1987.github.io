@@ -33,17 +33,24 @@
 import { existsSync, readdirSync } from "node:fs";
 import { spawn, type ChildProcess } from "node:child_process";
 import path from "node:path";
-import type { Page } from "playwright";
+import type { Browser, Page } from "playwright";
 
 const ROOT = process.cwd();
 
 /** 검사할 지면과, 그 지면에서 반드시 눌려야 하는 컨트롤. */
 interface Target {
   route: string;
-  /** 데코가 사는 영역. 이 안의 글자와만 대조한다(본문 전체를 훑으면 느리고 뜻도 없다). */
+  /** 데코가 사는 영역. 이 안의 글자와만 대조한다(본문 전체를 훑으면 느리고 뜻도 없다). 쉼표로 여럿. */
   scope: string;
-  /** `elementFromPoint` 로 자기 자신이 나와야 하는 것들 */
+  /** `elementFromPoint` 로 자기 자신이 나와야 하는 것들(선택자마다 첫 요소) */
   controls: string[];
+  /**
+   * 데코가 **상자에 닿으면 안 되는** 조작 요소들(선택자에 맞는 전부).
+   *
+   * 글자 대조만으로는 칩의 글 수를 못 본다 — `::after` 로 그려서 글자 노드가 없다. 클립이 「전략」
+   * 칩의 숫자를 덮은 채로 이 게이트가 통과했던 이유다(KAN-087).
+   */
+  clear?: string[];
   /** 지면 고유의 추가 상태 — 클릭해서 열고 다시 검사한다 */
   toggles?: { click: string; label: string }[];
 }
@@ -66,9 +73,15 @@ const TARGETS: Target[] = [
   {
     route: "/posts",
     scope: ".wrap",
-    controls: [".pf-chip", ".post-title a, .post-item a"],
+    controls: [".pf .chip", ".post-item a", ".label-link", ".feed-link"],
+    clear: [".pf .chip", ".label-link", ".feed-link"],
   },
-  { route: "/", scope: ".hero, .recent", controls: [".btn-filled", ".post-item a"] },
+  {
+    route: "/",
+    scope: ".hero, .recent, .home-shelf",
+    controls: [".btn-filled", ".post-row", ".view-all", ".shelf-card"],
+    clear: [".btn-filled", ".view-all"],
+  },
 ];
 
 const WIDTHS = [1280, 769, 768, 480, 390];
@@ -116,15 +129,15 @@ async function waitForServer(base: string, timeoutMs = 60_000): Promise<boolean>
  * 겹침 허용 오차를 2px 둔다 — 글리프 힌팅과 소수점 반올림 여유이고, 이보다 작게 겹치는
  * 것은 눈에 "덮었다"로 안 보인다(verify-viz 의 TOLERANCE 와 같은 취지).
  */
-function inspect(scopeSel: string, controls: string[]) {
+function inspect(scopeSel: string, controls: string[], clear: string[]) {
   const TOL = 2;
-  const root =
-    scopeSel
-      .split(",")
-      .map((s) => document.querySelector(s.trim()))
-      .find(Boolean) ?? document.body;
+  // **전부 본다.** 예전에는 첫 영역만 잡아서, 홈은 `.hero, .recent` 라고 적어 놓고 최근 글의
+  // 테이프와 도장을 한 번도 안 봤다(KAN-087).
+  const found = [...document.querySelectorAll(scopeSel)];
+  const roots = found.length ? found : [document.body];
 
-  const decos = [...root.querySelectorAll(".deco-layer > *")]
+  const decos = roots
+    .flatMap((r) => [...r.querySelectorAll(".deco-layer > *")])
     .map((e) => ({
       name: (e.getAttribute("class") || e.tagName).toString().trim(),
       b: e.getBoundingClientRect(),
@@ -133,8 +146,12 @@ function inspect(scopeSel: string, controls: string[]) {
 
   // 실제 글자 런. 요소 상자가 아니라 Range 로 재는 이유는 파일 머리 주석 참고.
   const runs: { t: string; b: DOMRect }[] = [];
-  const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-  for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+  const texts: Node[] = [];
+  for (const r of roots) {
+    const walk = document.createTreeWalker(r, NodeFilter.SHOW_TEXT);
+    for (let n = walk.nextNode(); n; n = walk.nextNode()) texts.push(n);
+  }
+  for (const n of texts) {
     if (!n.nodeValue || !n.nodeValue.trim()) continue;
     const p = n.parentElement;
     // svg 안은 지도·도식이라 제외(그쪽 겹침은 verify-viz 가 본다).
@@ -155,10 +172,21 @@ function inspect(scopeSel: string, controls: string[]) {
   for (const d of decos)
     for (const t of runs) if (over(d.b, t.b)) overlaps.push(`${d.name} × "${t.t}"`);
 
+  // 조작 요소의 상자 — 글자 노드가 없는 부분(`::after` 의 글 수)까지 본다.
+  for (const sel of clear)
+    for (const el of document.querySelectorAll(sel)) {
+      const b = el.getBoundingClientRect();
+      if (b.width === 0 || b.height === 0) continue;
+      for (const d of decos)
+        if (over(d.b, b)) overlaps.push(`${d.name} × ${sel} 「${(el.textContent ?? "").trim().slice(0, 12)}」 상자`);
+    }
+
   const blocked: string[] = [];
+  /** 이 상태에서 하나라도 맞은 선택자. 한 번도 안 맞은 것은 이름이 바뀐 것이라 main 이 실패로 낸다. */
+  const matched = [...controls, ...clear].filter((s) => document.querySelector(s));
   for (const sel of controls) {
     const el = document.querySelector(sel);
-    if (!el) continue; // 지면 상태에 따라 없을 수 있다(빈 목록 등)
+    if (!el) continue; // 지면 상태에 따라 없을 수 있다(빈 목록 등) — 모든 상태에서 없으면 실패다
     let b = el.getBoundingClientRect();
     if (b.width === 0 || b.height === 0) continue;
     // `elementFromPoint` 는 **뷰포트** 좌표라 화면 밖이면 null 을 준다. 스크롤해서
@@ -182,8 +210,43 @@ function inspect(scopeSel: string, controls: string[]) {
     runCount: runs.length,
     overlaps,
     blocked,
+    matched,
     overflowX: document.documentElement.scrollWidth > document.documentElement.clientWidth,
   };
+}
+
+/**
+ * 자가검사 — 검사기가 잡아야 하는 것을 일부러 만들어 넣고 정말 잡는지 본다. 조용히 죽은 검사기는
+ * "겹침 0"으로 통과한다.
+ */
+async function selfTest(browser: Browser): Promise<string[]> {
+  const html = (deco: string) => `<!doctype html><body style="margin:0">
+    <div class="a" style="position:relative;height:60px"><p style="margin:0">첫 영역 글자</p></div>
+    <div class="b" style="position:relative;height:200px">
+      <p style="margin:0;width:120px">둘째 영역 글자</p>
+      <button class="chip" style="position:absolute;left:200px;top:100px;width:80px;height:32px;text-align:left">칩</button>
+      <span class="deco-layer" style="position:absolute;${deco}"><i style="display:block;width:20px;height:20px"></i></span>
+    </div></body>`;
+  const CASES: { name: string; deco: string; overlaps: number; blocked: number; matched: number }[] = [
+    { name: "깨끗한 화면", deco: "left:400px;top:150px", overlaps: 0, blocked: 0, matched: 1 },
+    { name: "둘째 영역의 글자를 덮은 데코", deco: "left:10px;top:0", overlaps: 1, blocked: 0, matched: 1 },
+    { name: "칩의 글자 없는 끝을 덮은 데코", deco: "left:262px;top:106px;pointer-events:none", overlaps: 1, blocked: 0, matched: 1 },
+    { name: "칩의 누름을 가로챈 데코", deco: "left:230px;top:106px", overlaps: 1, blocked: 1, matched: 1 },
+  ];
+  const out: string[] = [];
+  const page = await browser.newPage({ viewport: { width: 800, height: 600 } });
+  for (const c of CASES) {
+    await page.setContent(html(c.deco));
+    const r = await page.evaluate(
+      `(${inspect.toString()})(".a, .b", [".chip", ".gone"], [".chip"])`,
+    ) as ReturnType<typeof inspect>;
+    const got = [r.overlaps.length, r.blocked.length, new Set(r.matched).size];
+    if (got.join() !== [c.overlaps, c.blocked, c.matched].join())
+      out.push(`${c.name} — 겹침·가로챔·맞은 선택자가 ${c.overlaps}·${c.blocked}·${c.matched} 여야 하는데 ${got.join("·")}`);
+  }
+  await page.close();
+  console.log(`${out.length ? "FAIL " : "  ok "}  자가검사 ${CASES.length}건`);
+  return out;
 }
 
 async function main() {
@@ -225,12 +288,16 @@ async function main() {
   const fails: Fail[] = [];
   let checks = 0;
 
+  for (const f of await selfTest(browser)) fails.push({ where: "자가검사", kind: "게이트 고장", detail: f });
+
+  const matched = new Map<Target, Set<string>>(targets.map((t) => [t, new Set()]));
   const run = async (page: Page, t: Target, where: string) => {
     const r = await page.evaluate(
-      ({ scope, controls }) => (window as any).__inspect(scope, controls),
-      { scope: t.scope, controls: t.controls },
+      ({ scope, controls, clear }) => (window as any).__inspect(scope, controls, clear),
+      { scope: t.scope, controls: t.controls, clear: t.clear ?? [] },
     );
     checks++;
+    for (const s of r.matched) matched.get(t)!.add(s);
     for (const o of r.overlaps) fails.push({ where, kind: "글자 덮음(규칙 3)", detail: o });
     for (const b of r.blocked) fails.push({ where, kind: "조작 가로챔(규칙 9)", detail: b });
     if (r.overflowX) fails.push({ where, kind: "가로 오버플로", detail: "scrollWidth > clientWidth" });
@@ -260,6 +327,13 @@ async function main() {
       await page.close();
     }
   }
+
+  /* 어느 폭·상태에서도 안 맞은 선택자는 이름이 바뀐 것이다. 조용히 건너뛰면 그 요소는 다시는 검사되지
+   * 않는다 — `.pf-chip` 이 `FilterChip` 으로 옮겨 가며 사라진 뒤로 필터 칩이 그랬다(KAN-087). */
+  for (const t of targets)
+    for (const sel of new Set([...t.controls, ...(t.clear ?? [])]))
+      if (!matched.get(t)!.has(sel))
+        fails.push({ where: t.route, kind: "죽은 선택자", detail: `${sel} — 어느 폭에서도 아무것도 안 잡는다` });
 
   /* ── 테이프 한 장 규칙 — 글 상세 전수 ────────────────────────────────────
    * `PostLayout` 은 인용·코드에 테이프를 **글마다 한 장씩만** 남긴다. 그런데 그

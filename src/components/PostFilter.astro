@@ -36,7 +36,10 @@ const { posts } = Astro.props;
 const ALL = "__all__";
 
 // 실제 글이 있는 값만 노출한다(빈 축 값은 죽은 선택지).
-const catSlugs = [...new Set(posts.map((p) => p.data.category))];
+// 글이 많은 카테고리가 앞이다 — 좁은 화면에서는 칩이 한 줄로 가로 스크롤되어 앞의 몇 개만 보인다.
+const perCat = new Map<string, number>();
+for (const p of posts) perCat.set(p.data.category, (perCat.get(p.data.category) ?? 0) + 1);
+const catSlugs = [...perCat.keys()].sort((a, b) => perCat.get(b)! - perCat.get(a)!);
 const authorIds = AUTHORS.map((a) => a.id).filter((id) =>
   posts.some((p) => getAuthor(p.data.author).id === id),
 );
@@ -149,14 +152,11 @@ const generatedCss = rules.join("\n");
   {/* P-03 — 필터를 페이지에 인쇄된 UI 가 아니라 **끼워 넣은 종이**로 읽히게 하는
       클립. 오른쪽에 무는 이유는 왼쪽이 축 라벨로 차 있기 때문이다.
 
-      offset 은 패턴의 기본 자리(30px)다. 한때 56px 이었는데, 클립이 카드 밖으로
-      20.8px 올라와 제목 행의 RSS 캡슐과 겹치자 **클립을 옆으로 피신시킨** 값이었다.
-      그 겹침의 진짜 원인은 자리가 아니라 **카드 위 여백이 0 이었던 것**이고
-      (아래 .pf-wrap > :global(.pf-card) 주석 — 여백 규칙이 죽어 있었다), 여백을
-      되살리자 RSS 아래로 19.2px 이 남아 겹침이 사라졌다(실측). 원인을 고친 뒤에도
-      피신 값을 남겨 두면 **사유 없는 26px** 이 되고 주석이 거짓말을 하게 되므로
-      기본 자리로 되돌린다. 판정은 `bun run deco:verify`. */}
-  <ClippedCard side="right" offset="30px" class="pf-card">
+      카드 안쪽이 아니라 모서리에 **걸쳐** 문다(offset 음수). 안쪽 30px 에 두었더니 칩 줄이 카드
+      오른쪽 끝까지 차면 클립이 마지막 칩의 글 수를 덮었다(KAN-087 — 「전략 1」의 1). 칩은 카드
+      안쪽 여백을 못 넘으므로 이 자리면 칩이 몇 개로 늘어도 안 닿는다. 글 지도의 후보 패널과 같은
+      값이다 — 둘은 같은 역할의 판이라 한 쌍으로 둔다(deco-kit). 판정은 `bun run deco:verify`. */}
+  <ClippedCard side="right" offset="-14px" class="pf-card">
   <form class="pf" data-post-filter>
     {/* fieldset/legend 는 브라우저마다 flex 배치가 갈려 role=radiogroup + 보이는
         라벨로 묶는다. 화살표 키 이동은 input[name] 그룹이 그대로 제공한다. */}
@@ -276,20 +276,66 @@ const generatedCss = rules.join("\n");
     margin: var(--space-24) 0 0;
     color: var(--ink-2);
   }
+  /* 좁은 화면 — 축마다 한 줄이고 줄 안에서 옆으로 민다 (KAN-087).
+     칩을 줄바꿈하면 카드가 276px 이라 첫 화면의 3분의 1이 필터였다. 화면 양 끝까지 펴서 오른쪽
+     끝에서 잘린 칩이 "더 있다"를 알린다. 축 이름은 눈에서만 감춘다 — 칩의 얼굴 사진과 글자로
+     두 줄이 갈리고, 화면 낭독기는 aria-labelledby 로 그대로 읽는다. */
   @media (max-width: 560px) {
+    .pf-wrap > :global(.pf-card) {
+      margin: var(--space-16) calc(-1 * var(--page-pad)) var(--space-12);
+    }
+    /* 판이 화면 끝까지 펴져서 클립이 물 모서리가 없다 */
+    .pf-wrap > :global(.pf-card > .deco-layer) {
+      display: none;
+    }
+    .pf {
+      gap: 0;
+      padding: var(--space-4) 0;
+      border: 0;
+      border-radius: 0;
+    }
     .pf-axis {
-      flex-direction: column;
-      align-items: stretch;
-      gap: var(--space-6);
+      display: block;
     }
     .pf-legend {
-      width: auto;
-      padding-top: 0;
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    .pf-chips {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scrollbar-width: none;
+      /* 위아래 4px 은 초점 테두리(2px + 간격 2px)의 자리다. 스크롤 상자는 밖으로 나온 테두리를 자른다 */
+      padding: var(--space-4) var(--page-pad);
+      scroll-padding-inline: var(--page-pad);
+    }
+    .pf-chips::-webkit-scrollbar {
+      display: none;
     }
   }
 </style>
 
 <script>
+  /**
+   * 고른 칩을 줄 안으로 들인다. 좁은 화면에서는 칩 줄이 가로로 스크롤되는데, 링크로 들어오면 고른
+   * 칩이 화면 밖일 수 있고, 화살표 키로 옮기면 브라우저가 칩이 32px 만 보여도 그대로 둔다.
+   * `scrollIntoView` 를 안 쓰는 것은 세로로도 움직이기 때문이다(뒤로 가기로 아래쪽에 돌아온 화면이 튄다).
+   */
+  function reveal(chips: HTMLElement) {
+    const chip = chips.querySelector("input:checked + label")?.getBoundingClientRect();
+    if (!chip) return;
+    const row = chips.getBoundingClientRect();
+    const pad = parseFloat(getComputedStyle(chips).scrollPaddingLeft) || 0;
+    if (chip.left < row.left + pad) chips.scrollLeft -= row.left + pad - chip.left;
+    else if (chip.right > row.right - pad) chips.scrollLeft += chip.right - row.right + pad;
+  }
+
   /**
    * 진행적 향상 — 필터 상태를 URL 쿼리(?cat=&author=)에 동기화한다.
    * 걸러내기 자체는 CSS 가 하므로 이 스크립트가 없어도(무JS·실패) 필터는 동작한다.
@@ -313,12 +359,15 @@ const generatedCss = rules.join("\n");
       if (radio) radio.checked = true;
     }
 
+    form.querySelectorAll<HTMLElement>(".pf-chips").forEach(reveal);
+
     // ② 라디오 → URL
     if (form.dataset.bound) return;
     form.dataset.bound = "1";
     // 라디오만 있는 폼이라 Enter 가 암묵적 제출로 새 요청을 띄울 수 있다 — 막는다.
     form.addEventListener("submit", (e) => e.preventDefault());
     form.addEventListener("change", () => {
+      form.querySelectorAll<HTMLElement>(".pf-chips").forEach(reveal);
       const next = new URLSearchParams(location.search);
       for (const axis of ["cat", "author"] as const) {
         const value = new FormData(form).get(axis);
