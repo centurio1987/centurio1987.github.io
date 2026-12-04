@@ -9,6 +9,7 @@ import { unified } from "@astrojs/markdown-remark";
 import { rehypeWrapTables } from "./src/lib/rehype-wrap-tables.mjs";
 import { rehypeInternalLinks } from "./src/lib/rehype-internal-links.mjs";
 import { shikiDiagramBlocks } from "./src/lib/shiki-diagram-blocks.mjs";
+import { codeTheme } from "./src/lib/shiki-theme.mjs";
 
 // https://astro.build/config
 export default defineConfig({
@@ -37,7 +38,8 @@ export default defineConfig({
     // 플러그인은 unified()에 직접 넘긴다 — 최상위 rehypePlugins는 deprecated.
     processor: unified({ rehypePlugins: [rehypeWrapTables, rehypeInternalLinks] }),
     shikiConfig: {
-      theme: "github-light",
+      // github-light 에서 네 색만 토큰으로 바꾼 테마 — 근거는 그 파일 머리주석.
+      theme: codeTheme,
       wrap: true,
       // 도식(상자 선·화살표가 든 블록)만 줄바꿈을 끈다 — 근거는 변환기 머리주석.
       transformers: [shikiDiagramBlocks],

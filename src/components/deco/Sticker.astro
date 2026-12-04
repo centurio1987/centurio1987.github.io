@@ -216,7 +216,8 @@ const hidden = decorative ? "true" : undefined;
     font-size: var(--text-label);
     font-weight: var(--font-weight-bold);
     letter-spacing: var(--font-track-label);
-    color: var(--pop-ink);
+    /* `--pop` 은 중간 밝기라 같은 색조의 진한 단(`--pop-ink`)으로는 2.38:1 밖에 안 나온다. */
+    color: var(--ink);
     white-space: nowrap;
     /* clip-path 는 box-shadow 를 잘라내므로 그림자는 filter 로 준다 */
     filter: drop-shadow(0 2px 3px rgba(32, 38, 74, 0.18));

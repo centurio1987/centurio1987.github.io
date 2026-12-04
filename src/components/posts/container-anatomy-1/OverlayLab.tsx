@@ -38,12 +38,12 @@ const C = {
   cream: "var(--cream, #EDE6D8)",
   border: "var(--border, #d8d0be)",
   ink: "var(--ink, #20264A)",
-  ink3: "var(--ink-3, #6f7390)",
+  ink3: "var(--ink-3, #5d617d)",
   accent: "var(--accent, #2B3FD4)",
   accentTint: "var(--accent-tint2, #dfe3ff)",
   pop: "var(--pop, #d8a33f)",
   popTint: "var(--pop-tint, #f0dca8)",
-  popInk: "var(--pop-ink, #8a6313)",
+  popInk: "var(--pop-ink, #745208)",
   teal: "var(--cat-skills, #3e6b6b)",
 };
 

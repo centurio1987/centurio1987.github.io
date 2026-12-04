@@ -27,7 +27,9 @@ const href = asLink ? categoryUrl(meta.slug) : undefined;
     line-height: var(--font-leading-flat);
     padding: var(--space-4) var(--space-10);
     border-radius: var(--btn-radius);
-    color: color-mix(in srgb, var(--cat) 78%, var(--ink));
+    /* 65% 는 카테고리 색 여덟이 전부 자기 배지 바탕에서 4.5:1 을 넘는 값이다. 78% 일 때
+       리서치가 3.89 였다. 같은 비율을 글 목록과 필터 칩도 쓴다. */
+    color: color-mix(in srgb, var(--cat) 65%, var(--ink));
     background: color-mix(in srgb, var(--cat) 14%, var(--surface));
     border: var(--stroke-hair) solid var(--ink);
   }

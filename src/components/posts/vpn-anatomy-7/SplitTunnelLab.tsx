@@ -10,7 +10,7 @@ type Fate = "tunnel" | "direct" | "leak" | "blocked";
 
 // 시각 값은 토큰을 쓴다 (KAN-072-CPJCT1). fallback 은 tokens.css 값과 정확히 같다.
 const MUTED = "var(--ink-2, #4a4f6a)";
-const MUTED_3 = "var(--ink-3, #6f7390)";
+const MUTED_3 = "var(--ink-3, #5d617d)";
 const BORDER = "var(--border, #d8d0be)";
 const SUBTLE = "var(--subtle, #e8e2d6)";
 const CANVAS = "var(--canvas, #d8d4ca)";

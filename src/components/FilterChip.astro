@@ -149,7 +149,7 @@ const { name, id, value, checked = false, label, avatar, accent, ai = false } = 
   /* 선택 상태 — 색을 넘겨받았으면 그 색으로, 아니면 포인트 색으로 채운다 */
   .chip-radio:checked + .chip {
     border-color: var(--ink);
-    color: color-mix(in srgb, var(--chip-accent, var(--accent)) 78%, var(--ink));
+    color: color-mix(in srgb, var(--chip-accent, var(--accent)) 65%, var(--ink));
     background: color-mix(in srgb, var(--chip-accent, var(--accent)) 14%, var(--surface));
   }
   .chip-radio:checked + .chip .chip-count::after {
