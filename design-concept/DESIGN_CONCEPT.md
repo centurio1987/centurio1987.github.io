@@ -412,7 +412,7 @@ grep -rnE 'max-width: *[0-9]{3,}px' src/ | grep -v 'src/pages/design/' | grep -v
 
 2열 그리드 (`1fr 1fr`, gap 36px):
 - **좌**: 손글씨 인트로(Gaegu, -3deg 기울임) → Jua h1 → 설명 문구 → CTA 버튼 2개
-- **우**: 마스코트 SVG + 해치 패턴 배경 (1:1 비율, card-radius, 점선 border)
+- **우**: 마스코트 컷아웃 콜라주(`HeroCollage` — 모눈종이 판 + 말풍선·테이프)
 
 모바일 (768px↓): 1열 전환, 마스코트가 h1 위에
 
@@ -441,50 +441,12 @@ repeating-linear-gradient(45deg, rgba(43,63,212,.10) 0 1px, transparent 1px 11px
 `.prose a`, `a.sketch-link` — `::after` scaleX 0→1 좌→우 애니메이션, `var(--accent)` 색.
 
 ### 마스코트 '토니'
-분홍 빵 캐릭터 SVG (`Mascot.astro`). idle 흔들림 (reduced-motion 시 정지).
-현재 이 SVG 가 뜨는 지면은 **404 하나다** — 홈 hero 우측은 컷아웃 래스터
-(`HeroCollage` → `/images/deco/tony-diecut.webp`)로, 푸터는 저자 라인업 컷아웃으로 갈렸다.
+빵 든 토니 컷아웃 한 장(`/images/deco/tony-diecut.webp`, 폭만 주면 높이를 내주는 `src/lib/deco.ts`)을
+홈 히어로 콜라주와 404 가 함께 쓴다. 좌우로 흔들린다(`tony-sway`, `prefers-reduced-motion` 이면 정지).
+푸터와 저자 카드의 토니는 저자 그림이다(`DECO_KIT.md` 8절).
 
-#### 팔레트 (14종, `--tony-*`)
-
-**UI 팔레트와 독립이다.** 캐릭터 일러스트의 고유색이라 종이·잉크·포인트·카테고리와 같은
-자에 놓을 값이 아니다. 정본은 `src/styles/tokens.css` 의 `--tony-*` 이고, 이 표는 그 값이
-그림의 어디에 앉는지를 적는다(자리 수는 `Mascot.astro` 기준, 합 34).
-
-| 토큰 | 값 | 역할 | 자리 |
-|---|---|---|--:|
-| `--tony-ink` | `#1c1b18` | 외곽선 · 바닥 그림자 · 눈동자 · 입 테두리 | 7 |
-| `--tony-body` | `#f4a6be` | 몸통 · 팔 · 발 · 귀 겉면 | 5 |
-| `--tony-buddy` | `#3e6b4f` | 동행(작은 친구) 몸통 · 귀 · 발 | 5 |
-| `--tony-glint` | `#ffffff` | 눈의 흰 부분 — 하이라이트 3 + 동행 흰자 1 | 4 |
-| `--tony-body-deep` | `#e07c9c` | 귀 안쪽 | 2 |
-| `--tony-bread-deep` | `#be8a2c` | 빵 아래층 · 가닥 이음선 | 2 |
-| `--tony-blush` | `#dc6e92` | 볼 홍조 | 2 |
-| `--tony-plush` | `#fffdf8` | 배 · 가슴 밝은 털 | 1 |
-| `--tony-bread` | `#d8a33f` | 머리 위 빵 — 윗층 | 1 |
-| `--tony-nose` | `#5a3b2e` | 코 | 1 |
-| `--tony-mouth` | `#7a4a38` | 입 | 1 |
-| `--tony-tongue` | `#e2897a` | 혀 | 1 |
-| `--tony-buddy-belly` | `#8cc2a0` | 동행 배 | 1 |
-| `--tony-buddy-mark` | `#2f5740` | 동행 무늬 선 | 1 |
-
-**왜 UI 토큰으로 묶지 않는가.** 셋은 값이 정확히 같다 — `--tony-buddy` = `--cat-planning` ·
-`--tony-bread` = `--pop` · `--tony-plush` = `--surface-hi`. **그건 우연이다.** 동행 캐릭터
-몸통과 「기획 카테고리 배지」는 아무 관계가 없고, 머리 위 빵은 서브 CTA 가 아니며, 배·가슴
-털은 종이색이 아니다. 묶으면 카테고리 색을 조정하는 날 마스코트가 함께 바뀌고 나중에 그
-이유를 못 찾는다. §4 도 `--cat-*` 를 **PostList·CategoryBadge 전용**이라고 못박았다.
-**최근접이 곧 정답이 아니라 역할이 먼저다**(§5 대전제).
-
-**이 절이 있는 이유는 근거를 걸기 위해서다.** 전에는 정본이 「분홍 빵 캐릭터 SVG」 한 줄뿐이라
-34건이 근거 없는 토큰 밖 색으로 세어졌다(`UI_CONSISTENCY_AUDIT.md` §3-7 — 근거 없이
-「일부러 그런 것 같다」로 넘기면 그게 곧 드리프트의 정착이다). 게이트 예외로 내리지 않은
-이유는 그 예외가 **파일 단위라 값을 못 가르기** 때문이다. 토큰으로 박으면 다섯 번째 분홍이
-들어오는 날 게이트가 그 자리에서 문다.
-
-**같은 그림의 사본을 `public/` 에 두지 마라.** 한때 `public/tony.svg` 에 리터럴 34개짜리
-독립 사본이 있었는데 **아무 데서도 참조하지 않아 지웠다**(KAN-072 검토 의견, 2026-08-28).
-스타일시트 없이 단독으로 뜨는 파일은 이 토큰을 못 써서 값을 복제하게 되고, 그 순간 팔레트가
-두 벌이 된다 — 위 표가 정본이라는 말이 그때부터 거짓이 된다.
+벡터로 그린 옛 토니(`Mascot.astro`)와 그 색표 `--tony-*` 14종은 404 에만 남아 있다가 KAN-087 에서
+지웠다. 같은 캐릭터가 화면마다 다른 그림으로 서 있으면 다른 캐릭터로 읽힌다.
 
 ### SVG 모티프
 - `Sparkle.astro` — 4꼭지별, 머스터드(`--pop`) 채우기
@@ -549,7 +511,7 @@ import 한다.
 
 **이 3단은 CSS px 자다 — SVG 좌표계 안의 `stroke-width` 는 이 자로 재지 않는다 (KAN-076).**
 SVG 안의 길이는 **사용자 단위**이고 화면 px 로 바꾸려면 배율이 필요한데, 그 배율을 **호출자가
-정한다**: `<Mascot size={40}/>` 면 0.238 이고, 같은 `Doodle` 한 줄이 `/design/deco` 에서는 1.0,
+정한다**: 같은 `Doodle` 한 줄이 `/design/deco` 에서는 1.0,
 `HeroCollage` 에서는 0.581 이다. **같은 소스 한 줄이 지면마다 다른 굵기로 그려지므로** 정적으로
 잴 수 있는 값이 아니고, 그래서 토큰 게이트는 그 자리를 위반이 아니라 **판정 불가**로 둔다
 (`scripts/lib/tokens/recognize/svgStroke.ts`). 손그림 모티프의 굵기는 애초에 UI 테두리가 아니라
@@ -583,7 +545,7 @@ UI 테두리와 같은 자가 아니다. 토큰 게이트에는 **자리 단위 
 
 ## 10. 모션
 
-기본 `180ms cubic-bezier(0.2, 0.7, 0.2, 1)`. 링크 스케치 밑줄, 버튼 opacity/background, 마스코트 idle 흔들림 (3.4s 무한). `prefers-reduced-motion` 시 모든 애니메이션 정지.
+기본 `180ms cubic-bezier(0.2, 0.7, 0.2, 1)`. 링크 스케치 밑줄, 버튼 opacity/background, 마스코트 흔들림 (`tony-sway`, 2.8s 무한). `prefers-reduced-motion` 시 모든 애니메이션 정지.
 
 ## 11. 보이스 & 마이크로카피
 
@@ -598,7 +560,7 @@ UI 테두리와 같은 자가 아니다. 토큰 게이트에는 **자리 단위 
 ## 12. 에셋 체크리스트
 
 - [x] 손그림 모티프 SVG 세트 (Sparkle, Squiggle)
-- [x] 토니 마스코트 SVG (Mascot.astro, companion 포함)
+- [x] 토니 마스코트 컷아웃 (`/images/deco/tony-diecut.webp`)
 - [x] 한국어 전용 Google Fonts (Jua·Gowun Dodum·Space Mono·Gaegu·JetBrains Mono)
 - [x] 해치 패턴 모티프 (`--hatch`)
 - [x] CSS 모눈 텍스처 (`.grid-texture`, `--grid-line`)

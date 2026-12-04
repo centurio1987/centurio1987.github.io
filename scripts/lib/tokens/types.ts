@@ -85,7 +85,7 @@ export interface Hit {
    *
    * `--stroke-hair/--stroke/--stroke-bold` 3단은 **CSS px 자**인데(`DESIGN_CONCEPT.md` §8)
    * SVG 좌표계 안의 `stroke-width` 는 **사용자 단위**다. 그리고 그 배율은 **호출자가 정한다** —
-   * `<Mascot size={40}/>` 면 0.238 이고 같은 `Doodle` 한 줄이 `/design/deco` 에서는 1.0,
+   * 같은 `Doodle` 한 줄이 `/design/deco` 에서는 1.0,
    * `HeroCollage` 에서는 0.581 이다. **같은 소스 한 줄이 지면마다 다른 px 로 그려지므로**
    * 정적 게이트가 px 를 알아낼 방법이 없다.
    *

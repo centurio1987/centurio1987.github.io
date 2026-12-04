@@ -20,7 +20,7 @@
  *   스캔 범위 안 50자리가 **전부 viewBox 를 가진 좌표계 안**에 있고, viewBox 없는 SVG 는 0개다.
  *   그리고 **정적 배율이 1 인 자리도 0개**다:
  *
- *     Mascot   168→96 (0.571)   Sparkle  28→22 (0.786)   FeedLink 16→13 (0.8125)
+ *     Mascot   168→96 (0.571, 지금은 지운 부품)   Sparkle  28→22 (0.786)   FeedLink 16→13 (0.8125)
  *     VizNote   96→72 (0.75)    PosterHero 600→1200 (2.0 · 래스터)
  *     Doodle    86→`width` prop — **호출자마다 다르다**(HeroCollage 0.581 · 카탈로그 1.0)
  *     Squiggle · GraphExplorer — `width:100%` 유동

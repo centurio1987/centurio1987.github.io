@@ -1,6 +1,6 @@
 {
   "next_id": 88,
-  "next_seq": 390,
+  "next_seq": 391,
   "cards": {
     "KAN-024": {
       "col": "backlog",
@@ -1362,12 +1362,12 @@
       ]
     },
     "KAN-083-1EEG2W": {
-      "col": "todo",
+      "col": "doing",
       "title": "발행 글 27편의 hero.webp 를 지금 서체·굵기로 다시 굽고, 이번에는 스펙을 레포에 남긴다",
       "verbatim": "대표 그림 27장이 옛 굵기로 굳어 있는 것을 후속 카드로 미루는가 — 그림 파일로 이미 구워져 이번 변경이 안 닿습니다. 추천: 미룬다\n→ 승인 · 유저 · 2026-09-03 (KAN-080-WTQ7AV 검토서 3항 5번)",
       "생성": "ai",
       "최종": "ai",
-      "갱신": "2026-12-04",
+      "갱신": "2026-12-05",
       "title_hash": "acab1e836d5bcb7fb3d3a3519fcee4ca58606460",
       "verbatim_hash": "9c8dc7b9c13afe9664db58e7925a0d31fc40f931",
       "short": "표지 한 벌",
@@ -1619,7 +1619,6 @@
     "KAN-048",
     "KAN-065",
     "KAN-082-ER9NJ4",
-    "KAN-083-1EEG2W",
     "KAN-001",
     "KAN-002",
     "KAN-003",
@@ -1701,9 +1700,20 @@
     "KAN-087.2-BDNC00",
     "KAN-087.3-6T5JPS",
     "KAN-087.4-RJDQH1",
-    "KAN-087.5-9HGF0A"
+    "KAN-087.5-9HGF0A",
+    "KAN-083-1EEG2W"
   ],
   "recent": [
+    {
+      "seq": 390,
+      "t": "2026-12-05T01:17",
+      "a": "ai",
+      "id": "KAN-083-1EEG2W",
+      "op": "move",
+      "w": "FYJ93K",
+      "from": "todo",
+      "to": "doing"
+    },
     {
       "seq": 389,
       "t": "2026-12-05T01:02",
@@ -2360,16 +2370,6 @@
       "reason": "",
       "goal": "",
       "memo": ""
-    },
-    {
-      "seq": 342,
-      "t": "2026-08-31T16:06",
-      "a": "ai",
-      "id": "KAN-078-D44PD1",
-      "op": "move",
-      "w": "G6B22S",
-      "from": "review",
-      "to": "done"
     }
   ],
   "waivers": [
