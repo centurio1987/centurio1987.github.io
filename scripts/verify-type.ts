@@ -353,7 +353,7 @@ function selfTest(base: Sources): LayerResult {
 
 /* ─────────────────────── 2·3층 — 렌더해서 본다 ─────────────────────── */
 
-const ROUTES = ["/", "/posts", "/graph", "/404"];
+const ROUTES = ["/", "/posts", "/series", "/graph", "/404"];
 const VIEWPORT = { width: 1440, height: 900 };
 
 async function freePort(): Promise<number> {

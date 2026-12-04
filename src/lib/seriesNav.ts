@@ -37,6 +37,38 @@ export function episodeTitle(post: Post): string {
   return m ? m[1] : title;
 }
 
+export interface SeriesShelf {
+  name: string;
+  /** 편 순서 */
+  episodes: Post[];
+  /** 가장 최근에 올라온 편의 날짜 */
+  latest: Date;
+}
+
+/**
+ * 소개할 수 있는 시리즈 — 발행된 글이 2편 이상인 것. 최근에 글이 올라온 시리즈가 앞이다.
+ *
+ * 홈의 시리즈 서가 · `/series/` · 글 꼬리의 「다른 시리즈의 글」이 이 함수 하나를 쓴다. 목록을 따로
+ * 관리하지 않으므로 어떤 시리즈든 두 번째 편이 올라오는 빌드에서 저절로 나타난다.
+ */
+export function getSeriesShelf(allPosts: Post[]): SeriesShelf[] {
+  const heads = new Map<string, Post>();
+  for (const p of allPosts) {
+    if (p.data.series && !heads.has(p.data.series)) heads.set(p.data.series, p);
+  }
+  return [...heads]
+    .map(([name, head]) => {
+      const episodes = getSeriesPosts(head, allPosts);
+      return {
+        name,
+        episodes,
+        latest: new Date(Math.max(...episodes.map((p) => p.data.pubDate.getTime()))),
+      };
+    })
+    .filter((s) => s.episodes.length >= 2)
+    .sort((a, b) => b.latest.getTime() - a.latest.getTime() || a.name.localeCompare(b.name, "ko"));
+}
+
 export interface SeriesBadge {
   /** 시리즈 이름 */
   name: string;

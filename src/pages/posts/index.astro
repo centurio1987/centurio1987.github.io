@@ -4,6 +4,7 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 import PostFilter from "../../components/PostFilter.astro";
 import FeedLink from "../../components/FeedLink.astro";
 import { FEED_URL } from "../../lib/feed";
+import { SERIES_URL } from "../../lib/urls";
 import DecoHeading from "../../components/deco/patterns/DecoHeading.astro";
 import DecoLayer from "../../components/deco/DecoLayer.astro";
 import Stamp from "../../components/deco/Stamp.astro";
@@ -21,11 +22,14 @@ const posts = (await getCollection("posts", ({ data }) => !data.draft)).sort(
   <section class="wrap" data-deco="3">
     {/* P-06 — 제목 옆 부품은 하나만(DECO_KIT 5절 규칙 5). 홈이 인덱스 탭을
         썼으니 여기는 리본으로 갈라 두 목록이 같은 얼굴이 되지 않게 한다.
-        RSS 링크는 aside 슬롯 — 머리 행이 space-between 이라 제목·리본 반대쪽
-        끝에 앉아, 예전 .head 의 좌우 배치가 그대로 유지된다. */}
+        시리즈 화면과 RSS 링크는 aside 슬롯 — 머리 행이 space-between 이라 제목·리본 반대쪽
+        끝에 앉는다. */}
     <DecoHeading badge={`전부 ${posts.length}편`} badgeType="ribbon" rule={false}>
       <h1>글</h1>
-      <FeedLink slot="aside" href={FEED_URL} label="전체 글" />
+      <div slot="aside" class="head-links">
+        <a href={SERIES_URL} class="label-link">시리즈로 보기 →</a>
+        <FeedLink href={FEED_URL} label="전체 글" />
+      </div>
     </DecoHeading>
     {
       posts.length > 0 ? (
@@ -96,6 +100,11 @@ const posts = (await getCollection("posts", ({ data }) => !data.draft)).sort(
        6vw 를 5vw(--text-h1 원값)로 바꾸지 않는 이유가 그것이다. */
     font-size: clamp(28px, 6vw, 38px);
     margin: 0;
+  }
+  .head-links {
+    display: flex;
+    align-items: center;
+    gap: var(--space-24);
   }
   .empty {
     color: var(--ink-2);

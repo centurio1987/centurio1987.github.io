@@ -22,3 +22,4 @@ export function categoryUrl(slug: string): string {
 export const HOME_URL = "/";
 export const POSTS_URL = "/posts/";
 export const GRAPH_URL = "/graph/";
+export const SERIES_URL = "/series/";

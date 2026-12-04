@@ -1,7 +1,7 @@
 // 연관 글 랭킹: 본문 링크 + frontmatter(series/tags/category) 시그널.
 import type { CollectionEntry } from "astro:content";
 import { outgoingLinks } from "./graph";
-import { episodeNumber, getSeriesPosts } from "./seriesNav";
+import { episodeNumber, getSeriesPosts, getSeriesShelf } from "./seriesNav";
 
 export interface RelatedReason {
   type: "series" | "tag" | "category" | "recent";
@@ -117,28 +117,22 @@ function pickOtherSeries(
   allPosts: CollectionEntry<"posts">[],
   scored: Scored[],
 ): RelatedItem[] {
-  const names = [...new Set(allPosts.map((p) => p.data.series))].filter(
-    (s): s is string => !!s && s !== current.data.series,
-  );
   const linked: Scored[] = [];
-  const rest: { first: Scored; latest: number }[] = [];
-  for (const name of names) {
-    const episodes = getSeriesPosts(allPosts.find((p) => p.data.series === name)!, allPosts);
-    // 한 편뿐인 시리즈는 「시리즈」로 소개할 것이 아직 없다
-    if (episodes.length < 2) continue;
+  const rest: Scored[] = [];
+  for (const { name, episodes } of getSeriesShelf(allPosts)) {
+    if (name === current.data.series) continue;
     const rows = episodes.map((p) => scored.find((s) => s.post.id === p.id)!);
     const best = rows
       .filter((s) => s.linkCount > 0 || s.sharedTags.length > 0)
       .sort((x, y) => y.score - x.score || y.linkCount - x.linkCount)[0];
     if (best) linked.push(best);
-    else rest.push({ first: rows[0], latest: Math.max(...episodes.map((p) => p.data.pubDate.getTime())) });
+    else rest.push(rows[0]);
   }
   linked.sort((x, y) => y.score - x.score || x.post.id.localeCompare(y.post.id));
-  rest.sort((x, y) => y.latest - x.latest || x.first.post.id.localeCompare(y.first.post.id));
   const shift = rest.length
     ? (episodeNumber(current, getSeriesPosts(current, allPosts)) - 1) % rest.length
     : 0;
-  const filled = [...rest.slice(shift), ...rest.slice(0, shift)].map((r) => r.first);
+  const filled = [...rest.slice(shift), ...rest.slice(0, shift)];
 
   return [...linked, ...filled].slice(0, OTHER_N).map(({ post, score, sharedTags }) => ({
     post,

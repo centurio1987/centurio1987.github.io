@@ -120,6 +120,19 @@ a.sketch-link:hover::after {
   transform: scaleX(1);
 }
 
+/* 목록 제목 줄 오른쪽에서 짝이 되는 화면으로 가는 링크(글 목록 ↔ 시리즈). 순한글 라벨이다. */
+a.label-link {
+  font-family: var(--font-label-ko);
+  font-size: var(--text-meta);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: var(--font-track-label-ko);
+  color: var(--accent);
+  transition: color var(--dur) var(--ease);
+}
+a.label-link:hover {
+  color: var(--ink);
+}
+
 code {
   font-family: var(--font-code);
   font-size: 0.875em;

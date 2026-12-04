@@ -1,0 +1,56 @@
+---
+/**
+ * 시리즈 화면 — 2편 이상 모인 시리즈를 편 목록째로 늘어놓는다 (KAN-087).
+ *
+ * 글 목록은 최근 글 순서라 한 시리즈의 편들이 흩어져 있고, 카테고리로 걸러도 거의 모든 글이 같은
+ * 카테고리다. 「이 시리즈를 처음부터」 읽으려면 글 하나를 열고 꼬리까지 내려가야 했다.
+ */
+import { getCollection } from "astro:content";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import DecoHeading from "../../components/deco/patterns/DecoHeading.astro";
+import SeriesPanel from "../../components/series/SeriesPanel.astro";
+import { getSeriesShelf } from "../../lib/seriesNav";
+import { POSTS_URL } from "../../lib/urls";
+import "../../styles/deco.css";
+
+const posts = await getCollection("posts", ({ data }) => !data.draft);
+const shelf = getSeriesShelf(posts);
+const count = shelf.reduce((n, s) => n + s.episodes.length, 0);
+---
+
+<BaseLayout title="시리즈" description="순서대로 읽는 글 묶음">
+  {/* 글 목록과 짝이 되는 화면이라 데코 강도도 같은 3 이고, 제목 옆 부품도 같은 리본이다. */}
+  <section class="wrap" data-deco="3">
+    <DecoHeading badge={`${shelf.length}묶음 · ${count}편`} badgeType="ribbon" rule={false}>
+      <h1>시리즈</h1>
+      <a slot="aside" href={POSTS_URL} class="label-link">글 목록으로 보기 →</a>
+    </DecoHeading>
+    <div class="shelf">
+      {
+        shelf.map(({ name, episodes }) => (
+          <SeriesPanel id={episodes[0].id.replace(/\.(md|mdx)$/, "")} name={name} episodes={episodes} />
+        ))
+      }
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .wrap {
+    max-width: var(--content-max);
+    margin: 0 auto;
+    padding: var(--space-48) var(--page-pad) 0;
+  }
+  h1 {
+    font-family: var(--font-display);
+    font-weight: var(--font-weight-regular);
+    font-size: clamp(28px, 6vw, 38px);
+    margin: 0;
+  }
+  /* 판 위쪽에 테이프가 걸쳐서 판 사이를 넉넉히 띄운다 */
+  .shelf {
+    display: grid;
+    gap: var(--space-48);
+    margin-top: var(--space-48);
+  }
+</style>

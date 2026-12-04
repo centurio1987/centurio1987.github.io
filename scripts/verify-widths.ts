@@ -33,13 +33,13 @@ const CONTAINERS = [
   ".hero-inner", // 홈 히어로
   ".recent", // 홈 최근 글
   ".graph-page", // 글 지도
-  ".wrap", // 글 목록 · 카테고리 · 404
+  ".wrap", // 글 목록 · 시리즈 · 카테고리 · 404
   ".post", // 글 상세
   ".talk", // 폭신 대담
 ].join(", ");
 
 /** 검사 지면. 라우트가 404 면 그 자체가 실패다(선택자가 아니라 지면이 사라진 것). */
-const ROUTES = ["/", "/graph", "/posts", "/404"];
+const ROUTES = ["/", "/graph", "/posts", "/series", "/404"];
 
 /** 뷰포트. 폭 체계는 데스크톱 값이라 브레이크포인트 위에서만 본다. */
 const VIEWPORT = { width: 1440, height: 900 };

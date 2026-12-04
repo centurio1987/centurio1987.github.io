@@ -2,7 +2,7 @@
 import Logo from "./Logo.astro";
 import { HOME_URL, POSTS_URL, GRAPH_URL } from "../lib/urls";
 const path = Astro.url.pathname;
-const isPosts = path.startsWith("/posts") || path.startsWith("/categories");
+const isPosts = ["/posts", "/categories", "/series"].some((p) => path.startsWith(p));
 ---
 
 <header class="site-header">

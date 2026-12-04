@@ -61,6 +61,7 @@ Posts are markdown in `src/content/posts/`. Frontmatter schema lives in `src/con
 - `PostNav.astro` — 이전화/다음화 카드. 시리즈 글은 `order` 기준 EP 네비게이션, 그 외는 발행일 기준.
 - `series/SeriesPanel.astro` — 글 꼬리의 편 목록(편마다 한 줄). 같은 `series` 글이 2개 이상일 때 렌더링한다. 줄에 적는 짧은 제목은 `episodeTitle()` 이 낸다 — 제목이 `<시리즈 이름> N편 — ` 으로 시작할 때만 그 앞부분을 뗀다.
 - `series/SeriesTape.astro` — 시리즈 이름과 `03/07` 을 적는 테이프. 글 목록·글 머리·편 목록이 같은 부품을 쓴다. 글 머리의 테이프를 누르면 편 목록(`#series`)으로 간다.
+- `/series/`(`src/pages/series/index.astro`) — 2편 이상인 시리즈를 편 목록째로 늘어놓은 화면. 묶음은 `getSeriesShelf()` 가 글에서 바로 모은다(최근에 글이 올라온 시리즈가 앞). 손으로 관리하는 목록이 없다.
 - `SeriesEpisodes.astro` — 카드 그리드. **폭신 대담만 쓴다**(썸네일은 `/images/<slug>/hero.webp`, 없으면 해칭).
 
 **폭신 대담 (인터뷰 시리즈)**: frontmatter `template: "talk"`로 활성화되는 인터뷰 레이아웃 (`TalkLayout.astro`). 구성: 대담 배너(`public/images/talk/banner.webp`, 없으면 생략) → 시리즈·EP 헤더 → 화자 듀오(글쓴이 × 빵토 교수님) → 오늘의 질문 목차(QA에서 자동 생성) → Q&A 본문 → 태그 → PostNav/SeriesEpisodes/AuthorProfile/RelatedPosts. 본문은 MDX 컴포넌트 `<QA n q>`·`<PullQuote>` (`src/components/talk/`)로 쓴다. 화자·배너 설정은 `src/lib/talk.ts`. 에피소드 템플릿은 자산으로 `src/templates/talk-episode.mdx`에 관리한다 — 새 에피소드는 `init-post --talk`가 이 템플릿을 `src/content/posts/`로 복사해 스캐폴드한다.
