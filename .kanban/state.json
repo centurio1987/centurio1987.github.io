@@ -1,6 +1,6 @@
 {
   "next_id": 88,
-  "next_seq": 393,
+  "next_seq": 394,
   "cards": {
     "KAN-024": {
       "col": "backlog",
@@ -1438,12 +1438,12 @@
       "request_template": "free"
     },
     "KAN-087-R0N7W2": {
-      "col": "doing",
+      "col": "review",
       "title": "블로그 디자인 고도화 — 글이 첫 화면에서 시작하고 같은 시리즈의 다음 편으로 쉽게 넘어가게 한다",
       "verbatim": "디자이너 스킬 사용해서, 디자인 고도화 기획 수립해. 기존 스타일 유지해야 한다.\n\n빼고 구현전략 수립해서칸반화 해",
       "생성": "ai",
       "최종": "ai",
-      "갱신": "2026-12-04",
+      "갱신": "2026-12-05",
       "title_hash": "ba8f376cdc5990c708e4116523c8e1a35d0479b7",
       "verbatim_hash": "113d05cfe7587301fd598fd44fea1e396e2adebf",
       "short": "디자인 고도화",
@@ -1695,15 +1695,25 @@
     "KAN-078-D44PD1",
     "KAN-080-WTQ7AV",
     "KAN-079-1QVHJ2",
-    "KAN-087-R0N7W2",
     "KAN-087.1-2BH79Q",
     "KAN-087.2-BDNC00",
     "KAN-087.3-6T5JPS",
     "KAN-087.4-RJDQH1",
     "KAN-087.5-9HGF0A",
-    "KAN-083-1EEG2W"
+    "KAN-083-1EEG2W",
+    "KAN-087-R0N7W2"
   ],
   "recent": [
+    {
+      "seq": 393,
+      "t": "2026-12-05T02:33",
+      "a": "ai",
+      "id": "KAN-087-R0N7W2",
+      "op": "move",
+      "w": "FYJ93K",
+      "from": "doing",
+      "to": "review"
+    },
     {
       "seq": 392,
       "t": "2026-12-05T02:33",
@@ -2345,17 +2355,6 @@
       "field": "reason",
       "before": "타이포 토큰이 폰트·크기 두 축뿐이라 행간 59자리(값 21종)·자간 44자리(px/em 혼용 20종)·굵기 5종·시뮬 raw monospace 35자리가 관리 밖이고, propAxis.ts 의 UNITLESS_PROPS 가 행간·굵기를 게이트 시야에서 빼 tokens:verify 는 0 이라고 답한다",
       "after": "타이포 토큰이 폰트·크기 두 축뿐이라 행간 59자리(21종)·자간 44자리(20종)·굵기 5종이 관리 밖이고, 게이트도 UNITLESS_PROPS 로 행간·굵기를 안 본다"
-    },
-    {
-      "seq": 345,
-      "t": "2026-08-31T16:25",
-      "a": "ai",
-      "id": "KAN-080-WTQ7AV",
-      "op": "edit",
-      "w": "WTCH92",
-      "field": "verbatim",
-      "before": "",
-      "after": "타이포그래피가 하나의 디자인 스타일 안에서 일관성 없이 정의되어 있다. 하나의 디자인 스타일을 준수하는 타이포그래피 조합을 조사하여 채택해라."
     }
   ],
   "waivers": [
