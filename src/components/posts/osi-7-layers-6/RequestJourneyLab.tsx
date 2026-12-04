@@ -140,9 +140,9 @@ export default function RequestJourneyLab() {
                 border: active ? `${BOLD} solid ${TEAL}` : `${HAIR} solid ${BORDER}`,
                 borderRadius: "var(--radius-sm)",
                 background: active ? TEAL_TINT : done ? DONE_BG : PANEL,
-                color: INK,
+                // 아직 안 간 단계는 글자색으로 가른다. 칸 전체에 투명도를 걸면 계층 번호가 3.1:1 까지 흐려진다.
+                color: active || done ? INK : INK_SOFT,
                 cursor: "pointer",
-                opacity: !active && !done && idx > i ? 0.7 : 1,
               }}
             >
               <strong style={{ color: TEAL, fontFamily: "var(--font-code)" }}>{s.layer}</strong>

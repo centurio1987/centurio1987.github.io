@@ -145,6 +145,8 @@ export default function EncodingLab() {
             style={{
               fontFamily: "var(--font-code)",
               fontSize: "var(--text-small)",
+              // 인라인 코드의 기본 바탕(--subtle) 위에서는 이 갈색이 4.16:1 이라 카드색으로 깐다
+              background: PANEL,
               color: ACCENT_INK,
               wordBreak: "break-all",
             }}

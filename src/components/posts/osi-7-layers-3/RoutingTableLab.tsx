@@ -161,7 +161,7 @@ export default function RoutingTableLab() {
                   key={e.route.cidr}
                   style={{
                     background: isWinner ? "color-mix(in srgb, var(--cat-skills) 11%, var(--surface-hi))" : "transparent",
-                    color: matched ? INK : "var(--ink-muted)",
+                    color: matched ? INK : "var(--ink-3)",
                   }}
                 >
                   <td

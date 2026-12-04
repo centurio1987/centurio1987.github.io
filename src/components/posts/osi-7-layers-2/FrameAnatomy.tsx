@@ -149,7 +149,7 @@ export default function FrameAnatomy() {
               }}
             >
               <div style={{ overflow: "hidden", textOverflow: "ellipsis" }}>{f.label}</div>
-              <div style={{ fontSize: "var(--text-nano)", color: INK_SOFT }}>{f.bytes}</div>
+              <div style={{ fontSize: "var(--text-nano)" }}>{f.bytes}</div>
             </button>
           );
         })}

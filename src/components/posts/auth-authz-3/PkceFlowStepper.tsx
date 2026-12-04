@@ -10,7 +10,7 @@ import { useMemo, useState } from "react";
 // 시각 값은 토큰에서 뽑는다 — fallback 은 tokens.css 값과 정확히 같아야 한다 (KAN-072).
 const TEAL = "var(--cat-skills, #3e6b6b)";
 const RED = "var(--cat-strategy, #A84B4B)";
-const SAND = "var(--cat-research, #B07A2E)";
+const SAND = "color-mix(in srgb, var(--cat-research, #B07A2E) 80%, var(--ink, #20264A))"; // 흰 글자를 얹는 바탕이라 잉크를 섞는다(원색은 3.64:1)
 const INK = "var(--ink, #20264A)";
 const INK_SOFT = "var(--ink-2, #4a4f6a)";
 const BORDER = "var(--border, #d8d0be)";

@@ -245,7 +245,8 @@ export default function PermissionGate() {
             borderRadius: "var(--radius-sm, 8px)",
             border: `var(--stroke, 1.5px) solid ${passed ? PASS : REJECT}`,
             background: passed ? tint(PASS, 10) : tint(REJECT, 10),
-            color: passed ? PASS : REJECT,
+            // 테두리와 같은 색으로 적으면 같은 색조의 옅은 바탕 위에서 4.23:1 이다
+            color: `color-mix(in srgb, ${passed ? PASS : REJECT} 80%, ${INK})`,
             fontFamily: MONO,
             fontSize: "var(--text-meta)",
             fontWeight: "var(--font-weight-bold)",

@@ -12,7 +12,8 @@ const INK = "var(--ink, #20264A)";
 const PAPER = "var(--paper, #F3EEE4)";
 const PANEL = "var(--surface-hi, #fffdf8)";
 const CORE = "var(--cat-architecture, #4E6CA8)";
-const ACCENT = "var(--pop, #D8A33F)";
+const ACCENT = "var(--pop, #D8A33F)"; // 칸 바탕만. 글자로 쓰면 1.96:1 이다
+const ACCENT_INK = "var(--pop-ink, #745208)";
 const OK = "var(--cat-planning, #3E6B4F)";
 const MUTED = "var(--ink-2, #4a4f6a)";
 const HAIR = "var(--stroke-hair, 1px)";
@@ -104,7 +105,7 @@ export default function OpcodeByte() {
           </select>
         </label>
         <label style={label}>
-          key-id (하위 3비트): <strong style={{ color: ACCENT }}>{keyId}</strong>
+          key-id (하위 3비트): <strong style={{ color: ACCENT_INK }}>{keyId}</strong>
           <input
             type="range"
             min={0}
@@ -129,7 +130,7 @@ export default function OpcodeByte() {
           </div>
           <div style={{ display: "flex", gap: "var(--space-4)", fontSize: "var(--text-micro)", color: MUTED }}>
             <span style={{ width: 34 * 5 + 16, color: CORE, fontWeight: "var(--font-weight-bold)" }}>opcode = {opcode}</span>
-            <span style={{ width: 34 * 3 + 8, color: ACCENT, fontWeight: "var(--font-weight-bold)" }}>key-id = {keyId}</span>
+            <span style={{ width: 34 * 3 + 8, color: ACCENT_INK, fontWeight: "var(--font-weight-bold)" }}>key-id = {keyId}</span>
           </div>
         </div>
         <div style={{ fontFamily: "var(--font-code)", fontSize: "var(--text-h2)", fontWeight: "var(--font-weight-bold)", color: INK }}>{hex}</div>

@@ -183,7 +183,8 @@ const hidden = decorative ? "true" : undefined;
   /* 톤 — fill 은 꼬리도 써야 해서 변수로 흘린다 */
   .speech.pink {
     --sp-fill: var(--deco-pink-tint);
-    --sp-ink: var(--deco-pink-ink);
+    /* 분홍 바탕 위에서 --deco-pink-ink 그대로는 4.12:1 이다 */
+    --sp-ink: color-mix(in srgb, var(--deco-pink-ink) 85%, var(--ink));
   }
   .speech.blue {
     --sp-fill: var(--accent-tint);
@@ -386,7 +387,7 @@ const hidden = decorative ? "true" : undefined;
     font-weight: var(--font-weight-bold);
     font-size: var(--text-h3);
     line-height: var(--font-leading-flat);
-    color: var(--deco-pink-ink);
+    color: color-mix(in srgb, var(--deco-pink-ink) 85%, var(--ink));
     white-space: nowrap;
   }
 

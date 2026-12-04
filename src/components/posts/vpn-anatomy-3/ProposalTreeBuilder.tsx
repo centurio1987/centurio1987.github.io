@@ -12,7 +12,7 @@ const INK = "var(--ink, #20264A)";
 const PAPER = "var(--paper, #F3EEE4)";
 const PANEL = "var(--surface-hi, #fffdf8)";
 const CORE = "var(--cat-architecture, #4E6CA8)";
-const ACCENT = "var(--pop, #D8A33F)";
+const ACCENT_INK = "var(--pop-ink, #745208)";
 const MUTED = "var(--ink-2, #4a4f6a)";
 const OK = "var(--cat-planning, #3E6B4F)";
 const DANGER = "var(--cat-strategy, #A84B4B)";
@@ -115,14 +115,14 @@ export default function ProposalTreeBuilder() {
         </div>
         <div>
           + Proposal 고정부 8:{" "}
-          <strong style={{ fontFamily: "var(--font-code)", color: ACCENT }}>
+          <strong style={{ fontFamily: "var(--font-code)", color: ACCENT_INK }}>
             {transformsBytes} + 8 = {proposalLen}
           </strong>{" "}
           = Proposal Length
         </div>
         <div>
           + Generic Payload Header 4:{" "}
-          <strong style={{ fontFamily: "var(--font-code)", color: ACCENT }}>
+          <strong style={{ fontFamily: "var(--font-code)", color: ACCENT_INK }}>
             {proposalLen} + 4 = {saPayloadLen}
           </strong>{" "}
           = SA Payload Length

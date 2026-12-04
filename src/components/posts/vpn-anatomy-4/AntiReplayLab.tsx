@@ -11,7 +11,8 @@ const INK = "var(--ink, #20264A)";
 const PAPER = "var(--paper, #F3EEE4)";
 const PANEL = "var(--surface-hi, #fffdf8)";
 const CORE = "var(--cat-architecture, #4E6CA8)";
-const ACCENT = "var(--pop, #D8A33F)";
+const ACCENT = "var(--pop, #D8A33F)"; // 테두리만. 글자로 쓰면 1.96:1 이다
+const ACCENT_INK = "var(--pop-ink, #745208)";
 const DANGER = "var(--cat-strategy, #A84B4B)";
 const MUTED = "var(--ink-2, #4a4f6a)";
 const OK = "var(--cat-planning, #3E6B4F)";
@@ -213,7 +214,7 @@ export default function AntiReplayLab() {
           우측 가장자리(검증된 최고 시퀀스): <strong>{right}</strong>
         </span>
         <span>
-          누적 비트시프트: <strong style={{ color: shifts > 0 ? ACCENT : MUTED }}>{shifts}회</strong>
+          누적 비트시프트: <strong style={{ color: shifts > 0 ? ACCENT_INK : MUTED }}>{shifts}회</strong>
         </span>
       </div>
 
@@ -226,7 +227,8 @@ export default function AntiReplayLab() {
             borderRadius: "var(--radius-sm)",
             fontSize: "var(--text-meta)",
             lineHeight: "var(--font-leading-read)",
-            color: verdict.color,
+            // 같은 색조의 옅은 바탕 위라 잉크를 섞어 진하게 적는다(원색은 4.37:1)
+            color: `color-mix(in srgb, ${verdict.color} 80%, ${INK})`,
             background: tint(verdict.color, 7.1),
             border: `${HAIR} solid ${tint(verdict.color, 26.7)}`,
           }}

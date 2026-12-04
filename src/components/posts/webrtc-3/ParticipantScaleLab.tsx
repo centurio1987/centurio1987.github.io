@@ -127,7 +127,11 @@ export default function ParticipantScaleLab() {
                 background: PANEL,
               }}
             >
-              <strong style={{ color: topoColor[t], display: "block", marginBottom: "var(--space-10)" }}>{topoLabel[t]}</strong>
+              <strong style={{ display: "flex", alignItems: "center", gap: "var(--space-8)", marginBottom: "var(--space-10)", color: INK }}>
+                {/* 색은 점이 나른다. 보라는 글자로 쓰면 3.48:1 이다 */}
+                <span aria-hidden="true" style={{ width: 10, height: 10, borderRadius: "var(--radius-round)", background: topoColor[t] }} />
+                {topoLabel[t]}
+              </strong>
               <div style={{ display: "grid", gap: "var(--space-8)" }}>
                 <Bar
                   label="업로드"

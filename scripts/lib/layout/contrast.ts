@@ -34,7 +34,10 @@ export type ContrastResult = {
 
 export async function measureContrast(root: string | null): Promise<ContrastResult> {
   const axe = (window as unknown as { axe: any }).axe;
-  const r = await axe.run(root ? document.querySelector(root) : document, {
+  // 손글씨 두들 마크(「ㅇㅇ」「ㄱㄱ」)는 글자 모양의 그림이다 — 뜻은 `aria-label` 이 나르고 색은 필기구의
+  // 색이다(`DoodleMark.astro`). 크레용 말풍선 위의 크레용 글씨라 글자 기준을 대면 그림 자체를 버려야 한다.
+  const scope = { include: [root ? [root] : ["html"]], exclude: [[".dmark"]] };
+  const r = await axe.run(scope, {
     runOnly: { type: "rule", values: ["color-contrast", "scrollable-region-focusable"] },
     resultTypes: ["violations", "incomplete"],
   });

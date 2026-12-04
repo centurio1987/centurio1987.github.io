@@ -152,11 +152,11 @@ export default function IceTraversalLab() {
               border: `${HAIR} solid ${BORDER}`,
               borderRadius: "var(--radius-sm)",
               background: c.gathered ? PANEL : IDLE,
-              opacity: c.gathered ? 1 : 0.7,
               lineHeight: "var(--font-leading-ui)",
             }}
           >
-            <strong style={{ color: typeColor[c.type] }}>
+            {/* 못 모은 후보는 바탕과 ○ 로 가른다. 칸 전체에 투명도를 걸면 글자가 2.62:1 까지 흐려진다 */}
+            <strong style={{ color: c.gathered ? typeColor[c.type] : INK_2 }}>
               {c.gathered ? "●" : "○"} {typeLabel[c.type]}
             </strong>
             <span style={{ fontSize: "var(--text-meta)", color: INK_2 }}>{c.note}</span>

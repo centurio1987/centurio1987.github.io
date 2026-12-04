@@ -93,13 +93,16 @@ const ghostBtn: CSSProperties = {
   whiteSpace: "nowrap",
 };
 
+/** 같은 색조의 옅은 바탕(`tint`) 위 글자색. 원색 그대로면 붉은 쪽이 4.19:1 이다. */
+const onTint = (c: string) => `color-mix(in srgb, ${c} 80%, ${INK})`;
+
 function toggleStyle(active: boolean): CSSProperties {
   return {
     padding: "var(--space-8) var(--space-14)",
     borderRadius: "var(--btn-radius)",
     border: `${BOLD} solid ${active ? DANGER : ACCENT}`,
     background: active ? tint(DANGER, 12.2) : tint(ACCENT, 12.2),
-    color: active ? DANGER : ACCENT,
+    color: onTint(active ? DANGER : ACCENT),
     fontWeight: "var(--font-weight-bold)",
     fontSize: "var(--text-meta)",
     cursor: "pointer",
@@ -288,7 +291,7 @@ export default function NonceReuseLab() {
             background: proofMatches ? tint(POP, 10.2) : tint(ACCENT, 10.2),
           }}
         >
-          <strong style={{ color: proofMatches ? POP_INK : ACCENT }}>
+          <strong style={{ color: proofMatches ? POP_INK : onTint(ACCENT) }}>
             {proofMatches ? "✔ 두 값이 정확히 일치합니다" : "✘ 두 값이 다릅니다"}
           </strong>
         </div>
@@ -336,7 +339,7 @@ export default function NonceReuseLab() {
             background: attackSucceeds ? tint(DANGER, 10.2) : tint(ACCENT, 10.2),
           }}
         >
-          <strong style={{ color: attackSucceeds ? DANGER : ACCENT }}>
+          <strong style={{ color: onTint(attackSucceeds ? DANGER : ACCENT) }}>
             {attackSucceeds ? "⚠ P2 평문이 그대로 드러났습니다" : "✔ 복원 실패 — 깨진 바이트만 나옵니다"}
           </strong>
         </div>

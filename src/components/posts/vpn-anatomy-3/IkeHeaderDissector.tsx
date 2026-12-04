@@ -12,7 +12,8 @@ const INK = "var(--ink, #20264A)";
 const PAPER = "var(--paper, #F3EEE4)";
 const PANEL = "var(--surface-hi, #fffdf8)";
 const CORE = "var(--cat-architecture, #4E6CA8)";
-const ACCENT = "var(--pop, #D8A33F)";
+const ACCENT = "var(--pop, #D8A33F)"; // 바탕만. 글자로 쓰면 1.96:1 이다
+const ACCENT_INK = "var(--pop-ink, #745208)";
 const MUTED = "var(--ink-2, #4a4f6a)";
 const OK = "var(--cat-planning, #3E6B4F)";
 const HAIR = "var(--stroke-hair, 1px)";
@@ -124,7 +125,7 @@ export default function IkeHeaderDissector() {
               <tr key={r.offset} style={{ background: r.live ? tint(ACCENT, 9.4) : "transparent" }}>
                 <td style={{ padding: "var(--space-6) var(--space-8)", color: MUTED, fontFamily: "var(--font-code)", whiteSpace: "nowrap", verticalAlign: "top" }}>{r.offset}</td>
                 <td style={{ padding: "var(--space-6) var(--space-8)", color: INK, fontWeight: r.live ? "var(--font-weight-bold)" : "var(--font-weight-medium)", verticalAlign: "top" }}>{r.field}</td>
-                <td style={{ padding: "var(--space-6) var(--space-8)", fontFamily: "var(--font-code)", color: r.live ? ACCENT : INK, fontWeight: r.live ? "var(--font-weight-bold)" : "var(--font-weight-regular)", whiteSpace: "nowrap", verticalAlign: "top" }}>{r.bytes}</td>
+                <td style={{ padding: "var(--space-6) var(--space-8)", fontFamily: "var(--font-code)", color: r.live ? ACCENT_INK : INK, fontWeight: r.live ? "var(--font-weight-bold)" : "var(--font-weight-regular)", whiteSpace: "nowrap", verticalAlign: "top" }}>{r.bytes}</td>
                 <td style={{ padding: "var(--space-6) var(--space-8)", color: MUTED, verticalAlign: "top" }}>{r.note}</td>
               </tr>
             ))}

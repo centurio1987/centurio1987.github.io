@@ -1479,7 +1479,6 @@ export default function GraphExplorer({
           font-family: var(--font-mono);
           font-size: var(--text-nano);
           letter-spacing: var(--font-track-label);
-          opacity: 0.7;
         }
         .tok-dot {
           width: 9px;
@@ -1490,7 +1489,6 @@ export default function GraphExplorer({
         .tok-x {
           font-family: var(--font-mono);
           font-size: var(--text-micro);
-          opacity: 0.7;
         }
         .cmd-input {
           flex: 1 1 120px;
@@ -1809,7 +1807,11 @@ export default function GraphExplorer({
           font-weight: var(--font-weight-regular);
           font-family: var(--font-mono);
           font-size: var(--text-nano);
-          opacity: 0.6;
+          /* 투명도로 흐리면 10px 숫자가 2.84:1 이다 — 흐린 글자의 하한(--ink-3)으로 적는다 */
+          color: var(--ink-3);
+        }
+        .cand-chip.on .cand-n {
+          color: inherit;
         }
         .cand-none {
           margin: 0;

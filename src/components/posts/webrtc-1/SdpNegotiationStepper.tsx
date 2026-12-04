@@ -177,7 +177,7 @@ export default function SdpNegotiationStepper() {
                 lineHeight: "var(--font-leading-sub)",
               }}
             >
-              <strong style={{ color: actorColor[s.actor] }}>{s.actor === "caller" ? "발신자" : "수신자"}</strong>
+              <strong style={{ color: `color-mix(in srgb, ${actorColor[s.actor]} 80%, ${INK})` }}>{s.actor === "caller" ? "발신자" : "수신자"}</strong>
               <code style={{ fontSize: "var(--text-label)" }}>{s.api}</code>
             </button>
           );
