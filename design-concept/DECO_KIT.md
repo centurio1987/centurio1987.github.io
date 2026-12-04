@@ -752,10 +752,11 @@ svg 안에서 `--surface` 를 쓰는 곳이 셋(노드 · 키워드 라벨 halo 
 
 | 파일 | 크기 | 쓰임 |
 |---|---|---|
-| `design-concept/authors/tony-fullbody-master.webp` | 1254², 187KB | **마스터** — 배포 안 됨, 컷아웃 재생성용 |
+| `design-concept/authors/ppangto-fullbody-master.webp` | 1254², 187KB | **마스터** — 배포 안 됨, 컷아웃 재생성용 |
 | `public/images/deco/tony-diecut.webp` | 653×904, 45KB | S6 · 히어로 콜라주 · **F1 액자 안** |
-| `public/images/authors/tony-full.webp` | 159×220 | 푸터 저자 라인업 전용 (`AuthorMeta.fullBody`) |
-| `public/images/authors/tony.webp` | 512², 알파 | 프로필 아바타 — 얼굴 샷 (`AuthorMeta.avatar`) |
+| `public/images/authors/ppangto-full.webp` | 159×220 | 푸터 저자 라인업 전용 (`AuthorMeta.fullBody`) |
+| `public/images/authors/ppangto.webp` | 512², 알파 | 프로필 아바타 — 얼굴 샷 (`AuthorMeta.avatar`) |
+| `design-concept/authors/cover-<id>.webp` | 키 560px, 알파 | 글 표지의 전신 그림 — 배포 안 됨. 빵관 토니는 다이컷을 그대로 쓴다 |
 
 **저자 그림은 두 벌이다 — 전신 컷아웃과 얼굴 샷.** 둘 다 같은 전신 마스터에서 굽지만
 자르는 스크립트가 다르다(전신 = `extract-author-cutout.ts` · 얼굴 = `make-author-face.ts`).
@@ -773,10 +774,10 @@ svg 안에서 `--surface` 를 쓰는 곳이 셋(노드 · 키워드 라벨 halo 
 **둘 다 마스터 렌더에서 다시 뽑는다:**
 
 ```bash
-bun scripts/extract-author-cutout.ts --src design-concept/authors/tony-fullbody-master.webp \
+bun scripts/extract-author-cutout.ts --src design-concept/authors/ppangto-fullbody-master.webp \
   --out public/images/deco/tony-diecut.webp  --height 904 --quality 75 --bg-tol 4 --shadow-floor 1026 --force
-bun scripts/extract-author-cutout.ts --src design-concept/authors/tony-fullbody-master.webp \
-  --out public/images/authors/tony-full.webp --height 220 --bg-tol 4 --shadow-floor 1026 --force
+bun scripts/extract-author-cutout.ts --src design-concept/authors/ppangto-fullbody-master.webp \
+  --out public/images/authors/ppangto-full.webp --height 220 --bg-tol 4 --shadow-floor 1026 --force
 ```
 
 **다이컷만 `--quality 75` 인 이유** (기본값 86, KAN-059) — 이 파일은 이 사이트에서 첫 화면에
@@ -785,6 +786,19 @@ bun scripts/extract-author-cutout.ts --src design-concept/authors/tony-fullbody-
 q86·q78·q75·q70 을 나란히 놓고 봐도 구분이 안 됐다. **알파는 100 그대로 둔다** — 컷아웃의
 알파는 거의 이진이라 90 으로 낮춰도 0.8KB 밖에 안 줄면서 실루엣 경계 픽셀의 0.42% 를
 건드린다(실측). 색만 깎는 게 남는 장사다. 라인업 컷아웃(220px, 9~13KB)은 기본 86 그대로다.
+
+**글 표지용 전신 그림은 따로 오린다** (KAN-083). 푸터용은 키가 220px 이라 2배로 찍는 표지에서 흐리다.
+배포할 그림이 아니어서 `design-concept/` 에 두고, 표지 판이 파일째 넣는다. 교수님은 그림자 줄을 안 잰
+채로 오렸는데, 표지에서는 발끝이 판 아래로 나가서 안 보인다.
+
+```bash
+bun scripts/extract-author-cutout.ts --src design-concept/authors/ppangtolab-researcher-fullbody-master.webp \
+  --out design-concept/authors/cover-ppangtolab-researcher.webp --height 560 --bg-tol 3 --shadow-floor 1046 --force
+bun scripts/extract-author-cutout.ts --src design-concept/authors/ppangtolab-prof-fullbody-master.webp \
+  --out design-concept/authors/cover-ppangtolab-prof.webp --height 560 --bg-tol 3 --force
+bun scripts/extract-author-cutout.ts --src design-concept/authors/ppangtolab-teacher-fullbody-master.webp \
+  --out design-concept/authors/cover-ppangtolab-teacher.webp --height 560 --force   # 원본에 이미 알파가 있다
+```
 
 **얼굴 샷은 네 저자를 한 번에 굽는다** — 프레이밍이 서로 맞아야 하므로 인자가 아니라
 스크립트 안의 표다. 끝나면 목록용 64px 사본도 다시 굽는다(그게 얼굴 샷을 원본으로 삼는다):

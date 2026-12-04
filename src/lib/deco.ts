@@ -9,7 +9,7 @@
 /**
  * 토니 다이컷 스티커(투명 배경, 653×904).
  *
- * 마스터는 design-concept/authors/tony-fullbody-master.webp(장식 없는 1254² 렌더)이고,
+ * 마스터는 design-concept/authors/ppangto-fullbody-master.webp(장식 없는 1254² 렌더)이고,
  * scripts/extract-author-cutout.ts 의 (D) 경로로 오려낸다. 예전에는 장식이 구워진
  * public/tony-deco.webp 에서 떼어냈는데, 거기서는 **오른 다리가 이름표 종이에 가려져**
  * 발까지 온전한 실루엣이 아예 존재하지 않았다(자세한 내력은 DECO_KIT.md 자산 절).
@@ -32,7 +32,7 @@ export function tonyDiecutHeight(width: number): number {
 
 /*
  * 액자 안(F1 폴라로이드)에도 TONY_DIECUT 을 쓴다 — 아바타용
- * /images/authors/tony-full.webp 는 159×220 이라 액자에 넣기엔 해상도가 아쉽고,
+ * /images/authors/ppangto-full.webp 는 159×220 이라 액자에 넣기엔 해상도가 아쉽고,
  * 다이컷은 크지만 히어로 마스코트와 같은 URL 이라 이미 받아둔 그림이다.
  */
 

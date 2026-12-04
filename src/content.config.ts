@@ -15,6 +15,11 @@ const posts = defineCollection({
     tags: z.array(z.string()).default([]),
     series: z.string().optional(),
     order: z.number().optional(),
+    /**
+     * 표지(링크 미리보기 그림)에 적을 짧은 제목. 줄바꿈은 `\n` 이고 세 줄까지다. 안 적으면 편 목록과
+     * 같은 짧은 제목을 쓴다. 고치면 `bun run covers:build` 로 표지를 다시 만든다.
+     */
+    coverTitle: z.string().optional(),
     draft: z.boolean().default(false),
     /** 포스트 템플릿 — "talk"는 폭신 대담(인터뷰) 레이아웃 */
     template: z.enum(["default", "talk"]).default("default"),

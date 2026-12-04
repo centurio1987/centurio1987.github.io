@@ -18,7 +18,7 @@
  * 공통: 바운딩 박스로 크롭 → 지정 높이로 축소(이때 (A)의 계단 알파도 부드러워진다)
  *
  * **(D) 단색 배경 + 접지 그림자 3D 렌더** (`--bg-tol` + `--shadow-floor`)
- *     tony-fullbody-master.webp 같은 렌더는 (A)로 오리면 두 군데서 깨진다:
+ *     ppangto-fullbody-master.webp 같은 렌더는 (A)로 오리면 두 군데서 깨진다:
  *       ① 흰 배가 뜯긴다 — 엉덩이 림라이트(sat 25 · r−b 25)가 isPaper 를 통과해서,
  *          fill 이 실루엣 가장자리에서 배 경계까지 저채도 통로를 타고 들어온다.
  *       ② 발밑 접지 그림자가 캐릭터와 한 덩어리로 남는다(안쪽 옅은 부분이 짙은 테두리에
@@ -44,9 +44,9 @@
  *
  * 사용:
  *   bun scripts/extract-author-cutout.ts --src public/tony-deco.webp \
- *     --out public/images/authors/tony-full.webp [--height 440] [--force]
+ *     --out public/images/authors/ppangto-full.webp [--height 440] [--force]
  *   # (D) 마스코트 다이컷 — 값의 근거는 design-concept/DECO_KIT.md 자산 절
- *   bun scripts/extract-author-cutout.ts --src design-concept/authors/tony-fullbody-master.webp \
+ *   bun scripts/extract-author-cutout.ts --src design-concept/authors/ppangto-fullbody-master.webp \
  *     --out public/images/deco/tony-diecut.webp --height 904 --quality 75 \
  *     --bg-tol 4 --shadow-floor 1026 --force
  *

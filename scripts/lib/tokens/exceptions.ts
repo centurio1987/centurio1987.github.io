@@ -131,6 +131,16 @@ export const EXCEPTIONS: TokenException[] = [
     site: (h) => h.prop === "letterSpacing" && h.value === "0.1em",
   },
   {
+    id: "cover-title",
+    kind: ["verdict"],
+    what: "표지 판의 제목 font-size 44px",
+    why: "화면이 아니라 찍어서 그림으로 만드는 판이다 — 폭 150px 로 줄어도 읽히는 크기에서 거꾸로 정한 값이라 화면의 글자 단에 없다",
+    evidence: ["design-concept/DESIGN_CONCEPT.md:437"],
+    match: (f) => f === "src/pages/design/cover/[slug].astro",
+    // 자리 단위 — 이 판의 다른 값(간격 · 색 · 굵기)은 그대로 판정한다.
+    site: (h) => h.prop.trim() === "font-size" && h.value === "44px",
+  },
+  {
     id: "apply-viz-generated",
     kind: ["scan"],
     what: "AUTO-GENERATED 헤더가 붙은 apply-viz 산출물",

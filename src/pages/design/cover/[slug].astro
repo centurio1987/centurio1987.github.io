@@ -1,0 +1,109 @@
+---
+/**
+ * 글 표지 한 장 — 화면이 아니라 **찍어서 그림으로 만드는 판**이다.
+ *
+ * 표지를 손으로 그리거나 도식 부품으로 만들던 때는 27장이 두 가지 스타일, 세 가지 크기로 갈렸다.
+ * 사이트 부품(시리즈 테이프 · 카테고리 배지 · 저자 그림)으로 그리면 테이프를 고칠 때 표지 쪽을
+ * 따로 맞출 일이 없고, 시리즈 · 편 · 저자는 글 머리말에 이미 있어 새로 적을 것이 짧은 제목뿐이다.
+ *
+ * **배포되지 않는다.** 배포용 빌드에서는 주소를 하나도 만들지 않고 개발 서버에서만 열린다.
+ * 찍는 것은 `bun run covers:build` 다(`scripts/build-covers.ts`).
+ */
+import fs from "node:fs";
+import path from "node:path";
+import { getCollection } from "astro:content";
+import CategoryBadge from "../../../components/CategoryBadge.astro";
+import SeriesTape from "../../../components/series/SeriesTape.astro";
+import { COVER, coverFacts } from "../../../lib/cover";
+import "../../../styles/global.css";
+
+export async function getStaticPaths() {
+  if (import.meta.env.PROD) return [];
+  const posts = await getCollection("posts");
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post, posts } }));
+}
+
+const { post, posts } = Astro.props;
+const facts = coverFacts(post, posts);
+
+/**
+ * 저자 전신 그림. 푸터용(`-full.webp`, 키 220px)은 2배로 찍는 여기서 흐리므로 큰 것을 따로 둔다.
+ * 배포할 그림이 아니라서 `public/` 밖에 있고, 그래서 주소 대신 파일째 넣는다.
+ */
+const figure = [
+  `design-concept/authors/cover-${facts.author}.webp`,
+  "public/images/deco/tony-diecut.webp",
+]
+  .map((f) => path.join(process.cwd(), f))
+  .find((f) => fs.existsSync(f))!;
+const figureSrc = `data:image/webp;base64,${fs.readFileSync(figure).toString("base64")}`;
+---
+
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex" />
+    <title>표지 — {post.data.title}</title>
+    {/* 표지에 나오는 구글 서체 둘. 본문 서체는 global.css 가 자체 호스팅으로 든다. */}
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Jua&family=Space+Mono:wght@400;700&display=block"
+    />
+  </head>
+  <body>
+    <div class="cover grid-texture" style={`width:${COVER.width}px;height:${COVER.height}px`}>
+      <div class="label">
+        {
+          facts.series ? (
+            <SeriesTape name={facts.series} n={facts.n ?? undefined} total={facts.total} />
+          ) : (
+            <CategoryBadge category={facts.category} />
+          )
+        }
+      </div>
+      <p class="title">{facts.title}</p>
+      <img class="figure" src={figureSrc} alt="" />
+    </div>
+  </body>
+</html>
+
+<style>
+  body {
+    margin: 0;
+    background: var(--paper);
+  }
+  .cover {
+    position: relative;
+    overflow: hidden;
+    background-color: var(--paper);
+  }
+  /* 목록의 테이프를 그대로 크게 쓴다. 링크 미리보기는 폭 150~500px 로 줄어들어 보이기 때문이다. */
+  .label {
+    position: absolute;
+    top: 26px;
+    left: 28px;
+    zoom: 1.36;
+  }
+  .title {
+    position: absolute;
+    top: 118px;
+    left: var(--space-32);
+    /* 저자 그림 앞까지. 넘치면 도구가 coverTitle 을 줄이라고 멈춘다. */
+    width: 380px;
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: var(--font-weight-regular);
+    font-size: 44px;
+    line-height: 50px;
+    color: var(--ink);
+    white-space: pre-line;
+  }
+  /* 발끝이 판 아래로 조금 나가서, 그림이 떠 있지 않고 판에 서 있는 것으로 보인다. */
+  .figure {
+    position: absolute;
+    right: 26px;
+    bottom: -8px;
+    height: 214px;
+  }
+</style>
