@@ -5,12 +5,14 @@ import { getCategory } from "../lib/categories";
 import { getAuthor } from "../lib/authors";
 import { formatMonthYear } from "../lib/format";
 import AmbientAurora from "../components/motion/AmbientAurora.tsx";
-import { postUrl, POSTS_URL } from "../lib/urls";
+import { getSeriesShelf } from "../lib/seriesNav";
+import { postUrl, POSTS_URL, SERIES_URL } from "../lib/urls";
 import HeroCollage from "../components/deco/patterns/HeroCollage.astro";
 import DecoHeading from "../components/deco/patterns/DecoHeading.astro";
 import DecoLayer from "../components/deco/DecoLayer.astro";
 import Stamp from "../components/deco/Stamp.astro";
 import Polaroid from "../components/deco/Polaroid.astro";
+import SeriesShelfCard from "../components/series/SeriesShelfCard.astro";
 import { TONY_DIECUT, tonyDiecutHeight } from "../lib/deco";
 // 데코 토큰·강도 게이트는 전역이 아니라 쓰는 페이지에서만 들여온다(opt-in 계약).
 import "../styles/deco.css";
@@ -22,6 +24,8 @@ const posts = (await getCollection("posts", ({ data }) => !data.draft)).sort(
 );
 const recent = posts.slice(0, 6);
 const hasMore = posts.length > recent.length;
+const shelf = getSeriesShelf(posts);
+const shelfCount = shelf.reduce((n, s) => n + s.episodes.length, 0);
 ---
 
 {/* preloadImages — 히어로 마스코트가 이 페이지의 LCP 다(실측). 폰트가 회선을 물기 전에
@@ -136,6 +140,27 @@ const hasMore = posts.length > recent.length;
       <p class="empty">아직 풀어둔 생각이 없네요. (토니가 초안을 굽는 중)</p>
     )}
   </section>
+
+  {/* ── 시리즈 서가 ── 2편 이상 모인 시리즈의 1편으로 가는 입구. 데코는 시리즈 테이프뿐이다 —
+      바로 위 최근 글이 이미 배지·테이프·도장을 쥐고 있다. */}
+  {
+    shelf.length > 0 && (
+      <section class="home-shelf" aria-labelledby="shelf-title">
+        <div class="shelf-head">
+          <h2 id="shelf-title">시리즈 서가</h2>
+          <span class="shelf-count">{shelf.length}묶음 · {shelfCount}편</span>
+          <a href={SERIES_URL} class="view-all">시리즈 전체 보기 →</a>
+        </div>
+        <ul class="shelf-grid">
+          {shelf.map((s, i) => (
+            <li data-reveal="up" style={`--reveal-i:${i}`}>
+              <SeriesShelfCard series={s} />
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
 
 </BaseLayout>
 
@@ -297,7 +322,8 @@ const hasMore = posts.length > recent.length;
        (8px 이면 히어로 아래 테두리를 타고 넘는다). */
     padding: var(--space-32) var(--page-pad) var(--space-64);
   }
-  .recent h2 {
+  .recent h2,
+  .home-shelf h2 {
     font-family: var(--font-display);
     font-weight: var(--font-weight-regular);
     font-size: var(--text-h3);
@@ -371,6 +397,35 @@ const hasMore = posts.length > recent.length;
     color: var(--ink-2);
     padding: var(--space-24) 0;
     font-family: var(--font-body);
+  }
+
+  /* ── 시리즈 서가 ── */
+  .home-shelf {
+    max-width: var(--wide-max); /* 넓은 판 — .recent 와 같은 선 */
+    margin: 0 auto;
+    padding: 0 var(--page-pad) var(--space-64);
+  }
+  .shelf-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-8) var(--space-16);
+  }
+  .shelf-head .view-all {
+    margin-left: auto;
+  }
+  .shelf-count {
+    font-size: var(--text-label);
+    color: var(--ink-3);
+  }
+  /* 카드 위쪽에 테이프가 걸쳐서 줄 사이를 넉넉히 띄운다 */
+  .shelf-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
+    gap: var(--space-32) var(--space-16);
+    list-style: none;
+    margin: var(--space-32) 0 0;
+    padding: 0;
   }
 
   /* ── 모바일 ── */

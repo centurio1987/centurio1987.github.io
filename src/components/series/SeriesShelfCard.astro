@@ -1,0 +1,74 @@
+---
+/**
+ * SeriesShelfCard — 홈 「시리즈 서가」의 카드 하나 (KAN-087).
+ *
+ * 홈에는 최근 글 여섯 편뿐이라 시리즈는 그때 올라온 편이 우연히 보일 때만 눈에 띄었다. 카드는
+ * 시리즈를 **처음부터** 읽는 입구다 — 카드 전체가 1편으로 가는 링크 하나이고, 이어지는 편은 글
+ * 꼬리의 편 목록이 보여 준다.
+ */
+import type { SeriesShelf } from "../../lib/seriesNav";
+import SeriesTape from "./SeriesTape.astro";
+import { getAuthor } from "../../lib/authors";
+import { episodeTitle } from "../../lib/seriesNav";
+import { formatMonthYear } from "../../lib/format";
+import { postUrl } from "../../lib/urls";
+
+interface Props {
+  series: SeriesShelf;
+}
+const { name, episodes, latest } = Astro.props.series;
+const first = episodes[0];
+---
+
+<a class="shelf-card" href={postUrl(first.id)}>
+  <span class="card-tape"><SeriesTape name={name} total={episodes.length} /></span>
+  <span class="card-from">1편부터</span>
+  <span class="card-title">{episodeTitle(first)}</span>
+  <span class="card-meta">
+    최근 {formatMonthYear(latest)} · {getAuthor(first.data.author).name}
+  </span>
+</a>
+
+<style>
+  .shelf-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    box-sizing: border-box;
+    padding: var(--space-48) var(--space-24) var(--space-24);
+    border-radius: var(--radius-lg);
+    background: var(--cream);
+    color: var(--ink);
+  }
+  /* 카드 왼쪽 위 모서리에 붙인 테이프. 폭의 상한(100%)이 이 상자를 잰다. */
+  .card-tape {
+    position: absolute;
+    top: calc(-1 * var(--space-14));
+    left: var(--space-12);
+    max-width: calc(100% - var(--space-24));
+  }
+  .card-from {
+    font-size: var(--text-label);
+    font-weight: var(--font-weight-bold);
+    color: var(--accent);
+  }
+  .card-title {
+    margin: var(--space-4) 0 var(--space-12);
+    font-size: var(--text-body);
+    font-weight: var(--font-weight-bold);
+    letter-spacing: var(--font-track-tight);
+    line-height: var(--font-leading-ui);
+    text-wrap: pretty;
+    transition: color var(--dur) var(--ease);
+  }
+  .card-meta {
+    margin-top: auto;
+    font-size: var(--text-label);
+    color: var(--ink-2);
+  }
+  .shelf-card:hover .card-title,
+  .shelf-card:focus-visible .card-title {
+    color: var(--accent);
+  }
+</style>

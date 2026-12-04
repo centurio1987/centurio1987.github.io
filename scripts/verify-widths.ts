@@ -32,6 +32,7 @@ const ROOT = process.cwd();
 const CONTAINERS = [
   ".hero-inner", // 홈 히어로
   ".recent", // 홈 최근 글
+  ".home-shelf", // 홈 시리즈 서가
   ".graph-page", // 글 지도
   ".wrap", // 글 목록 · 시리즈 · 카테고리 · 404
   ".post", // 글 상세
