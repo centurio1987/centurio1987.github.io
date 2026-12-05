@@ -1,6 +1,6 @@
 {
   "next_id": 88,
-  "next_seq": 401,
+  "next_seq": 404,
   "cards": {
     "KAN-024": {
       "col": "backlog",
@@ -40,15 +40,46 @@
     },
     "KAN-060": {
       "col": "backlog",
-      "title": "한국어 웹폰트 3종의 첫 화면 회선 점유(~530KB) 완화 방안 검토",
+      "title": "웹 글꼴을 사이트에서 직접 보내고, 첫 방문의 글꼴 전송과 글자 밀림을 줄인다",
       "verbatim": "",
       "생성": "ai",
       "최종": "ai",
-      "갱신": "2026-12-05",
-      "title_hash": "1bbcb7637c502df4138be535423ff218852eb44e",
+      "갱신": "2026-12-06",
+      "title_hash": "23b2c04395c46ec59724295014429f5bb7ae3b69",
       "verbatim_hash": "da39a3ee5e6b4b0d3255bfef95601890afd80709",
       "memo": "KAN-059 실측에서 드러난 별건. 홈 첫 화면이 Jua·Gowun Dodum·Gaegu(+Space Mono·JetBrains Mono) 서브셋 30여 개 ~530KB를 VeryHigh 로 받아 4.2초까지 회선을 문다 — 페이지 총 전송 798KB 중 최대 항목이고, 이미지·JS가 전부 그 뒤에 줄 선다. 게다가 fonts.googleapis.com 스타일시트가 **렌더 블로킹 서드파티**라 첫 페인트 자체를 잡는다(Slow 3G 실측 FCP 3.3초 중 상당분). 검토할 갈래: ① 패밀리 수 줄이기(--font-hand 인 Gaegu 와 --font-display 인 Jua 의 역할 겹침 여부) ② self-host + 필요한 unicode-range 만 서브셋(한글 상용 2350자) ③ 스타일시트 렌더 블로킹 해제(preload+onload swap) — 단 폴백 폰트와 메트릭이 달라 레이아웃이 흔들리므로 size-adjust/ascent-override 로 메트릭을 맞춘 뒤에만. **디자인 결정이 섞여 있으므로 유저 승인 없이 패밀리를 건드리지 않는다.** 착수 시 KAN-059 와 같은 방법으로 먼저 잰다(Playwright+CDP, Slow/Fast 3G · CPU 4×). **KAN-080 이 이 카드로 넘긴 것(검토서 2항 승인 · 유저 의견 「넘겨」 · 2026-09-03).** 본문 서체가 구글에서 자체 호스팅으로 옮겨졌다 — public/fonts 에 Gowun Dodum 400·500·700 세 면(87.1/105.9/107.7KB, 합 약 300KB)이 있고 src/styles/fonts.css:15 가 선언한다. 구글에서 받는 것은 이제 4패밀리뿐이다(BaseLayout.astro:92 — Jua 400 · Space Mono 400·700 · Gaegu 400·700 · JetBrains Mono 400·500). 그래서 **위의 ~530KB · 서브셋 30여 개 실측값은 낡았고 착수 첫 수가 재측정이다.** 갈래 ②(self-host)는 본문 서체에 한해 이미 끝났으므로 남은 대상은 나머지 4패밀리다. 그리고 **KAN-080 은 preload 를 일부러 안 걸었다** — KAN-059 규약이 「첫 화면 큰 그림 딱 하나만」이라 자체 호스팅 3면이 늦게 도착하면 글자가 한 번 갈아 끼워지는 것이 보일 수 있는데, 그것을 잴 자리가 이 카드다(FOUT 체감·LCP 영향). 2026-12-05 KAN-087-R0N7W2 S20 에서 잰 것: 본문 첫머리 포스터를 빼서 첫 화면에 글이 바로 나오므로, 글꼴이 늦게 와 줄 수가 바뀌는 것이 이제 화면에 보인다. Slow 3G·CPU 4배 모바일의 화면 밀림(CLS)은 VPN 3편 0.06에서 0.26(제목이 세 줄에서 두 줄로 줄어든다), 컨테이너 1편 0.043에서 0.046, orca 0.07에서 0.09, WebRTC 1편 0.08로 그대로다. 데스크톱은 네 편 모두 0.09 아래다. 첫 글자가 나오는 시각은 구글 글꼴 CSS(37KB)가 정한다 — 글머리 배너를 미리 부르면 그 CSS와 회선을 나눠 써서 WebRTC 1편에서 0.5초쯤 늦어지는 대신 배너가 첫 화면과 함께 나온다. 이 카드를 할 때 예비 글꼴의 크기 맞추기(size-adjust)와 글꼴 CSS를 직접 싣는 방법을 함께 본다.",
-      "memo_hash": "75546275fc6a88adacf36b2ae6d738fe5ab49995"
+      "memo_hash": "75546275fc6a88adacf36b2ae6d738fe5ab49995",
+      "short": "글꼴 직접 보내기와 글자 밀림 줄이기",
+      "short_hash": "e2b910ee5ef075507ca9dd266d6bd870fe148d6a",
+      "purpose": "첫 방문에서 받는 글꼴을 줄이고, 글꼴이 늦게 와도 글자가 덜 움직이게 한다",
+      "purpose_hash": "684ccc2e056482a2b9b1f3af1f35ac89696210d6",
+      "reason": "글꼴이 첫 방문 전송량의 대부분이고(홈 1,100KB 중 803KB), 모바일 VPN 3편은 글꼴이 늦게 와 화면이 0.26만큼 밀린다(KAN-087 검토 3번)",
+      "reason_hash": "83fe172842bbf4df6bc7fc8ef629b50dffe9369a",
+      "goal": "구글 글꼴 요청이 0건이 되고, 글 네 편의 화면 밀림이 0.1 아래로 내려가며, 첫 화면 로딩은 전보다 느려지지 않는다",
+      "goal_hash": "bfb08312ab0e2f15329d03c6a1accc86dab92b08",
+      "scope": [
+        "src/styles/fonts.css",
+        "src/styles/tokens.css",
+        "src/layouts/BaseLayout.astro",
+        "src/pages/design/cover/**",
+        "src/lib/typeRoles.ts",
+        "scripts/build-fonts.ts",
+        "scripts/lib/fonts/**",
+        "scripts/fonts-coverage.json",
+        "scripts/measure-fonts.ts",
+        "scripts/verify-layout.ts",
+        "scripts/lib/layout/**",
+        "scripts/render-viz.ts",
+        "scripts/compare-render.ts",
+        "scripts/verify-type.ts",
+        "public/fonts/**",
+        "package.json",
+        "CLAUDE.md",
+        "AGENTS.md",
+        "design-concept/DESIGN_CONCEPT.md",
+        "design-concept/UI_CONSISTENCY_AUDIT.md",
+        ".claude/skills/ship-post/**"
+      ]
     },
     "KAN-061": {
       "col": "backlog",
@@ -1705,6 +1736,51 @@
   ],
   "recent": [
     {
+      "seq": 403,
+      "t": "2026-12-06T01:35",
+      "a": "ai",
+      "id": "KAN-060",
+      "op": "brief",
+      "w": "MHVBXG",
+      "fields": {
+        "reason": "글꼴이 첫 방문 전송량의 대부분이고(홈 1,100KB 중 803KB), 모바일 VPN 3편은 글꼴이 늦게 와 화면이 0.26만큼 밀린다(KAN-087 검토 3번)"
+      },
+      "before": {
+        "reason": "글꼴이 첫 방문 전송량의 73~88%이고(홈 803/1,100KB · VPN 3편 1,002/1,136KB), 구글 글꼴 CSS가 첫 글자를 늦추며, KAN-087 검토 3번에서 넘겨받은 모바일 화면 밀림(VPN 3편 0.26)이 남아 있다"
+      }
+    },
+    {
+      "seq": 402,
+      "t": "2026-12-06T01:30",
+      "a": "ai",
+      "id": "KAN-060",
+      "op": "brief",
+      "w": "MHVBXG",
+      "fields": {
+        "short": "글꼴 직접 보내기와 글자 밀림 줄이기",
+        "purpose": "첫 방문에서 받는 글꼴을 줄이고, 글꼴이 늦게 와도 글자가 덜 움직이게 한다",
+        "reason": "글꼴이 첫 방문 전송량의 73~88%이고(홈 803/1,100KB · VPN 3편 1,002/1,136KB), 구글 글꼴 CSS가 첫 글자를 늦추며, KAN-087 검토 3번에서 넘겨받은 모바일 화면 밀림(VPN 3편 0.26)이 남아 있다",
+        "goal": "구글 글꼴 요청이 0건이 되고, 글 네 편의 화면 밀림이 0.1 아래로 내려가며, 첫 화면 로딩은 전보다 느려지지 않는다"
+      },
+      "before": {
+        "short": "",
+        "purpose": "",
+        "reason": "",
+        "goal": ""
+      }
+    },
+    {
+      "seq": 401,
+      "t": "2026-12-06T01:30",
+      "a": "ai",
+      "id": "KAN-060",
+      "op": "edit",
+      "w": "MHVBXG",
+      "field": "title",
+      "before": "한국어 웹폰트 3종의 첫 화면 회선 점유(~530KB) 완화 방안 검토",
+      "after": "웹 글꼴을 사이트에서 직접 보내고, 첫 방문의 글꼴 전송과 글자 밀림을 줄인다"
+    },
+    {
       "seq": 400,
       "t": "2026-12-06T00:47",
       "a": "ai",
@@ -2304,43 +2380,6 @@
       "w": "Y33J9G",
       "from": "doing",
       "to": "review"
-    },
-    {
-      "seq": 353,
-      "t": "2026-09-04T00:16",
-      "a": "ai",
-      "id": "KAN-079-1QVHJ2",
-      "op": "move",
-      "w": "Y33J9G",
-      "from": "backlog",
-      "to": "doing"
-    },
-    {
-      "seq": 352,
-      "t": "2026-09-03T23:55",
-      "a": "ai",
-      "id": "KAN-083-1EEG2W",
-      "op": "create",
-      "w": "WTCH92",
-      "col": "todo",
-      "title": "발행 글 27편의 hero.webp 를 지금 서체·굵기로 다시 굽고, 이번에는 스펙을 레포에 남긴다",
-      "verbatim": "대표 그림 27장이 옛 굵기로 굳어 있는 것을 후속 카드로 미루는가 — 그림 파일로 이미 구워져 이번 변경이 안 닿습니다. 추천: 미룬다\n→ 승인 · 유저 · 2026-09-03 (KAN-080-WTQ7AV 검토서 3항 5번)",
-      "parent": null,
-      "short": "hero 래스터 재생성",
-      "purpose": "발행 글 27편의 hero.webp 를 지금 서체·굵기로 다시 굽는다",
-      "reason": "그림 안 글자가 합성 볼드로 굳어 있어 같은 글의 본문과 굵기가 다르게 보인다 — KAN-080 이 굽는 코드는 고쳤지만 이미 구워진 픽셀은 안 바뀐다",
-      "goal": "27장이 새 파이프라인으로 다시 구워지고 그 스펙이 이번에는 레포에 남는다(사이드카 또는 글 안 블록)",
-      "memo": "KAN-080 검토서 5항 승인(유저·화면·2026-09-03)으로 분기한 카드다. 사양 정본은 design-concept/UI_CONSISTENCY_AUDIT.md:1136 (7-11 절) — 그대로 등록하라고 적혀 있다. 실측: 발행 글에 잔존 viz 블록 0건 · 사이드카 0건 · 커밋 이력 전체에 hero 스펙을 담은 파일이 미발행 draft 하나뿐(draft/pagination-anatomy-1.mdx). scripts/apply-viz.ts:163 이 저작 시점에 viz 블록을 이미지 링크로 치환해 소비했고 그 일이 draft/ 단계라 커밋에 안 남았다 — 그래서 되굽기가 「27장 스펙 재작성」이다. 범위: public/images/*/hero.webp · scripts/render-viz.ts · scripts/apply-viz.ts(스펙을 소비하지 않고 남기도록). 교훈이 목표에 박혀 있다 — 스펙이 없어 되굽기가 재작성이 된 것이 이 분기의 원인이다."
-    },
-    {
-      "seq": 351,
-      "t": "2026-09-03T23:48",
-      "a": "ai",
-      "id": "KAN-080-WTQ7AV",
-      "op": "move",
-      "w": "WT5WYG",
-      "from": "review",
-      "to": "done"
     }
   ],
   "waivers": [
