@@ -1,6 +1,6 @@
 {
   "next_id": 88,
-  "next_seq": 394,
+  "next_seq": 401,
   "cards": {
     "KAN-024": {
       "col": "backlog",
@@ -1362,12 +1362,12 @@
       ]
     },
     "KAN-083-1EEG2W": {
-      "col": "doing",
+      "col": "done",
       "title": "발행 글 27편의 hero.webp 를 지금 서체·굵기로 다시 굽고, 이번에는 스펙을 레포에 남긴다",
       "verbatim": "대표 그림 27장이 옛 굵기로 굳어 있는 것을 후속 카드로 미루는가 — 그림 파일로 이미 구워져 이번 변경이 안 닿습니다. 추천: 미룬다\n→ 승인 · 유저 · 2026-09-03 (KAN-080-WTQ7AV 검토서 3항 5번)",
       "생성": "ai",
       "최종": "ai",
-      "갱신": "2026-12-05",
+      "갱신": "2026-12-06",
       "title_hash": "acab1e836d5bcb7fb3d3a3519fcee4ca58606460",
       "verbatim_hash": "9c8dc7b9c13afe9664db58e7925a0d31fc40f931",
       "short": "표지 한 벌",
@@ -1438,12 +1438,12 @@
       "request_template": "free"
     },
     "KAN-087-R0N7W2": {
-      "col": "review",
+      "col": "done",
       "title": "블로그 디자인 고도화 — 글이 첫 화면에서 시작하고 같은 시리즈의 다음 편으로 쉽게 넘어가게 한다",
       "verbatim": "디자이너 스킬 사용해서, 디자인 고도화 기획 수립해. 기존 스타일 유지해야 한다.\n\n빼고 구현전략 수립해서칸반화 해",
       "생성": "ai",
       "최종": "ai",
-      "갱신": "2026-12-05",
+      "갱신": "2026-12-06",
       "title_hash": "ba8f376cdc5990c708e4116523c8e1a35d0479b7",
       "verbatim_hash": "113d05cfe7587301fd598fd44fea1e396e2adebf",
       "short": "디자인 고도화",
@@ -1501,12 +1501,12 @@
       ]
     },
     "KAN-087.1-2BH79Q": {
-      "col": "doing",
+      "col": "done",
       "title": "1단계 읽기 바탕 — 글자 대비와 줄바꿈, 표의 키보드 진입을 고치고 검사에 넣는다",
       "verbatim": "",
       "생성": "ai",
       "최종": "ai",
-      "갱신": "2026-12-04",
+      "갱신": "2026-12-06",
       "title_hash": "d40e0356e94ce9add70168eb04e0782c2e1f69a4",
       "verbatim_hash": "da39a3ee5e6b4b0d3255bfef95601890afd80709",
       "short": "읽기 바탕",
@@ -1522,12 +1522,12 @@
       "parent": "KAN-087-R0N7W2"
     },
     "KAN-087.2-BDNC00": {
-      "col": "doing",
+      "col": "done",
       "title": "2단계 글 첫 화면과 모바일 목차 — 본문 첫머리 포스터를 빼고 시리즈 테이프와 목차 탭을 둔다",
       "verbatim": "",
       "생성": "ai",
       "최종": "ai",
-      "갱신": "2026-12-04",
+      "갱신": "2026-12-06",
       "title_hash": "b17460df68bc193fdc270d28b5391c60942e0f20",
       "verbatim_hash": "da39a3ee5e6b4b0d3255bfef95601890afd80709",
       "short": "글 첫 화면",
@@ -1543,12 +1543,12 @@
       "parent": "KAN-087-R0N7W2"
     },
     "KAN-087.3-6T5JPS": {
-      "col": "doing",
+      "col": "done",
       "title": "3단계 글 꼬리 — 편 격자를 한 줄 목록으로 바꾸고 연관 글에서 같은 시리즈를 뺀다",
       "verbatim": "",
       "생성": "ai",
       "최종": "ai",
-      "갱신": "2026-12-05",
+      "갱신": "2026-12-06",
       "title_hash": "43a01f9eaa670c54fb0a29ac632ee02995c12ef4",
       "verbatim_hash": "da39a3ee5e6b4b0d3255bfef95601890afd80709",
       "short": "글 꼬리",
@@ -1564,12 +1564,12 @@
       "parent": "KAN-087-R0N7W2"
     },
     "KAN-087.4-RJDQH1": {
-      "col": "doing",
+      "col": "done",
       "title": "4단계 시리즈 입구와 홈 — 시리즈 화면과 홈의 시리즈 서가를 만들고 최근 글 줄을 네 칸으로 나눈다",
       "verbatim": "",
       "생성": "ai",
       "최종": "ai",
-      "갱신": "2026-12-05",
+      "갱신": "2026-12-06",
       "title_hash": "ffa98b271163222930979c010aec44d5f0494307",
       "verbatim_hash": "da39a3ee5e6b4b0d3255bfef95601890afd80709",
       "short": "시리즈 입구",
@@ -1585,12 +1585,12 @@
       "parent": "KAN-087-R0N7W2"
     },
     "KAN-087.5-9HGF0A": {
-      "col": "doing",
+      "col": "done",
       "title": "5단계 글 목록과 어긋난 화면 — 모바일 필터, 날짜 형식, 큰 제목 서체, 404 를 맞춘다",
       "verbatim": "",
       "생성": "ai",
       "최종": "ai",
-      "갱신": "2026-12-05",
+      "갱신": "2026-12-06",
       "title_hash": "4b5f2b0d1ec095ca0b428e89a37e551057dc2b2d",
       "verbatim_hash": "da39a3ee5e6b4b0d3255bfef95601890afd80709",
       "short": "글 목록 정리",
@@ -1704,6 +1704,76 @@
     "KAN-087-R0N7W2"
   ],
   "recent": [
+    {
+      "seq": 400,
+      "t": "2026-12-06T00:47",
+      "a": "ai",
+      "id": "KAN-087-R0N7W2",
+      "op": "move",
+      "w": "FYJ93K",
+      "from": "review",
+      "to": "done"
+    },
+    {
+      "seq": 399,
+      "t": "2026-12-06T00:47",
+      "a": "ai",
+      "id": "KAN-083-1EEG2W",
+      "op": "move",
+      "w": "FYJ93K",
+      "from": "doing",
+      "to": "done"
+    },
+    {
+      "seq": 398,
+      "t": "2026-12-06T00:47",
+      "a": "ai",
+      "id": "KAN-087.5-9HGF0A",
+      "op": "move",
+      "w": "FYJ93K",
+      "from": "doing",
+      "to": "done"
+    },
+    {
+      "seq": 397,
+      "t": "2026-12-06T00:47",
+      "a": "ai",
+      "id": "KAN-087.4-RJDQH1",
+      "op": "move",
+      "w": "FYJ93K",
+      "from": "doing",
+      "to": "done"
+    },
+    {
+      "seq": 396,
+      "t": "2026-12-06T00:47",
+      "a": "ai",
+      "id": "KAN-087.3-6T5JPS",
+      "op": "move",
+      "w": "FYJ93K",
+      "from": "doing",
+      "to": "done"
+    },
+    {
+      "seq": 395,
+      "t": "2026-12-06T00:47",
+      "a": "ai",
+      "id": "KAN-087.2-BDNC00",
+      "op": "move",
+      "w": "FYJ93K",
+      "from": "doing",
+      "to": "done"
+    },
+    {
+      "seq": 394,
+      "t": "2026-12-06T00:47",
+      "a": "ai",
+      "id": "KAN-087.1-2BH79Q",
+      "op": "move",
+      "w": "FYJ93K",
+      "from": "doing",
+      "to": "done"
+    },
     {
       "seq": 393,
       "t": "2026-12-05T02:33",
@@ -2271,90 +2341,6 @@
       "w": "WT5WYG",
       "from": "review",
       "to": "done"
-    },
-    {
-      "seq": 350,
-      "t": "2026-09-03T23:47",
-      "a": "ai",
-      "id": "KAN-060",
-      "op": "edit",
-      "w": "WT5WYG",
-      "field": "memo",
-      "before": "KAN-059 실측에서 드러난 별건. 홈 첫 화면이 Jua·Gowun Dodum·Gaegu(+Space Mono·JetBrains Mono) 서브셋 30여 개 ~530KB를 VeryHigh 로 받아 4.2초까지 회선을 문다 — 페이지 총 전송 798KB 중 최대 항목이고, 이미지·JS가 전부 그 뒤에 줄 선다. 게다가 fonts.googleapis.com 스타일시트가 **렌더 블로킹 서드파티**라 첫 페인트 자체를 잡는다(Slow 3G 실측 FCP 3.3초 중 상당분). 검토할 갈래: ① 패밀리 수 줄이기(--font-hand 인 Gaegu 와 --font-display 인 Jua 의 역할 겹침 여부) ② self-host + 필요한 unicode-range 만 서브셋(한글 상용 2350자) ③ 스타일시트 렌더 블로킹 해제(preload+onload swap) — 단 폴백 폰트와 메트릭이 달라 레이아웃이 흔들리므로 size-adjust/ascent-override 로 메트릭을 맞춘 뒤에만. **디자인 결정이 섞여 있으므로 유저 승인 없이 패밀리를 건드리지 않는다.** 착수 시 KAN-059 와 같은 방법으로 먼저 잰다(Playwright+CDP, Slow/Fast 3G · CPU 4×).",
-      "after": "KAN-059 실측에서 드러난 별건. 홈 첫 화면이 Jua·Gowun Dodum·Gaegu(+Space Mono·JetBrains Mono) 서브셋 30여 개 ~530KB를 VeryHigh 로 받아 4.2초까지 회선을 문다 — 페이지 총 전송 798KB 중 최대 항목이고, 이미지·JS가 전부 그 뒤에 줄 선다. 게다가 fonts.googleapis.com 스타일시트가 **렌더 블로킹 서드파티**라 첫 페인트 자체를 잡는다(Slow 3G 실측 FCP 3.3초 중 상당분). 검토할 갈래: ① 패밀리 수 줄이기(--font-hand 인 Gaegu 와 --font-display 인 Jua 의 역할 겹침 여부) ② self-host + 필요한 unicode-range 만 서브셋(한글 상용 2350자) ③ 스타일시트 렌더 블로킹 해제(preload+onload swap) — 단 폴백 폰트와 메트릭이 달라 레이아웃이 흔들리므로 size-adjust/ascent-override 로 메트릭을 맞춘 뒤에만. **디자인 결정이 섞여 있으므로 유저 승인 없이 패밀리를 건드리지 않는다.** 착수 시 KAN-059 와 같은 방법으로 먼저 잰다(Playwright+CDP, Slow/Fast 3G · CPU 4×). **KAN-080 이 이 카드로 넘긴 것(검토서 2항 승인 · 유저 의견 「넘겨」 · 2026-09-03).** 본문 서체가 구글에서 자체 호스팅으로 옮겨졌다 — public/fonts 에 Gowun Dodum 400·500·700 세 면(87.1/105.9/107.7KB, 합 약 300KB)이 있고 src/styles/fonts.css:15 가 선언한다. 구글에서 받는 것은 이제 4패밀리뿐이다(BaseLayout.astro:92 — Jua 400 · Space Mono 400·700 · Gaegu 400·700 · JetBrains Mono 400·500). 그래서 **위의 ~530KB · 서브셋 30여 개 실측값은 낡았고 착수 첫 수가 재측정이다.** 갈래 ②(self-host)는 본문 서체에 한해 이미 끝났으므로 남은 대상은 나머지 4패밀리다. 그리고 **KAN-080 은 preload 를 일부러 안 걸었다** — KAN-059 규약이 「첫 화면 큰 그림 딱 하나만」이라 자체 호스팅 3면이 늦게 도착하면 글자가 한 번 갈아 끼워지는 것이 보일 수 있는데, 그것을 잴 자리가 이 카드다(FOUT 체감·LCP 영향)."
-    },
-    {
-      "seq": 349,
-      "t": "2026-09-03T23:06",
-      "a": "유저",
-      "id": "KAN-082-ER9NJ4",
-      "op": "create",
-      "w": "WTCH92",
-      "col": "todo",
-      "title": "빵토 대담 주제 추가",
-      "verbatim": "빵토 대담 주제 추가\n- 소켓을 사용해서 실시간으로 서버-클라이언트 데이터가 동기화 되어야 하는 경우, 서버에서는 데이터를 메모리에 띄워놓고, 클라이언트랑 소통할 것이다. 하지만 이 경우, 서버 장애에 대응하기 어렵다. 이에 대한 대처 방안을 알려줘. 또한, 세션이 늘어나면, 메모리 관리가 어렵다. redis 같은 캐시를 사용하면, 부담이 줄겠지만, 대신에 인스턴스 생성 비용이 발생한다. 모든 문제를 해결할 수 있는 최적의 솔루션이 있다면 알려줘.",
-      "short": "",
-      "purpose": "",
-      "reason": "",
-      "goal": "",
-      "memo": ""
-    },
-    {
-      "seq": 349,
-      "t": "2026-09-03T23:19",
-      "a": "ai",
-      "id": "KAN-080-WTQ7AV",
-      "op": "move",
-      "w": "WT5WYG",
-      "from": "doing",
-      "to": "review"
-    },
-    {
-      "seq": 348,
-      "t": "2026-09-02T14:17",
-      "a": "유저",
-      "id": "KAN-081-QBTAPJ",
-      "op": "create",
-      "w": "WTCH92",
-      "col": "backlog",
-      "title": "빵토 대담 소재",
-      "verbatim": "빵토 대담 소재\n- 도메인 모델 관련 고민이다.\n  - 첫 번째 주제\n    - A라는 모델이 있다. 다수의 A에 대해 불변식을 적용해야 해서 AManager라는 모델을 새로 정의 했다. 하지만, AManager는 영속화 필요가 없고, 처리 맥락 안에서 하나만 존재하면 된다. 어쨌든 하나만 존재하면 된다는 자체로 식별성이 있다고 판단하면 될까? 그렇지 않다면 식별성이 필수인 Entity나 AR로는 정의할 수 없을 것 같은데 AManager는 도메인 모델에서 어떤 개념으로 상정할 수 있을까\n  - 두 번째 주제\n    - entity는 식별성이 있어야 한다. 그래서 id가 있어야 하는데, 실제 로직에서는 사용하지 않는 값이다. 그렇다면 굳이 entity에 id가 있어야할 필요가 있나",
-      "short": "",
-      "purpose": "",
-      "reason": "",
-      "goal": "",
-      "memo": ""
-    },
-    {
-      "seq": 348,
-      "t": "2026-09-01T15:14",
-      "a": "ai",
-      "id": "KAN-080-WTQ7AV",
-      "op": "move",
-      "w": "WT5WYG",
-      "from": "todo",
-      "to": "doing"
-    },
-    {
-      "seq": 347,
-      "t": "2026-09-01T15:07",
-      "a": "유저",
-      "id": "KAN-079-1QVHJ2",
-      "op": "serialize",
-      "w": "WTCH92",
-      "with_": "KAN-080-WTQ7AV",
-      "reason": "둘 다 scripts/lib/tokens/** 와 scripts/tokens-baseline.json 을 고친다. KAN-080 이 글자 축 셋을 게이트 판정 대상으로 열면 위반이 비0 이 되는데, KAN-079 가 먼저 하드월로 승격해 있으면 그 순간 CI 가 빨개지고 게이트가 astro build 앞에 돌며 deploy 가 needs: build 라 사이트 배포가 멈춘다. 유저 판정 2026-08-31."
-    },
-    {
-      "seq": 346,
-      "t": "2026-08-31T16:26",
-      "a": "ai",
-      "id": "KAN-080-WTQ7AV",
-      "op": "edit",
-      "w": "WTCH92",
-      "field": "reason",
-      "before": "타이포 토큰이 폰트·크기 두 축뿐이라 행간 59자리(값 21종)·자간 44자리(px/em 혼용 20종)·굵기 5종·시뮬 raw monospace 35자리가 관리 밖이고, propAxis.ts 의 UNITLESS_PROPS 가 행간·굵기를 게이트 시야에서 빼 tokens:verify 는 0 이라고 답한다",
-      "after": "타이포 토큰이 폰트·크기 두 축뿐이라 행간 59자리(21종)·자간 44자리(20종)·굵기 5종이 관리 밖이고, 게이트도 UNITLESS_PROPS 로 행간·굵기를 안 본다"
     }
   ],
   "waivers": [
