@@ -130,10 +130,11 @@ def make_subset(src, glyph_file, out_path):
 
 def main():
     cfg = json.loads(sys.argv[1])
-    glyph_file = cfg["glyph_file"]
     report = {"weights": [], "failures": []}
 
     for weight in cfg["weights"]:
+        # 굵기마다 그 굵기로 그리는 글자만 담는다(KAN-060). 한 벌만 넘기면 모든 굵기가 같은 글자를 담는다.
+        glyph_file = cfg["glyph_files"][str(weight)] if "glyph_files" in cfg else cfg["glyph_file"]
         if weight == 400:
             make_subset(cfg["src"], glyph_file, cfg["out"][str(weight)])
             report["weights"].append({"weight": 400, "glyphs": None, "baked": False})

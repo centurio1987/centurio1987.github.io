@@ -36,33 +36,33 @@
  */
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { FIXTURE_CHARS } from "./lib/layout/selftest.ts";
+import { FACES, SOURCES, faceId } from "./lib/fonts/faces.ts";
+import { collectByFace, type Cmaps } from "./lib/fonts/collect.ts";
 
 const ROOT = process.cwd();
 const args = new Set(process.argv.slice(2));
 const CHECK_ONLY = args.has("--check");
+/** 글자를 면마다 모으기만 하고 굽지 않는다 — 모은 목록을 견줄 때 쓴다. */
+const COLLECT_ONLY = args.has("--collect-only");
 
 /** 작업 자리. 받아 온 원본과 구운 중간물이 여기 산다 — `.gitignore` 대상이다. */
 const WORK = join(ROOT, ".fonts-build");
 const VENV = join(WORK, "venv");
 const PY = join(VENV, "bin", "python");
-const SRC_TTF = join(WORK, "GowunDodum-Regular.ttf");
+const SRC_TTF = join(WORK, SOURCES.gowun.file);
 const OUT_DIR = join(ROOT, "public/fonts");
 
 /**
- * 원본은 업스트림에서 받는다(7.2MB 라 레포에 안 넣는다). **sha256 을 박아 둔다** —
- * `main` 브랜치는 움직이는 표적이라, 안 박으면 어느 날 다른 아웃라인을 굽고도 조용히 지나간다.
- * 값이 어긋나면 업스트림이 바뀐 것이므로 **먼저 무엇이 바뀌었는지 보고** 이 상수를 고친다.
+ * 원본은 업스트림에서 받는다(Gowun Dodum 만 7.2MB 라 레포에 안 넣는다). 주소와 **sha256** 은
+ * `scripts/lib/fonts/faces.ts` 의 `SOURCES` 한 표에 있다 — 값이 어긋나면 업스트림이 바뀐 것이므로
+ * **먼저 무엇이 바뀌었는지 보고** 그 표를 고친다.
  */
-const SRC_URL = "https://raw.githubusercontent.com/google/fonts/main/ofl/gowundodum/GowunDodum-Regular.ttf";
-const SRC_SHA256 = "a6e457933227483a11758fd0947bc74422a106d46f0bf057fdaa5af94a30067d";
 
 /** 코드블록 보조 서체의 라틴 칸 원본. 변수 서체 한 벌에서 400 을 인스턴스로 뽑는다. */
-const JBM_TTF = join(WORK, "JetBrainsMono[wght].ttf");
-const JBM_URL = "https://raw.githubusercontent.com/google/fonts/main/ofl/jetbrainsmono/JetBrainsMono%5Bwght%5D.ttf";
-const JBM_SHA256 = "48715a42ec242c21e9f02692891e147d022299a52e48d5e413e1a942193ffeda";
+const JBM_TTF = join(WORK, SOURCES.jbm.file);
 const CODE_OUT = join(OUT_DIR, "code-grid-400.woff2");
 
 /** 파이썬 의존. 굽기는 `skia-pathops`, 서브셋·woff2 는 `fonttools[woff]` 다. */
@@ -127,58 +127,57 @@ function fetchPinned(file: string, url: string, sha: string, label: string): boo
 }
 
 function ensureSource(): boolean {
-  const gowun = fetchPinned(SRC_TTF, SRC_URL, SRC_SHA256, "Gowun Dodum 400");
-  const jbm = fetchPinned(JBM_TTF, JBM_URL, JBM_SHA256, "JetBrains Mono");
-  return gowun && jbm;
+  let ok = true;
+  for (const [id, src] of Object.entries(SOURCES)) ok = fetchPinned(join(WORK, src.file), src.url, src.sha256, id) && ok;
+  return ok;
 }
 
-// ── ③ 사이트가 쓰는 글자. 빌드 산출물에서 모은다.
-const TAG = /<(script|style)[\s\S]*?<\/\1>|<[^>]+>/g;
-const ENTITY = /&(#\d+|#x[0-9a-fA-F]+|[a-zA-Z]+);/g;
+// ── ②-1 면마다 그리는 글자(KAN-060 S2). 지면을 브라우저로 열어 모은다 — 방법은 `lib/fonts/collect.ts`.
+const GLYPH_DIR = join(WORK, "glyphs");
+const glyphFileFor = (id: string) => join(GLYPH_DIR, `${id.replace(/ /g, "-").replace("@", "-")}.txt`);
+let gridSeen = "";   // 지면을 열어 보니 Code Grid 가 그리는 글자 — ④ 가 `<pre>` 에서 모은 것과 합친다
 
-function collectGlyphs(): string | null {
-  const dist = join(ROOT, "dist");
-  if (!existsSync(dist)) {
-    failures.push("dist/ 가 없다 — 글자 수집이 빌드 산출물을 입력으로 받는다. `bun run build` 를 먼저 돌려라.");
+async function collectFaces(): Promise<Record<string, string> | null> {
+  if (!existsSync(join(ROOT, "dist", "index.html"))) {
+    failures.push("dist/ 가 없다 — 글자 모으기가 빌드된 지면을 연다. `bun run build` 를 먼저 돌려라.");
     return null;
   }
-  const chars = new Set<string>();
-  let htmlOnly = 0;
-  const take = (text: string) => { for (const ch of text) if (ch.codePointAt(0)! > 32) chars.add(ch); };
-  const walk = (dir: string) => {
-    for (const e of readdirSync(dir, { withFileTypes: true })) {
-      const p = join(dir, e.name);
-      if (e.isDirectory()) walk(p);
-      else if (e.name.endsWith(".html")) take(readFileSync(p, "utf-8").replace(TAG, " ").replace(ENTITY, " "));
-    }
-  };
-  walk(dist);
-  htmlOnly = chars.size;
-  // **HTML 만으로는 모자란다** — 글 안 React 시뮬은 라벨을 런타임에 그리므로 그 글자가
-  // 정적 HTML 에 없다. 실측으로 넷(`깜`·`멉`·`옴`·`킴`)이 그렇게 빠졌고, 빠진 글자는
-  // 폴백 서체로 조용히 그려진다. 그래서 번들 JS 의 문자열까지 담는다 —
-  // 주석·에러 문구까지 딸려 오지만 그쪽으로 넘치는 비용이 빠뜨리는 비용보다 훨씬 싸다.
-  const walkJs = (dir: string) => {
-    for (const e of readdirSync(dir, { withFileTypes: true })) {
-      const p = join(dir, e.name);
-      if (e.isDirectory()) walkJs(p);
-      else if (e.name.endsWith(".js")) take(readFileSync(p, "utf-8"));
-    }
-  };
-  walkJs(dist);
-  // 지면에 아직 안 나온 글자도 최소한은 담는다 — 한글 자모·기본 문장부호가 없으면
-  // 새 글 한 편이 폴백 서체로 떨어진다. 라틴·숫자는 어차피 전부 나온다.
-  for (let c = 0x21; c <= 0x7e; c++) chars.add(String.fromCodePoint(c));
-  const text = [...chars].sort().join("");
-  const file = join(WORK, "glyphs.txt");
-  writeFileSync(file, text, "utf-8");
-  const hangul = [...chars].filter((c) => c >= "가" && c <= "힣").length;
-  notes.push(
-    `글자 수집 — 고유 ${chars.size}자(완성형 한글 ${hangul}) · dist/ 의 HTML 전수 ${htmlOnly}자 ` +
-    `+ 번들 JS 의 런타임 문자열 ${chars.size - htmlOnly}자`,
-  );
-  return file;
+  const paths = Object.fromEntries(Object.entries(SOURCES).map(([id, s]) => [id, join(WORK, s.file)]));
+  const raw = JSON.parse(sh(PY, [join(ROOT, "scripts/lib/fonts/cmap.py"), JSON.stringify(paths)]).trim().split("\n").at(-1)!);
+  const cmaps = Object.fromEntries(Object.entries(raw).map(([id, cps]) => [id, new Set(cps as number[])])) as Cmaps;
+  const { chromium } = await import("playwright");
+  const browser = await chromium.launch();
+  const t0 = Date.now();
+  try {
+    const got = await collectByFace(browser, ROOT, cmaps, (m) => console.error(`  … ${m}`));
+    for (const f of got.failed) failures.push(`글자 모으기 — 지면을 못 열었다: ${f}`);
+    mkdirSync(GLYPH_DIR, { recursive: true });
+    for (const [id, chars] of Object.entries(got.byFace)) writeFileSync(glyphFileFor(id), chars, "utf-8");
+    writeFileSync(join(GLYPH_DIR, "system.json"), JSON.stringify(got.system, null, 1), "utf-8");
+    writeFileSync(join(GLYPH_DIR, "code-grid-seen.txt"), got.grid, "utf-8");
+    gridSeen = got.grid;
+    const count = (s: string) => [...s].length;
+    notes.push(
+      `면마다 글자 — 지면 ${got.pages / 2} × 두 화면 · ${((Date.now() - t0) / 1000).toFixed(0)}s · ` +
+      FACES.map((f) => `${f.family} ${f.weight} ${count(got.byFace[faceId(f)])}자`).join(" · "),
+    );
+    notes.push(
+      `면에 없어 시스템 글꼴이 그리는 글자 — ` +
+      (Object.entries(got.system).map(([k, v]) => `${k} 스택 ${count(v)}자`).join(" · ") || "없음") +
+      ` (목록 .fonts-build/glyphs/system.json)`,
+    );
+    notes.push(`지면 밖에서 더한 글자 — 제목·시리즈 ${got.extras.titles}자 · 태그 ${got.extras.tags}자 · 번들 JS 글자 ${got.extras.runtime}자`);
+    return got.byFace;
+  } finally {
+    await browser.close();
+  }
 }
+
+// ── ③ 태그를 걷어 내는 정규식 — 코드블록 글자 모으기가 쓴다.
+//    (본문 서체 글자를 HTML · 번들 JS 에서 모으던 `collectGlyphs` 는 KAN-060 에서 면마다 모으는
+//    `collectFaces` 로 바뀌었다. 번들 JS 문자열은 그쪽이 그대로 담는다.)
+const TAG = /<(script|style)[\s\S]*?<\/\1>|<[^>]+>/g;
+const ENTITY = /&(#\d+|#x[0-9a-fA-F]+|[a-zA-Z]+);/g;
 
 // ── ④ 코드블록이 쓰는 글자. `<pre>` 안만 모은다 — 보조 서체는 거기서만 쓰인다.
 const PRE = /<pre\b[^>]*>([\s\S]*?)<\/pre>/g;
@@ -200,22 +199,90 @@ function collectCodeGlyphs(): string | null {
   // `layout:verify` 자가검사 픽스처의 글자는 늘 담는다 — 글이 바뀌어 그 글자가 빠지면
   // 깨끗한 픽스처가 칸을 벗어나 게이트가 잡음으로 실패한다.
   for (const ch of FIXTURE_CHARS) if (ch.codePointAt(0)! > 0x7f) chars.add(ch);
+  // 지면을 열어 Code Grid 로 그린다고 확인한 글자도 담는다 — `<pre>` 정규식이 못 보는 자리
+  // (의사 요소 · 시뮬이 그린 코드 칸)가 있으면 여기서 들어온다.
+  const fromPages = [...gridSeen].filter((ch) => !chars.has(ch));
+  for (const ch of fromPages) chars.add(ch);
   const file = join(WORK, "code-glyphs.txt");
   writeFileSync(file, [...chars].sort().join(""), "utf-8");
   const hangul = [...chars].filter((c) => c >= "가" && c <= "힣").length;
-  notes.push(`코드블록 글자 — 라틴 밖 고유 ${chars.size}자(완성형 한글 ${hangul})`);
+  notes.push(`코드블록 글자 — 라틴 밖 고유 ${chars.size}자(완성형 한글 ${hangul}) · 지면을 열어서만 찾은 글자 ${fromPages.length}자${fromPages.length ? ` ${fromPages.join("")}` : ""}`);
   return file;
+}
+
+// ── ⑤ 구글에서 받던 면을 직접 보낸다(KAN-060 S3). Gowun Dodum 밖의 면 — 원본을 그 면의 글자로 자른다.
+//    파일 · `@font-face` · 담은 글자 표(`scripts/fonts-coverage.json`)를 한 번에 쓴다. 셋이 따로 움직이면
+//    `@font-face` 가 없는 파일을 가리키거나, 빠진 글자 검사가 실제 파일과 다른 표를 읽는다.
+const faceFile = (f: { family: string; weight: number }) => `${f.family.toLowerCase().replace(/ /g, "-")}-${f.weight}.woff2`;
+const COVERAGE = join(ROOT, "scripts/fonts-coverage.json");
+const FONTS_CSS = join(ROOT, "src/styles/fonts.css");
+const CSS_START = "/* ── 여기부터 `bun run fonts:build` 가 쓴다. 손으로 고치지 않는다 (KAN-060) — 면 표는 scripts/lib/fonts/faces.ts ── */";
+const CSS_END = "/* ── fonts:build 가 쓰는 칸 끝 ── */";
+
+function bakeServedFaces(byFace: Record<string, string>) {
+  const served = FACES.filter((f) => f.family !== "Gowun Dodum");
+  const jobs = served.filter((f) => byFace[faceId(f)]?.length).map((f) => ({
+    id: faceId(f),
+    src: join(WORK, SOURCES[f.source].file),
+    glyph_file: glyphFileFor(faceId(f)),
+    out: join(OUT_DIR, faceFile(f)),
+    ...(f.source === "jbm" ? { wght: f.weight } : {}),
+  }));
+  // 그리는 글자가 0 인 면은 보내지 않는다 — 전에 구운 파일이 남아 있으면 지운다(없는 면을 가리키는 표가 안 생기게).
+  for (const f of served) if (!byFace[faceId(f)]?.length && existsSync(join(OUT_DIR, faceFile(f)))) {
+    rmSync(join(OUT_DIR, faceFile(f)));
+    notes.push(`${faceId(f)} — 그리는 글자가 없어 파일을 지웠다`);
+  }
+  try {
+    const out = sh(PY, [join(ROOT, "scripts/lib/fonts/subset_faces.py"), JSON.stringify({ work: WORK, faces: jobs })]);
+    const report = JSON.parse(out.trim().split("\n").at(-1)!);
+    failures.push(...(report.failures ?? []));
+    notes.push(`직접 보내는 면 — ${(report.faces ?? []).map((r: { id: string; bytes: number; glyphs: number }) =>
+      `${r.id.replace("@", " ")} ${r.glyphs}자 ${(r.bytes / 1024).toFixed(1)}KB`).join(" · ")}`);
+  } catch (e) {
+    failures.push(`면 자르기가 죽었다 — ${String(e).slice(0, 400)}`);
+  }
+
+  const css = jobs.map((j) => {
+    const f = FACES.find((x) => faceId(x) === j.id)!;
+    return `@font-face {\n  font-family: "${f.family}";\n  font-style: normal;\n  font-weight: ${f.weight};\n  font-display: swap;\n  src: url("/fonts/${faceFile(f)}") format("woff2");\n}`;
+  }).join("\n");
+  const block = `${CSS_START}\n${css}\n${CSS_END}`;
+  const cur = readFileSync(FONTS_CSS, "utf-8");
+  const at = cur.indexOf(CSS_START), end = cur.indexOf(CSS_END);
+  const next = at >= 0 && end > at ? cur.slice(0, at) + block + cur.slice(end + CSS_END.length) : `${cur.trimEnd()}\n\n${block}\n`;
+  if (next !== cur) writeFileSync(FONTS_CSS, next, "utf-8");
+}
+
+function writeCoverage(byFace: Record<string, string>) {
+  const faces: Record<string, { file: string; bytes: number; chars: string }> = {};
+  for (const f of FACES) {
+    const chars = byFace[faceId(f)] ?? "";
+    const file = join(OUT_DIR, faceFile(f));
+    if (chars && existsSync(file)) faces[faceId(f)] = { file: `/fonts/${faceFile(f)}`, bytes: statSync(file).size, chars };
+  }
+  const grid = join(WORK, "code-glyphs.txt");
+  if (existsSync(grid) && existsSync(CODE_OUT)) {
+    faces["Code Grid@400"] = { file: "/fonts/code-grid-400.woff2", bytes: statSync(CODE_OUT).size, chars: readFileSync(grid, "utf-8") };
+  }
+  const doc = {
+    "//": "bun run fonts:build 가 쓴다. 면마다 담은 글자 — 빠진 글자 검사(layout:verify)가 읽는다. 손으로 고치지 않는다.",
+    faces,
+  };
+  writeFileSync(COVERAGE, JSON.stringify(doc, null, 2) + "\n", "utf-8");
+  notes.push(`담은 글자 표 — ${COVERAGE.replace(ROOT + "/", "")} (면 ${Object.keys(faces).length}개)`);
 }
 
 // ── 실행.
 mkdirSync(OUT_DIR, { recursive: true });
 const ready = ensureVenv() && ensureSource();
-const glyphFile = ready ? collectGlyphs() : null;
+const byFace = ready && !CHECK_ONLY ? await collectFaces() : null;
 
-if (ready && glyphFile && !CHECK_ONLY) {
+if (ready && byFace && !COLLECT_ONLY) {
   const cfg = {
-    src: SRC_TTF, work: WORK, glyph_file: glyphFile,
+    src: SRC_TTF, work: WORK,
     weights: [...WEIGHTS],
+    glyph_files: Object.fromEntries(WEIGHTS.map((w) => [String(w), glyphFileFor(`Gowun Dodum@${w}`)])),
     out: Object.fromEntries(WEIGHTS.map((w) => [String(w), outFor(w)])),
   };
   try {
@@ -235,6 +302,8 @@ if (ready && glyphFile && !CHECK_ONLY) {
     failures.push(`굽기가 죽었다 — ${String(e).slice(0, 400)}`);
   }
 
+  bakeServedFaces(byFace);
+
   const codeGlyphs = collectCodeGlyphs();
   if (codeGlyphs) {
     const codeCfg = { jbm: JBM_TTF, gowun: SRC_TTF, glyph_file: codeGlyphs, work: WORK, out: CODE_OUT };
@@ -252,6 +321,7 @@ if (ready && glyphFile && !CHECK_ONLY) {
       failures.push(`코드 칸 서체 굽기가 죽었다 — ${String(e).slice(0, 400)}`);
     }
   }
+  writeCoverage(byFace);
 }
 
 console.log(`빵토 서체 파이프라인 — 출력 ${OUT_DIR.replace(ROOT + "/", "")}`);
@@ -268,4 +338,8 @@ if (failures.length) {
   );
   process.exit(1);
 }
-console.log(CHECK_ONLY ? "\n✓ 준비 상태 이상 없음(굽지 않았다)." : "\n✓ 서체 3단과 코드 칸 서체를 구웠다.");
+console.log(
+  CHECK_ONLY ? "\n✓ 준비 상태 이상 없음(굽지 않았다)."
+  : COLLECT_ONLY ? "\n✓ 면마다 글자를 모았다(굽지 않았다) — .fonts-build/glyphs/"
+  : "\n✓ 본문 서체 3단 · 직접 보내는 면 · 코드 칸 서체를 구웠다.",
+);
