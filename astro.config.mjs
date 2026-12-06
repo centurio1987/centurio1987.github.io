@@ -10,6 +10,7 @@ import { rehypeWrapTables } from "./src/lib/rehype-wrap-tables.mjs";
 import { rehypeInternalLinks } from "./src/lib/rehype-internal-links.mjs";
 import { shikiDiagramBlocks } from "./src/lib/shiki-diagram-blocks.mjs";
 import { codeTheme } from "./src/lib/shiki-theme.mjs";
+import { stripVizGoogleFonts } from "./src/lib/vite-strip-viz-google-fonts.mjs";
 
 // https://astro.build/config
 export default defineConfig({
@@ -31,6 +32,10 @@ export default defineConfig({
   prefetch: {
     prefetchAll: true,
     defaultStrategy: "hover",
+  },
+  // 시각화 패키지가 본문에 넣는 구글 글꼴 @import 를 걷어 낸다(KAN-060) — 근거는 그 파일 머리주석.
+  vite: {
+    plugins: [stripVizGoogleFonts()],
   },
   markdown: {
     // Astro 7의 기본 마크다운 파이프라인은 Sätteri지만, 이 블로그는 remark/rehype

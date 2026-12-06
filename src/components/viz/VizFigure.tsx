@@ -18,6 +18,10 @@ import {
   VisualizationStyleGuideProvider,
   type VisualizationStyleGuide,
 } from "@centurio1987/bbangto-ui-visualization";
+// 시각화가 있는 지면에만 있던 서체 면(JetBrains Mono 700). 패키지의 Provider 가 본문에 넣던 구글
+// `@import` 를 빌드에서 걷어 내고(astro.config 의 `stripVizGoogleFonts`) 이 파일이 그 자리를 대신한다 —
+// 여기서 들여와야 시각화가 있는 지면의 CSS 에만 실린다 (KAN-060).
+import "../../styles/fonts-viz.css";
 import { blogVizStyleGuide } from "../../lib/viz/blogVizStyleGuide";
 import VizMark, { HandFilters, type VizMarkName } from "./VizMark";
 import VizNote from "./VizNote";

@@ -13,6 +13,10 @@
  *   하나를 고르고, 그 면의 **원본** 글자 표에 글자가 있으면 그 면이 그린다. 없으면 다음 이름으로 간다.
  *   어느 면에도 없으면 시스템 글꼴이 그린다 — 그 수는 따로 낸다.
  *
+ * 구글에서 받던 면은 원본 글자 표에 더해 **구글이 보내던 글자 범위**(`google-ranges.json`) 안이어야 그린다.
+ * 범위 밖 글자는 브라우저가 그 면을 건너뛰었다. 그리고 「시각화가 있는 지면에만 있는 면」(`scope: "viz"`)은
+ * 그 지면에서만 굵기 맞춤 후보에 든다 — 지면마다 시각화가 있는지 함께 읽는 까닭이다.
+ *
  * 지면을 열어도 안 보이는 글자가 셋 있다. 각각 따로 담는다.
  *   ① 마우스를 올릴 때만 생기는 글(글 지도의 제목 · 키워드) — 글 제목과 시리즈 이름은 Jua 에,
  *      태그는 Gowun Dodum 400 에 담는다(글 지도의 키워드 이름표가 본문 서체를 물려받는다).
@@ -22,22 +26,25 @@
  *      누르면 굵기를 바꾸고(`fontWeight: active ? …`), 지면에서는 코드블록(Code Grid)에만 나온 글자가 시뮬
  *      로그에서는 `--font-code` 로 그려진다. 줄였을 때 `냄`·`뜀`·`○` 가 그렇게 빠졌다(2026-12-07).
  *      전부 담아도 늘어나는 글자는 Gowun 500 이 227자, 나머지 면은 11~57자다.
- *   ③ 숫자 · 기호처럼 값이 바뀌는 글자 — 각 면에 ASCII 출력 문자(0x21~0x7E)를 늘 담는다.
+ *   ③ 숫자 · 기호처럼 값이 바뀌는 글자 — 각 면에 ASCII 출력 문자(0x21~0x7E)를 늘 담는다. 역할표가 허용한
+ *      굵기는 그리는 글자가 0 이어도 이것만 담아 보낸다(Gaegu 400 — 아래 `roleFace`).
  */
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import yaml from "js-yaml";
 import type { Browser } from "playwright";
-import { CODE_GRID, FACES, faceId, matchWeight, parseFamilies, type SourceId } from "./faces.ts";
+import { CODE_GRID, FACES, faceId, inGoogleRange, matchWeight, parseFamilies, type SourceId } from "./faces.ts";
+import { requiredFaces } from "../../../src/lib/typeRoles.ts";
 import { PAGE_FREEZE, PAGE_SETTLE, VIEWPORTS, routesFromDist, serveDist, type Viewport } from "./pages.ts";
 
 /** 지면 안에서 돈다 — `${font-family}|${font-weight}` 마다 나온 글자를 모은다. */
 const PAGE_CHARS = `(() => {
   const SKIP = new Set(["SCRIPT", "STYLE", "NOSCRIPT", "TEMPLATE"]);
   const acc = {};
+  const scope = document.querySelector("[data-bbangto-viz-style-guide]") ? "viz" : "site";
   const add = (cs, text) => {
     if (!text) return;
-    const k = cs.fontFamily + "|" + cs.fontWeight;
+    const k = scope + "\\u0001" + cs.fontFamily + "|" + cs.fontWeight;
     const s = (acc[k] ??= new Set());
     for (const ch of text) s.add(ch);
   };
@@ -105,7 +112,7 @@ export async function collectByFace(browser: Browser, root: string, cmaps: Cmaps
   const dist = join(root, "dist");
   const routes = routesFromDist(dist);
   const srv = await serveDist(dist);
-  const stacks = new Map<string, Set<string>>();   // `${font-family}|${weight}` → 글자
+  const stacks = new Map<string, Set<string>>();   // `${viz|site}\u0001${font-family}|${weight}` → 글자
   const failed: string[] = [];
   const jobs = routes.flatMap((r) => (Object.keys(VIEWPORTS) as Viewport[]).map((vp) => ({ r, vp })));
   let next = 0, done = 0;
@@ -138,12 +145,18 @@ export async function collectByFace(browser: Browser, root: string, cmaps: Cmaps
     await srv.close();
   }
 
-  const byFamily = new Map<string, number[]>();
-  for (const f of FACES) byFamily.set(f.family, [...(byFamily.get(f.family) ?? []), f.weight]);
+  // 지면 종류(시각화 있음/없음)마다 가족 → 있는 굵기.
+  const familyWeights = (viz: boolean) => {
+    const m = new Map<string, number[]>();
+    for (const f of FACES) if (!f.scope || (f.scope === "viz" && viz)) m.set(f.family, [...(m.get(f.family) ?? []), f.weight]);
+    return m;
+  };
+  const byFamilyOf = { viz: familyWeights(true), site: familyWeights(false) };
   const faceOf = new Map(FACES.map((f) => [faceId(f), f]));
   const covers = (id: string, ch: string) => {
     const f = faceOf.get(id)!;
-    return !f.exclude?.includes(ch) && cmaps[f.source].has(ch.codePointAt(0)!);
+    const cp = ch.codePointAt(0)!;
+    return !f.exclude?.includes(ch) && cmaps[f.source].has(cp) && inGoogleRange(id, cp);
   };
   // 코드 칸 서체가 그리는 글자 — `code_grid.py` 가 두 원본에서 담는 라틴 밖 글자다.
   const gridCovers = (ch: string) => ch.codePointAt(0)! > 0x7f && (cmaps.jbm.has(ch.codePointAt(0)!) || cmaps.gowun.has(ch.codePointAt(0)!));
@@ -151,12 +164,12 @@ export async function collectByFace(browser: Browser, root: string, cmaps: Cmaps
   const byFace = new Map<string, Set<string>>(FACES.map((f) => [faceId(f), new Set<string>()]));
   const grid = new Set<string>();
   const system = new Map<string, Set<string>>();
-  const resolve = (familyCss: string, weight: number, ch: string) => {
+  const resolve = (scope: "viz" | "site", familyCss: string, weight: number, ch: string) => {
     if (ch.codePointAt(0)! < 0x20) return;           // 줄바꿈 · 탭은 글자가 아니다
     const fams = parseFamilies(familyCss);
     for (const fam of fams) {
       if (fam === CODE_GRID) { if (gridCovers(ch)) { grid.add(ch); return; } continue; }
-      const ws = byFamily.get(fam);
+      const ws = byFamilyOf[scope].get(fam);
       if (!ws) continue;                               // 시스템 이름(sans-serif 등) — 끝까지 가면 시스템이 그린다
       const id = `${fam}@${matchWeight(ws, weight)}`;
       if (covers(id, ch)) { byFace.get(id)!.add(ch); return; }
@@ -165,8 +178,9 @@ export async function collectByFace(browser: Browser, root: string, cmaps: Cmaps
     (system.get(head) ?? system.set(head, new Set()).get(head)!).add(ch);
   };
   for (const [k, chars] of stacks) {
-    const [fam, w] = [k.slice(0, k.lastIndexOf("|")), Number(k.slice(k.lastIndexOf("|") + 1))];
-    for (const ch of chars) resolve(fam, w, ch);
+    const [scope, rest] = k.split("\u0001") as ["viz" | "site", string];
+    const [fam, w] = [rest.slice(0, rest.lastIndexOf("|")), Number(rest.slice(rest.lastIndexOf("|") + 1))];
+    for (const ch of chars) resolve(scope, fam, w, ch);
   }
 
   // 지면을 열어도 안 보이는 글자(머리주석 ①②③).
@@ -177,8 +191,15 @@ export async function collectByFace(browser: Browser, root: string, cmaps: Cmaps
   addTo("Gowun Dodum@400", tags);
   for (const w of [400, 500, 700]) addTo(`Gowun Dodum@${w}`, runtime);
   const beyondAscii = [...runtime].filter((ch) => ch.codePointAt(0)! > 0x7e).join("");
+  const allowed = requiredFaces();
   for (const f of FACES) {
-    if (!byFace.get(faceId(f))!.size) continue;            // 보내지 않는 면에는 안 담는다
+    // 역할표(src/lib/typeRoles.ts)가 허용한 굵기는 지면에 그리는 글자가 없어도 보낸다 — 카드 목표가
+    // 「서체와 굵기는 지금 그대로」이고, `type:verify` 가 허용한 굵기마다 면이 실재하는지 본다.
+    // 지금 이 경우는 Gaegu 400 하나다(꾸밈 부품이 전부 700 을 쓴다). 쓰지 않는 면은 브라우저가 안 받으므로
+    // 지면의 글꼴 바이트는 늘지 않는다. 역할표 밖의 면(시각화 지면의 JetBrains Mono 700)은 그리는 글자가
+    // 없으면 보내지 않는다.
+    const roleFace = !f.scope && allowed.get(f.family)?.has(f.weight);
+    if (!byFace.get(faceId(f))!.size && !roleFace) continue;  // 보내지 않는 면에는 안 담는다
     if (f.family === "JetBrains Mono" || f.family === "Space Mono") addTo(faceId(f), beyondAscii);
     addTo(faceId(f), ASCII);
   }

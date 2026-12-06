@@ -39,7 +39,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { FIXTURE_CHARS } from "./lib/layout/selftest.ts";
-import { FACES, SOURCES, faceId } from "./lib/fonts/faces.ts";
+import { FACES, SOURCES, faceId, fileOfFace, servedFiles, type ServedFile } from "./lib/fonts/faces.ts";
 import { collectByFace, type Cmaps } from "./lib/fonts/collect.ts";
 
 const ROOT = process.cwd();
@@ -213,41 +213,63 @@ function collectCodeGlyphs(): string | null {
 // ── ⑤ 구글에서 받던 면을 직접 보낸다(KAN-060 S3). Gowun Dodum 밖의 면 — 원본을 그 면의 글자로 자른다.
 //    파일 · `@font-face` · 담은 글자 표(`scripts/fonts-coverage.json`)를 한 번에 쓴다. 셋이 따로 움직이면
 //    `@font-face` 가 없는 파일을 가리키거나, 빠진 글자 검사가 실제 파일과 다른 표를 읽는다.
-const faceFile = (f: { family: string; weight: number }) => `${f.family.toLowerCase().replace(/ /g, "-")}-${f.weight}.woff2`;
 const COVERAGE = join(ROOT, "scripts/fonts-coverage.json");
 const FONTS_CSS = join(ROOT, "src/styles/fonts.css");
+// 시각화가 있는 지면에만 있던 면(`scope: "viz"`)의 `@font-face`. 시각화 부품(VizFigure)이 들여와서
+// 그 지면의 CSS 에만 실린다 — 패키지가 넣던 구글 `@import` 자리를 대신한다.
+const FONTS_VIZ_CSS = join(ROOT, "src/styles/fonts-viz.css");
 const CSS_START = "/* ── 여기부터 `bun run fonts:build` 가 쓴다. 손으로 고치지 않는다 (KAN-060) — 면 표는 scripts/lib/fonts/faces.ts ── */";
 const CSS_END = "/* ── fonts:build 가 쓰는 칸 끝 ── */";
 
+/** 파일 하나가 담을 글자 — 그 파일이 맡은 굵기들의 글자를 합친다(가변 파일은 굵기 여럿을 맡는다). */
+const charsOfFile = (sf: ServedFile, byFace: Record<string, string>) =>
+  [...new Set(sf.rules.flatMap((r) => [...(byFace[`${sf.family}@${r.weight}`] ?? "")]))].sort().join("");
+
 function bakeServedFaces(byFace: Record<string, string>) {
-  const served = FACES.filter((f) => f.family !== "Gowun Dodum");
-  const jobs = served.filter((f) => byFace[faceId(f)]?.length).map((f) => ({
-    id: faceId(f),
-    src: join(WORK, SOURCES[f.source].file),
-    glyph_file: glyphFileFor(faceId(f)),
-    out: join(OUT_DIR, faceFile(f)),
-    ...(f.source === "jbm" ? { wght: f.weight } : {}),
-  }));
-  // 그리는 글자가 0 인 면은 보내지 않는다 — 전에 구운 파일이 남아 있으면 지운다(없는 면을 가리키는 표가 안 생기게).
-  for (const f of served) if (!byFace[faceId(f)]?.length && existsSync(join(OUT_DIR, faceFile(f)))) {
-    rmSync(join(OUT_DIR, faceFile(f)));
-    notes.push(`${faceId(f)} — 그리는 글자가 없어 파일을 지웠다`);
+  const files = servedFiles();
+  const live = files.filter((sf) => charsOfFile(sf, byFace).length);
+  // 그리는 글자가 0 인 파일은 보내지 않는다. 표에 없는 옛 파일(이름이 바뀐 것 포함)도 지운다 —
+  // 남겨 두면 public/ 에 실려 배포되고, 어느 `@font-face` 도 안 가리키는 파일이 쌓인다.
+  const keep = new Set([...WEIGHTS.map((w) => `gowun-dodum-${w}.woff2`), "code-grid-400.woff2", ...live.map((sf) => `${sf.name}.woff2`)]);
+  for (const f of readdirSync(OUT_DIR)) if (f.endsWith(".woff2") && !keep.has(f)) {
+    rmSync(join(OUT_DIR, f));
+    notes.push(`${f} — 보내는 파일 표에 없어 지웠다`);
   }
+  mkdirSync(GLYPH_DIR, { recursive: true });
+  const jobs = live.map((sf) => {
+    const glyphFile = join(GLYPH_DIR, `file-${sf.name}.txt`);
+    writeFileSync(glyphFile, charsOfFile(sf, byFace), "utf-8");
+    return {
+      id: sf.name,
+      src: join(WORK, SOURCES[sf.source].file),
+      glyph_file: glyphFile,
+      out: join(OUT_DIR, `${sf.name}.woff2`),
+      ...(sf.axis ? { axis: sf.axis } : {}),
+    };
+  });
   try {
     const out = sh(PY, [join(ROOT, "scripts/lib/fonts/subset_faces.py"), JSON.stringify({ work: WORK, faces: jobs })]);
     const report = JSON.parse(out.trim().split("\n").at(-1)!);
     failures.push(...(report.failures ?? []));
-    notes.push(`직접 보내는 면 — ${(report.faces ?? []).map((r: { id: string; bytes: number; glyphs: number }) =>
-      `${r.id.replace("@", " ")} ${r.glyphs}자 ${(r.bytes / 1024).toFixed(1)}KB`).join(" · ")}`);
+    notes.push(`직접 보내는 파일 — ${(report.faces ?? []).map((r: { id: string; bytes: number; glyphs: number }) =>
+      `${r.id} ${r.glyphs}자 ${(r.bytes / 1024).toFixed(1)}KB`).join(" · ")}`);
   } catch (e) {
     failures.push(`면 자르기가 죽었다 — ${String(e).slice(0, 400)}`);
   }
 
-  const css = jobs.map((j) => {
-    const f = FACES.find((x) => faceId(x) === j.id)!;
-    return `@font-face {\n  font-family: "${f.family}";\n  font-style: normal;\n  font-weight: ${f.weight};\n  font-display: swap;\n  src: url("/fonts/${faceFile(f)}") format("woff2");\n}`;
-  }).join("\n");
-  const block = `${CSS_START}\n${css}\n${CSS_END}`;
+  // 규칙마다 하나씩 — 가변 파일 하나를 굵기 여럿이 가리킨다. 규칙이 그 굵기로 그리는 글자가 없으면 안 쓴다
+  // (예: 시각화 지면에서 JetBrains Mono 700 으로 그리는 글자가 하나도 없게 되면 그 규칙은 빠진다).
+  const faceCss = (scope?: string) => live.flatMap((sf) => sf.rules
+    .filter((r) => r.scope === scope && (byFace[`${sf.family}@${r.weight}`] ?? "").length)
+    .map((r) =>
+      `@font-face {\n  font-family: "${sf.family}";\n  font-style: normal;\n  font-weight: ${r.weight};\n  font-display: swap;\n  src: url("/fonts/${sf.name}.woff2") format("woff2");\n}`,
+    )).join("\n");
+  const vizCss =
+    `/* \`bun run fonts:build\` 가 쓴다. 손으로 고치지 않는다 (KAN-060) — 파일 표는 scripts/lib/fonts/faces.ts 의 scope: "viz".\n` +
+    `   시각화가 있는 지면에만 있던 면이다. 시각화 부품이 들여와서 그 지면의 CSS 에만 실린다. */\n` +
+    `${faceCss("viz")}\n`;
+  if (!existsSync(FONTS_VIZ_CSS) || readFileSync(FONTS_VIZ_CSS, "utf-8") !== vizCss) writeFileSync(FONTS_VIZ_CSS, vizCss, "utf-8");
+  const block = `${CSS_START}\n${faceCss(undefined)}\n${CSS_END}`;
   const cur = readFileSync(FONTS_CSS, "utf-8");
   const at = cur.indexOf(CSS_START), end = cur.indexOf(CSS_END);
   const next = at >= 0 && end > at ? cur.slice(0, at) + block + cur.slice(end + CSS_END.length) : `${cur.trimEnd()}\n\n${block}\n`;
@@ -255,11 +277,12 @@ function bakeServedFaces(byFace: Record<string, string>) {
 }
 
 function writeCoverage(byFace: Record<string, string>) {
-  const faces: Record<string, { file: string; bytes: number; chars: string }> = {};
+  const faces: Record<string, { file: string; bytes: number; scope?: string; chars: string }> = {};
   for (const f of FACES) {
     const chars = byFace[faceId(f)] ?? "";
-    const file = join(OUT_DIR, faceFile(f));
-    if (chars && existsSync(file)) faces[faceId(f)] = { file: `/fonts/${faceFile(f)}`, bytes: statSync(file).size, chars };
+    const sf = f.family === "Gowun Dodum" ? { name: `gowun-dodum-${f.weight}` } : fileOfFace(f);
+    const file = sf && join(OUT_DIR, `${sf.name}.woff2`);
+    if (chars && file && existsSync(file)) faces[faceId(f)] = { file: `/fonts/${sf!.name}.woff2`, bytes: statSync(file).size, ...(f.scope ? { scope: f.scope } : {}), chars };
   }
   const grid = join(WORK, "code-glyphs.txt");
   if (existsSync(grid) && existsSync(CODE_OUT)) {

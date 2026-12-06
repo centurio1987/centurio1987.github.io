@@ -12,8 +12,14 @@
  *
  * 면의 목록은 **KAN-060 시작 때 사이트가 부르던 면 그대로**다 — 구글 CSS 의
  * `Jua · Space Mono 400;700 · Gaegu 400;700 · JetBrains Mono 400;500` 과 자체 호스팅
- * `Gowun Dodum 400 · 500 · 700 · Code Grid 400`. 면을 빼거나 더하면 굵기 맞춤이 달라져 화면이 바뀐다.
+ * `Gowun Dodum 400 · 500 · 700 · Code Grid 400`, 그리고 **시각화가 있는 지면에서만** JetBrains Mono 700
+ * (시각화 패키지가 본문에 `@import` 로 넣었다). 면을 빼거나 더하면 굵기 맞춤이 달라져 화면이 바뀐다.
+ *
+ * 구글에서 받던 면은 **구글이 보내던 글자 범위 안에서만** 글자를 그린다(`google-ranges.json`). 원본에
+ * 있어도 범위 밖 글자는 브라우저가 그 면을 건너뛰고 다음 이름으로 그렸기 때문이다.
  */
+import googleRanges from "./google-ranges.json" with { type: "json" };
+
 export interface Source { file: string; url: string; sha256: string }
 
 const GF = "https://raw.githubusercontent.com/google/fonts/main/ofl";
@@ -34,7 +40,18 @@ export interface Face {
   source: SourceId;
   /** 원본이 가진 글자 가운데 이 면에 **담지 않는** 글자. 지금 화면을 그대로 두려고 뺀다 — 이유는 아래 표. */
   exclude?: string;
+  /** `viz` 면 시각화가 있는 지면에서만 있는 면이다 — `@font-face` 가 `fonts-viz.css` 로 가고 시각화 부품만 들여온다. */
+  scope?: "viz";
 }
+
+/**
+ * JetBrains Mono 700 은 시각화가 있는 지면에만 있었다. 시각화 패키지의 `VisualizationStyleGuideProvider` 가
+ * 구글 `@import`(400;500;700)를 본문에 넣었고, 사이트 CSS 는 400;500 만 불렀다. 그래서 `<strong><code>` 같은
+ * 600 이상 요청이 시각화 지면에서는 진짜 700 으로, 다른 지면에서는 500 을 브라우저가 굵게 흉내 낸 모양으로
+ * 그려졌다(2026-12-07 조사: 앞쪽 13지면 · 뒤쪽 11지면). KAN-060 은 이 차이를 **그대로 두고** 검토서
+ * 판단 항목으로 올린다. 모든 지면에 700 을 주기로 하면 `scope` 를 지운다.
+ */
+const JBM_700_VIZ_ONLY = "viz" as const;
 
 /**
  * Gowun Dodum 은 KAN-080 부터 공백(U+0020)을 안 담았다(글자 수집이 코드포인트 32 이하를 버렸다).
@@ -52,16 +69,71 @@ export const FACES: Face[] = [
   { family: "Space Mono", weight: 700, source: "spaceMono700" },
   { family: "JetBrains Mono", weight: 400, source: "jbm" },
   { family: "JetBrains Mono", weight: 500, source: "jbm" },
+  { family: "JetBrains Mono", weight: 700, source: "jbm", scope: JBM_700_VIZ_ONLY },
   { family: "Gowun Dodum", weight: 400, source: "gowun", exclude: GOWUN_KEEP_AS_IS },
   { family: "Gowun Dodum", weight: 500, source: "gowun", exclude: GOWUN_KEEP_AS_IS },
   { family: "Gowun Dodum", weight: 700, source: "gowun", exclude: GOWUN_KEEP_AS_IS },
 ];
+
+/**
+ * 보내는 파일. 정적 면은 면 하나 = 파일 하나다. **JetBrains Mono 만 가변 글꼴 파일 하나**다 — 구글이
+ * 그렇게 보냈다. 측정 브라우저(Chrome 149)로 받으면 사이트의 `wght@400;500` 과 시각화의 `@import`
+ * (`400;500;700`)가 **같은 파일 하나**를 가리키고, 그 파일의 굵기 축은 400~800 이다(위쪽 변화는 원본
+ * 그대로). 그래서 파일은 하나이고, `@font-face` 규칙만 사이트(400 · 500)와 시각화 지면(700)으로 나뉜다.
+ *
+ * 굵기마다 고정 파일로 뽑으면 500 에서 윤곽 좌표가 정수로 반올림돼 글자 가장자리 픽셀이 달라졌다
+ * (2026-12-07, VPN 3편 인라인 코드 93픽셀이 32단계 넘게 차이). 축을 400~500 으로 좁혀도 달랐다 —
+ * 축 위 좌표를 다시 계산하면서 반올림이 갈린다. 옛 사용자 에이전트(Chrome 131)는 축 400~500 짜리를
+ * 따로 받았다 — 구글은 브라우저마다 다른 파일을 보내므로, 맞추는 기준은 측정 브라우저가 받은 파일이다.
+ */
+export interface ServedRule { weight: number; scope?: "viz" }
+export interface ServedFile {
+  name: string;                         // public/fonts/<name>.woff2
+  family: string;
+  source: SourceId;
+  rules: ServedRule[];                  // 이 파일을 가리키는 `@font-face` — 굵기와 어느 CSS 에 실리는가
+  axis?: [number, number, number];      // 가변 파일의 wght 축 (최소, 기본, 최대)
+}
+const VARIABLE_FILES: ServedFile[] = [
+  {
+    name: "jetbrains-mono", family: "JetBrains Mono", source: "jbm", axis: [400, 400, 800],
+    rules: [{ weight: 400 }, { weight: 500 }, { weight: 700, scope: JBM_700_VIZ_ONLY }],
+  },
+];
+const fileName = (f: { family: string; weight: number }) => `${f.family.toLowerCase().replace(/ /g, "-")}-${f.weight}`;
+/** Gowun Dodum(본문 서체, `bake.py` 가 따로 굽는다)을 뺀 나머지 면이 보내는 파일 전부. */
+export function servedFiles(): ServedFile[] {
+  const variable = new Set(VARIABLE_FILES.map((v) => v.family));
+  const statics = FACES.filter((f) => f.family !== "Gowun Dodum" && !variable.has(f.family)).map((f) => ({
+    name: fileName(f), family: f.family, source: f.source, rules: [{ weight: f.weight, ...(f.scope ? { scope: f.scope } : {}) }],
+  }));
+  return [...statics, ...VARIABLE_FILES];
+}
+/** 면이 쓰는 파일 — 그 굵기 · 범위(scope)의 규칙을 가진 파일. */
+export const fileOfFace = (f: Face) =>
+  servedFiles().find((s) => s.family === f.family && s.rules.some((r) => r.weight === f.weight && r.scope === f.scope));
 
 /** 코드블록 보조 서체. `code_grid.py` 가 JetBrains Mono 와 Gowun Dodum 원본에서 따로 굽는다 —
  *  담는 글자는 `<pre>` 안의 라틴 밖 글자이고, 어느 원본에도 없으면 못 담는다. */
 export const CODE_GRID = "Code Grid";
 
 export const faceId = (f: { family: string; weight: number }) => `${f.family}@${f.weight}`;
+
+/** 면 id → 구글이 보내던 글자 범위. 표에 없는 면(Gowun Dodum)은 범위 제한이 없다. */
+const RANGES = new Map<string, [number, number][]>(
+  Object.entries((googleRanges as { ranges: Record<string, string> }).ranges).map(([id, spec]) => [
+    id,
+    spec.split(",").map((part) => {
+      const [a, b = a] = part.replace("U+", "").split("-");
+      return [parseInt(a, 16), parseInt(b, 16)] as [number, number];
+    }),
+  ]),
+);
+export const inGoogleRange = (id: string, cp: number) => {
+  const r = RANGES.get(id);
+  return !r || r.some(([a, b]) => cp >= a && cp <= b);
+};
+export const hasGoogleRange = (id: string) => RANGES.has(id);
 
 /**
  * CSS 의 굵기 맞춤(CSS Fonts 4 §5.2). 같은 이름의 면들 가운데 원하는 굵기에 맞는 하나를 고른다.

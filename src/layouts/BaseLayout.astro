@@ -74,9 +74,7 @@ const imageUrl = new URL(image, Astro.site).href;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    {/* LCP 이미지 선점 (KAN-059) — 반드시 아래 폰트 스타일시트 **앞**에. 자세한 근거는
+    {/* LCP 이미지 선점 (KAN-059) — 반드시 스타일시트 **앞**에. 자세한 근거는
         preloadImages prop 주석에 있다. */}
     {
       preloadImages.map((img) =>
@@ -94,17 +92,11 @@ const imageUrl = new URL(image, Astro.site).href;
         ),
       )
     }
-    {/* 한국어 전용 폰트 시스템. global.css 의 @import 가 아니라 여기 <link> 로 두는
-        이유는 @import 가 부모 CSS 수신 완료 후에야 출발해 요청이 직렬화되기 때문이다
-        (위 preconnect 는 이 <link> 와 짝이다). display=swap 이라 미도착 시 폴백으로 그린다.
-
-        **Gowun Dodum 이 여기 없는 것이 정상이다** (KAN-080 S7) — 본문 서체만 자체 호스팅으로
-        옮겼고 @font-face 는 global.css 에 있다. 구글에는 400 한 종뿐이라 §5 가 규정한 700 을
-        받을 길이 없었고, 그 굵기는 여태 브라우저 합성이었다. */}
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Jua&family=Space+Mono:wght@400;700&family=Gaegu:wght@400;700&family=JetBrains+Mono:wght@400;500&display=swap"
-    />
+    {/* 글꼴은 전부 이 사이트에서 보낸다 (KAN-060). @font-face 는 `src/styles/fonts.css`(global.css 가
+        들여온다)에 있고, 파일은 `bun run fonts:build` 가 서체 · 굵기마다 그 면으로 실제로 그리는 글자만
+        담아 `public/fonts/` 에 굽는다. 그래서 구글 CSS 링크와 글꼴 서버 두 곳에 미리 연결하던 줄이 없다 —
+        그 CSS 37KB 가 첫 그리기를 막았고, 지면마다 조각 파일 11~26개를 받았다. display=swap 은
+        @font-face 마다 그대로라 미도착 시 폴백으로 그린다. */}
     <link rel="icon" href="/tony-face.webp" type="image/webp" />
     <link rel="apple-touch-icon" href="/tony-face.webp" />
     <title>{fullTitle}</title>

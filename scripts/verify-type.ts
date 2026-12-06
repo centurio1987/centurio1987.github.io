@@ -19,8 +19,9 @@
  *
  * 무엇을 보나 — 세 층이고 층마다 보는 것이 다르다.
  *   **1층 정적(CI 에 들어간다)** — 역할표(`src/lib/typeRoles.ts`)가 선언한 (얼굴, 굵기) 짝이
- *     실재하는가. 실재의 원천은 둘이다: 자체 호스팅 `@font-face`(+ woff2 파일 실재)와
- *     구글 URL 의 `wght`. 그리고 **같은 집합을 드는 선언 다섯 곳이 안 갈렸는가** — 갈리면
+ *     실재하는가. 실재의 원천은 자체 호스팅 `@font-face`(+ woff2 파일 실재) 하나다 — KAN-060 전에는
+ *     구글 URL 의 `wght` 도 원천이었고, 지금은 그 링크가 되살아나면 실패다. 그리고 **같은 집합을 드는
+ *     선언 다섯 곳이 안 갈렸는가** — 갈리면
  *     같은 그림이 지면과 래스터에서 다른 얼굴로 나오고, hero 는 굽고 나면 굳는다.
  *   **2층 런타임(CI 밖)** — 선언한 면이 실제로 **도착**하는가. 1층은 선언을 보고 2층은 도착을
  *     본다: 파일이 404 이거나 `unicode-range` 가 어긋나면 1층은 초록인 채로 화면만 폴백이다.
@@ -175,30 +176,23 @@ export function staticLayer(s: Sources, roles: TypeRole[] = TYPE_ROLES): LayerRe
       [...selfHosted].map(([f, w]) => `${f} ${[...w].sort((a, b) => a - b).join("·")}`).join(" / "),
   );
 
-  // (B) 구글 — BaseLayout 의 stylesheet URL.
+  // (B) 구글 링크가 없는가 — KAN-060 부터 서체를 전부 사이트가 직접 보낸다. 링크가 되살아나면
+  //     지면마다 바깥 요청이 다시 생기고, 같은 이름의 면이 두 벌이 되어 어느 쪽이 그리는지 CSS 순서가 정한다.
+  //     (KAN-060 전에는 이 자리가 「URL 이 없으면 실패」였다 — 그때는 구글이 면의 절반을 보냈다.)
   const googleUrl = s.baseLayout.match(/https:\/\/fonts\.googleapis\.com\/css2\?[^"'\s]+/)?.[0];
-  if (!googleUrl) {
-    failures.push(`${SRC.baseLayout} 에서 구글 Fonts URL 을 못 찾았다 — 배관이 바뀌었으면 이 게이트도 함께 고쳐라.`);
+  if (googleUrl) {
+    failures.push(
+      `${SRC.baseLayout} 에 구글 글꼴 링크가 다시 생겼다 — 서체는 ${SRC.fontsCss} 가 직접 보낸다(KAN-060). ` +
+        "링크를 지우고, 새 서체가 필요하면 `scripts/lib/fonts/faces.ts` 에 더한 뒤 `bun run fonts:build` 로 굽는다.",
+    );
   }
-  const google = googleUrl ? parseGoogleUrl(googleUrl) : new Map<string, Set<number>>();
-  notes.push(
-    `구글 ${google.size}패밀리 — ` +
-      [...google].map(([f, w]) => `${f} ${[...w].sort((a, b) => a - b).join("·")}`).join(" / "),
-  );
 
-  // (C) 역할표가 요구하는 (얼굴, 굵기) 가 A∪B 안에 있는가 — 이 게이트의 중심 판정.
-  const available = new Map<string, Set<number>>();
-  for (const src of [selfHosted, google]) {
-    for (const [f, ws] of src) {
-      const set = available.get(f) ?? new Set<number>();
-      for (const w of ws) set.add(w);
-      available.set(f, set);
-    }
-  }
+  // (C) 역할표가 요구하는 (얼굴, 굵기) 가 @font-face 안에 있는가 — 이 게이트의 중심 판정.
+  const available = selfHosted;
   for (const [family, want] of requiredFaces(roles)) {
     const have = available.get(family);
     if (!have) {
-      failures.push(`역할표가 «${family}» 를 쓰는데 그 서체를 받는 선언이 없다 (@font-face 도, 구글 URL 도).`);
+      failures.push(`역할표가 «${family}» 를 쓰는데 그 서체를 받는 @font-face 가 없다.`);
       continue;
     }
     const missing = [...want].filter((w) => !have.has(w)).sort((a, b) => a - b);
@@ -237,7 +231,11 @@ export function staticLayer(s: Sources, roles: TypeRole[] = TYPE_ROLES): LayerRe
     failures.push(`${SRC.renderViz} 에서 구글 Fonts URL 을 못 찾았다.`);
   } else {
     const vg = parseGoogleUrl(vizUrl);
-    for (const [f, ws] of google) {
+    // 래스터라이저는 아직 구글에서 받는다(KAN-060 S4 가 원본으로 바꾼다). 지면 쪽은 @font-face 의 면에서
+    // 래스터라이저가 따로 드는 둘을 뺀 것이다 — Gowun Dodum 은 아래 SELF_HOSTED_WEIGHTS 로 견주고,
+    // Code Grid 는 코드블록 전용이라 래스터라이저가 안 든다(구글 시절에도 이 대조 밖이었다).
+    const page = new Map([...selfHosted].filter(([f]) => f !== SELF_HOSTED.family && f !== "Code Grid"));
+    for (const [f, ws] of page) {
       const mine = vg.get(f);
       const same = mine && [...ws].every((w) => mine.has(w)) && [...mine].every((w) => ws.has(w));
       if (!same) {
@@ -248,7 +246,7 @@ export function staticLayer(s: Sources, roles: TypeRole[] = TYPE_ROLES): LayerRe
       }
     }
     for (const f of vg.keys()) {
-      if (!google.has(f)) failures.push(`래스터라이저에만 «${f}» 가 있다 — 지면에 없는 서체로 굽고 있다.`);
+      if (!page.has(f)) failures.push(`래스터라이저에만 «${f}» 가 있다 — 지면에 없는 서체로 굽고 있다.`);
     }
   }
   const vizWeights = s.renderViz.match(/SELF_HOSTED_WEIGHTS\s*=\s*\[([^\]]+)\]/)?.[1];
@@ -324,6 +322,17 @@ const FAULTS: Fault[] = [
     name: "래스터라이저의 서체 집합을 갈라 놓는다",
     break: (s) => ({ ...s, renderViz: s.renderViz.replace(/family=Gaegu:wght@400;700&/, "") }),
     expect: /래스터라이저의 서체 집합이 지면과 갈렸다/,
+  },
+  {
+    name: "BaseLayout 에 구글 글꼴 링크를 되살린다",
+    break: (s) => ({
+      ...s,
+      baseLayout: s.baseLayout.replace(
+        "</head>",
+        '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap" /></head>',
+      ),
+    }),
+    expect: /구글 글꼴 링크가 다시 생겼다/,
   },
 ];
 

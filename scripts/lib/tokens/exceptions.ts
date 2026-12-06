@@ -112,10 +112,10 @@ export const EXCEPTIONS: TokenException[] = [
   {
     id: "self-hosted-font-face",
     kind: ["verdict"],
-    what: "src/styles/fonts.css 의 @font-face 서술자 font-weight 셋",
-    why: "값이 아니라 **이 파일이 무슨 굵기인가**를 선언하는 서술자다 — @font-face 안에서는 var() 가 안 먹고, 토큰으로 바꿀 대상 자체가 아니다",
-    evidence: ["design-concept/DESIGN_CONCEPT.md:213", "src/styles/fonts.css:1"],
-    match: (f) => f === "src/styles/fonts.css",
+    what: "src/styles/fonts.css · fonts-viz.css 의 @font-face 서술자 font-weight",
+    why: "값이 아니라 **이 파일이 무슨 굵기인가**를 선언하는 서술자다 — @font-face 안에서는 var() 가 안 먹고, 토큰으로 바꿀 대상 자체가 아니다. fonts-viz.css 는 시각화 지면에만 실리는 면(KAN-060)이라 파일만 나뉘었다",
+    evidence: ["design-concept/DESIGN_CONCEPT.md:213", "src/styles/fonts.css:1", "src/styles/fonts-viz.css:1"],
+    match: (f) => f === "src/styles/fonts.css" || f === "src/styles/fonts-viz.css",
     // 자리 단위 — 이 파일에 나중에 진짜 규칙이 들어오면 그것은 그대로 판정한다.
     // (파일을 가른 이유가 global.css 의 진짜 굵기 자리까지 함께 내리지 않으려는 것이다.)
     site: (h) => h.prop.trim().toLowerCase() === "font-weight",
