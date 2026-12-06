@@ -361,3 +361,4 @@
 {"seq": 353, "t": "2026-09-04T00:16", "a": "ai", "id": "KAN-079-1QVHJ2", "op": "move", "w": "Y33J9G", "from": "backlog", "to": "doing"}
 {"seq": 354, "t": "2026-09-04T09:56", "a": "ai", "id": "KAN-079-1QVHJ2", "op": "move", "w": "Y33J9G", "from": "doing", "to": "review"}
 {"seq": 355, "t": "2026-09-04T09:58", "a": "ai", "id": "KAN-079-1QVHJ2", "op": "move", "w": "Y33J9G", "from": "review", "to": "done"}
+{"seq": 356, "t": "2026-09-10T16:57", "a": "유저", "id": "KAN-084-ZVB9Y1", "op": "create", "w": "WTCH92", "col": "backlog", "title": "폭신 대담 주제 추가 - 집계 데이터를 제공 하는 서비스에서 다수의 쿼리가 발생할 때 최적화 설계", "verbatim": "", "parent": null, "short": "", "purpose": "", "reason": "", "goal": "", "memo": "", "request_template": "free"}
