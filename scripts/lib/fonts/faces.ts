@@ -220,3 +220,49 @@ export function matchWeight(available: number[], want: number): number {
 
 /** `"Gowun Dodum", sans-serif` → `["Gowun Dodum", "sans-serif"]`. */
 export const parseFamilies = (css: string) => css.split(",").map((s) => s.trim().replace(/^["']|["']$/g, "")).filter(Boolean);
+
+/**
+ * 예비 서체 — 진짜 서체가 오기 전에 그리는 시스템 글꼴의 크기를 진짜 서체에 맞춘다 (KAN-060 S6).
+ *
+ * 서체는 `font-display: swap` 이라 파일이 오기 전에는 시스템 글꼴로 먼저 그린다. 한글 한 글자의 폭이
+ * 시스템 글꼴과 달라서(Jua 0.81em 대 WenQuanYi 1em) 먼저 그린 제목에 한 줄이 더 생기고, 진짜 서체가 오면
+ * 줄어들면서 아래 내용이 밀린다. 계산식은 `fallback.py` 머리에 있고 값은 `fonts:build` 가 `fonts.css` 에 쓴다.
+ *
+ * `from` 은 지표를 잴 면이다 — 그 서체에서 지면에 그리는 글자가 가장 많은 굵기. Gowun Dodum 세 굵기는
+ * 폭이 같다(구운 굵기는 아웃라인만 넓히고 폭을 그대로 둔다). Gaegu 400 은 그리는 글자가 없다.
+ *
+ * **진짜 서체가 스택의 첫 이름인 토큰에만** 예비 이름을 둔다(`tokens.css` — `type:verify` 가 본다).
+ * 코드 스택(`--font-code` 등)의 Gowun Dodum 뒤에 두면 글꼴이 오기 전의 라틴이 고정폭 대신 비례폭 예비
+ * 서체로 가서 칸이 흐트러진다.
+ */
+export const FALLBACK_FACES = [
+  { family: "Jua", from: "Jua@400" },
+  { family: "Gowun Dodum", from: "Gowun Dodum@400" },
+  { family: "Gaegu", from: "Gaegu@700" },
+] as const;
+
+/**
+ * 예비로 부를 시스템 서체 — **이 머신(리눅스)에 있어 폭을 잴 수 있는 것만** 둔다. `parts` 는 그 서체가 맡는
+ * 면이다(공백 · 라틴 · 한글). 맡는 면이 서로 겹치지 않아서 스택 안의 순서는 결과를 바꾸지 않는다.
+ *
+ * - 공백 · 라틴은 Arial 계열 하나로 맡는다. Liberation Sans(이 머신 · 많은 리눅스)와 Arimo(크롬 OS)는 Arial 과
+ *   글자 폭이 같게 만든 서체라, 이 머신에서 Liberation Sans 로 잰 값이 Arial 이 있는 맥 · 윈도 · 아이폰에도 맞는다.
+ *   크롬이 지금 라틴을 그리는 글꼴도 Liberation Sans 다(S6 실험, `CSS.getPlatformFontsForNode`).
+ * - 한글은 시스템 글꼴마다 폭이 달라(WenQuanYi 1em · Noto 0.92em) 따로 둔다. WenQuanYi Zen Hei 는 크롬이 이 머신에서
+ *   한글을 그리는 글꼴이고, Noto Sans CJK KR 은 안드로이드와 많은 리눅스의 한글 시스템 글꼴이다. 아이폰 · 맥의
+ *   Apple SD Gothic Neo 와 윈도의 맑은 고딕은 파일이 없어 확인 안 함이라 넣지 않았다 — 그 기기에서는 `local()` 이
+ *   안 맞아 한글 예비 이름을 건너뛰고 지금처럼 그린다.
+ *
+ * `fullName` 은 이 머신에서 폭을 잴 파일을 찾는 이름이고, `local` 은 브라우저가 맞춰 보는 전체 이름과
+ * PostScript 이름이다.
+ */
+export const FALLBACK_SYSTEMS = [
+  { id: "Arial", fullName: "Liberation Sans", parts: ["space", "upper", "lower", "digit", "punct"], local: ["Arial", "ArialMT", "Liberation Sans", "LiberationSans", "Arimo"] },
+  { id: "WQY", fullName: "WenQuanYi Zen Hei", parts: ["hangul"], local: ["WenQuanYi Zen Hei", "WenQuanYiZenHei"] },
+  { id: "Noto", fullName: "Noto Sans CJK KR", parts: ["hangul"], local: ["Noto Sans CJK KR", "NotoSansCJKkr-Regular"] },
+] as const;
+
+export const fallbackFamily = (family: string, system: string) => `${family} Fallback ${system}`;
+/** 진짜 서체 하나에 붙는 예비 이름들 — 스택에 이 순서로 진짜 서체 바로 뒤에 온다. */
+export const fallbacksOf = (family: string): string[] =>
+  FALLBACK_FACES.some((f) => f.family === family) ? FALLBACK_SYSTEMS.map((s) => fallbackFamily(family, s.id)) : [];

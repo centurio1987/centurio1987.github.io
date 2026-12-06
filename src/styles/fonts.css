@@ -100,3 +100,186 @@
   src: url("/fonts/jetbrains-mono.woff2") format("woff2");
 }
 /* ── fonts:build 가 쓰는 칸 끝 ── */
+
+/* ── 예비 서체 — `bun run fonts:build` 가 쓴다. 손으로 고치지 않는다 (KAN-060 S6) — 계산식은 scripts/lib/fonts/fallback.py, 입력과 결과는 scripts/fonts-fallback.json ── */
+@font-face {
+  font-family: "Jua Fallback Arial";
+  src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("LiberationSans"), local("Arimo");
+  unicode-range: U+20;
+  size-adjust: 108%;
+  ascent-override: 74.1%;
+  descent-override: 18.5%;
+  line-gap-override: 23.2%;
+}
+@font-face {
+  font-family: "Jua Fallback Arial";
+  src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("LiberationSans"), local("Arimo");
+  unicode-range: U+41-5A;
+  size-adjust: 89.7%;
+  ascent-override: 89.2%;
+  descent-override: 22.3%;
+  line-gap-override: 27.9%;
+}
+@font-face {
+  font-family: "Jua Fallback Arial";
+  src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("LiberationSans"), local("Arimo");
+  unicode-range: U+61-7A;
+  size-adjust: 98.1%;
+  ascent-override: 81.6%;
+  descent-override: 20.4%;
+  line-gap-override: 25.5%;
+}
+@font-face {
+  font-family: "Jua Fallback Arial";
+  src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("LiberationSans"), local("Arimo");
+  unicode-range: U+30-39;
+  size-adjust: 103.5%;
+  ascent-override: 77.3%;
+  descent-override: 19.3%;
+  line-gap-override: 24.2%;
+}
+@font-face {
+  font-family: "Jua Fallback Arial";
+  src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("LiberationSans"), local("Arimo");
+  unicode-range: U+21-2F, U+3A-40, U+5B-60, U+7B-7E;
+  size-adjust: 112.6%;
+  ascent-override: 71.1%;
+  descent-override: 17.8%;
+  line-gap-override: 22.2%;
+}
+@font-face {
+  font-family: "Jua Fallback WQY";
+  src: local("WenQuanYi Zen Hei"), local("WenQuanYiZenHei");
+  unicode-range: U+AC00-D7A3;
+  size-adjust: 81.2%;
+  ascent-override: 98.6%;
+  descent-override: 24.6%;
+  line-gap-override: 30.8%;
+}
+@font-face {
+  font-family: "Jua Fallback Noto";
+  src: local("Noto Sans CJK KR"), local("NotoSansCJKkr-Regular");
+  unicode-range: U+AC00-D7A3;
+  size-adjust: 88.2%;
+  ascent-override: 90.7%;
+  descent-override: 22.7%;
+  line-gap-override: 28.3%;
+}
+@font-face {
+  font-family: "Gowun Dodum Fallback Arial";
+  src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("LiberationSans"), local("Arimo");
+  unicode-range: U+41-5A;
+  size-adjust: 92.3%;
+  ascent-override: 125.6%;
+  descent-override: 31.2%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Gowun Dodum Fallback Arial";
+  src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("LiberationSans"), local("Arimo");
+  unicode-range: U+61-7A;
+  size-adjust: 94.7%;
+  ascent-override: 122.5%;
+  descent-override: 30.4%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Gowun Dodum Fallback Arial";
+  src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("LiberationSans"), local("Arimo");
+  unicode-range: U+30-39;
+  size-adjust: 95.5%;
+  ascent-override: 121.5%;
+  descent-override: 30.2%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Gowun Dodum Fallback Arial";
+  src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("LiberationSans"), local("Arimo");
+  unicode-range: U+21-2F, U+3A-40, U+5B-60, U+7B-7E;
+  size-adjust: 116.1%;
+  ascent-override: 99.9%;
+  descent-override: 24.8%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Gowun Dodum Fallback WQY";
+  src: local("WenQuanYi Zen Hei"), local("WenQuanYiZenHei");
+  unicode-range: U+AC00-D7A3;
+  size-adjust: 90.9%;
+  ascent-override: 127.6%;
+  descent-override: 31.7%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Gowun Dodum Fallback Noto";
+  src: local("Noto Sans CJK KR"), local("NotoSansCJKkr-Regular");
+  unicode-range: U+AC00-D7A3;
+  size-adjust: 98.8%;
+  ascent-override: 117.4%;
+  descent-override: 29.1%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Gaegu Fallback Arial";
+  src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("LiberationSans"), local("Arimo");
+  unicode-range: U+20;
+  size-adjust: 151.2%;
+  ascent-override: 50.3%;
+  descent-override: 15.9%;
+  line-gap-override: 16.5%;
+}
+@font-face {
+  font-family: "Gaegu Fallback Arial";
+  src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("LiberationSans"), local("Arimo");
+  unicode-range: U+41-5A;
+  size-adjust: 80.2%;
+  ascent-override: 94.8%;
+  descent-override: 29.9%;
+  line-gap-override: 31.2%;
+}
+@font-face {
+  font-family: "Gaegu Fallback Arial";
+  src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("LiberationSans"), local("Arimo");
+  unicode-range: U+61-7A;
+  size-adjust: 91.2%;
+  ascent-override: 83.3%;
+  descent-override: 26.3%;
+  line-gap-override: 27.4%;
+}
+@font-face {
+  font-family: "Gaegu Fallback Arial";
+  src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("LiberationSans"), local("Arimo");
+  unicode-range: U+30-39;
+  size-adjust: 91.9%;
+  ascent-override: 82.7%;
+  descent-override: 26.1%;
+  line-gap-override: 27.2%;
+}
+@font-face {
+  font-family: "Gaegu Fallback Arial";
+  src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("LiberationSans"), local("Arimo");
+  unicode-range: U+21-2F, U+3A-40, U+5B-60, U+7B-7E;
+  size-adjust: 117.3%;
+  ascent-override: 64.8%;
+  descent-override: 20.5%;
+  line-gap-override: 21.3%;
+}
+@font-face {
+  font-family: "Gaegu Fallback WQY";
+  src: local("WenQuanYi Zen Hei"), local("WenQuanYiZenHei");
+  unicode-range: U+AC00-D7A3;
+  size-adjust: 82%;
+  ascent-override: 92.7%;
+  descent-override: 29.3%;
+  line-gap-override: 30.5%;
+}
+@font-face {
+  font-family: "Gaegu Fallback Noto";
+  src: local("Noto Sans CJK KR"), local("NotoSansCJKkr-Regular");
+  unicode-range: U+AC00-D7A3;
+  size-adjust: 89.1%;
+  ascent-override: 85.3%;
+  descent-override: 26.9%;
+  line-gap-override: 28%;
+}
+/* ── 예비 서체 칸 끝 ── */

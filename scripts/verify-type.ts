@@ -53,7 +53,7 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { spawn, type ChildProcess } from "node:child_process";
 import path from "node:path";
 import { TYPE_ROLES, GENERIC_FAMILIES, requiredFaces, type TypeRole } from "../src/lib/typeRoles.ts";
-import { originalFaces } from "./lib/fonts/faces.ts";
+import { FALLBACK_FACES, fallbacksOf, originalFaces } from "./lib/fonts/faces.ts";
 
 const ROOT = process.cwd();
 const argv = process.argv.slice(2);
@@ -119,7 +119,8 @@ export function parseGoogleUrl(url: string): Map<string, Set<number>> {
   return out;
 }
 
-type FontFaceDecl = { family: string; weight: number; src: string[] };
+/** `local` 은 파일 없이 시스템 글꼴만 부르는 면이다 — 예비 서체(KAN-060 S6)가 그렇다. */
+type FontFaceDecl = { family: string; weight: number; src: string[]; local: boolean };
 
 /** `@font-face` 블록 → 서술자. `src` 의 url 들을 그대로 들고 온다(파일 실재 검사용). */
 export function parseFontFaces(css: string): FontFaceDecl[] {
@@ -129,7 +130,7 @@ export function parseFontFaces(css: string): FontFaceDecl[] {
     const family = body.match(/font-family:\s*["']?([^;"']+)["']?\s*;/)?.[1]?.trim();
     const weight = Number(body.match(/font-weight:\s*(\d+)/)?.[1] ?? 400);
     const src = [...body.matchAll(/url\(\s*["']?([^)"']+)["']?\s*\)/g)].map((u) => u[1].trim());
-    if (family) out.push({ family, weight, src });
+    if (family) out.push({ family, weight, src, local: !src.length && /local\(/.test(body) });
   }
   return out;
 }
@@ -161,7 +162,9 @@ export function staticLayer(s: Sources, roles: TypeRole[] = TYPE_ROLES): LayerRe
   const notes: string[] = [];
 
   // (A) 자체 호스팅 — @font-face 가 선언한 면과 그 파일이 실제로 있는가.
-  const faces = parseFontFaces(s.fontsCss);
+  //     시스템 글꼴만 부르는 예비 서체 면(`local`)은 보내는 파일이 아니라서 여기서 빼고 (G) 가 본다.
+  const allFaces = parseFontFaces(s.fontsCss);
+  const faces = allFaces.filter((f) => !f.local);
   const selfHosted = new Map<string, Set<number>>();
   for (const f of faces) {
     const set = selfHosted.get(f.family) ?? new Set<number>();
@@ -292,6 +295,36 @@ export function staticLayer(s: Sources, roles: TypeRole[] = TYPE_ROLES): LayerRe
     }
   }
 
+  // (G) 예비 서체가 제자리에 있는가 (KAN-060 S6). 예비 이름이 빠지거나 자리가 어긋나도 글꼴이 다 온 뒤의
+  //     화면은 같아서 아무것도 안 빨개지고, 글꼴이 늦게 오는 첫 방문에서만 줄 수가 바뀌어 아래 내용이 밀린다.
+  //     둘을 본다 — 예비 이름마다 `local()` 면이 `fonts.css` 에 있는가 · 진짜 서체가 첫 이름인 토큰에서
+  //     예비 이름들이 그 바로 뒤에 표의 순서대로 오는가.
+  const localFamilies = new Set(allFaces.filter((f) => f.local).map((f) => f.family));
+  for (const { family } of FALLBACK_FACES) {
+    for (const fb of fallbacksOf(family)) {
+      if (!localFamilies.has(fb)) {
+        failures.push(
+          `예비 서체 «${fb}» 의 @font-face 가 ${SRC.fontsCss} 에 없다 — 글꼴이 오기 전 화면이 시스템 글꼴 크기로 그려진다. ` +
+            "`bun run build && bun run fonts:build` 로 다시 쓴다.",
+        );
+      }
+    }
+  }
+  for (const [token, stack] of stacks) {
+    const head = stack.find((f) => !GENERIC_FAMILIES.has(f));
+    const want = head ? fallbacksOf(head) : [];
+    if (!head || !want.length) continue;
+    const at = stack.indexOf(head);
+    const got = stack.slice(at + 1, at + 1 + want.length);
+    if (got.join(",") !== want.join(",")) {
+      failures.push(
+        `${token} 에서 «${head}» 바로 뒤의 예비 서체가 어긋났다 — «${got.join(", ")}» 대 «${want.join(", ")}». ` +
+          "빠지면 글꼴이 늦게 오는 첫 방문에서 줄 수가 바뀌어 아래 내용이 밀린다(KAN-060 S6).",
+      );
+    }
+  }
+  notes.push(`예비 서체 ${localFamilies.size}이름 · ${allFaces.length - faces.length}면`);
+
   return { failures, notes };
 }
 
@@ -357,6 +390,16 @@ const FAULTS: Fault[] = [
       ),
     }),
     expect: /구글 글꼴 링크가 다시 생겼다/,
+  },
+  {
+    name: "제목 토큰에서 예비 서체 하나를 뺀다",
+    break: (s) => ({ ...s, tokensCss: s.tokensCss.replace(/(--font-display:[^;]*?)'Jua Fallback WQY',\s*/, "$1") }),
+    expect: /--font-display 에서 «Jua» 바로 뒤의 예비 서체가 어긋났다/,
+  },
+  {
+    name: "예비 서체의 @font-face 를 지운다 (Gaegu Fallback Noto)",
+    break: (s) => ({ ...s, fontsCss: s.fontsCss.replace(/@font-face\s*\{[^}]*font-family:\s*"Gaegu Fallback Noto"[^}]*\}/g, "") }),
+    expect: /예비 서체 «Gaegu Fallback Noto» 의 @font-face 가/,
   },
 ];
 

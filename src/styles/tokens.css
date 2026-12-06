@@ -184,9 +184,15 @@
      라틴·숫자는 원래 얼굴이 그대로 그리고 한글만 떨어지며, 본문 서체가 이미 로드돼 있으므로
      **추가 다운로드가 0** 이고 OS 와 무관하게 같은 글자가 나온다.
      한국어 고정폭을 덧붙이는 길은 버렸다 — 열이 안 맞고(실측 −6/−12/−18/−24px)
-     +235 KB 로 KAN-060 과 충돌한다. 근거는 `UI_CONSISTENCY_AUDIT.md` §7-6. */
-  --font-display: 'Jua', sans-serif;
-  --font-body: 'Gowun Dodum', sans-serif;
+     +235 KB 로 KAN-060 과 충돌한다. 근거는 `UI_CONSISTENCY_AUDIT.md` §7-6.
+     **진짜 서체 바로 뒤의 `… Fallback …` 은 예비 서체다** (KAN-060 S6). 서체 파일이 오기 전에 먼저 그리는
+     시스템 글꼴(`local()`)을 진짜 서체의 폭 · 높이에 맞춰 둔 이름이라, 파일이 와도 글이 덜 밀린다(글 네 편
+     CLS 가장 큰 값 0.257 → 0.088). 라틴은 Arial 계열이, 한글은 WenQuanYi · Noto 가 맡는다. 폭은 글자 종류마다
+     평균으로 맞춰서 낱말 하나하나는 몇 px 어긋날 수 있다 — VPN 3편 모바일 제목은 글꼴 전 3줄 · 뒤 2줄이다.
+     값은 `fonts:build` 가 `fonts.css` 에 쓰고, 진짜 서체가 스택의 첫 이름인 토큰에만 둔다(`type:verify` 가 본다).
+     코드 스택에는 안 둔다 — 글꼴이 오기 전의 라틴이 고정폭 대신 비례폭으로 가서 칸이 흐트러진다. */
+  --font-display: 'Jua', 'Jua Fallback Arial', 'Jua Fallback WQY', 'Jua Fallback Noto', sans-serif;
+  --font-body: 'Gowun Dodum', 'Gowun Dodum Fallback Arial', 'Gowun Dodum Fallback WQY', 'Gowun Dodum Fallback Noto', sans-serif;
   --font-mono: 'Space Mono', 'Gowun Dodum', monospace;
   /* **순한글 UI 라벨은 mono 스택을 안 쓴다** (KAN-081). 위 배정이 「라틴은 남고 한글은
      떨어진다」인데 **공백(U+0020)은 둘 중 어느 쪽도 아니라서** 조용히 Space Mono 쪽에
@@ -196,8 +202,8 @@
      전부 본문 서체면 109.33px). **한 조각은 한 서체가 다 그려야 한다**는 것이 이 토큰이고,
      라틴이 섞인 자리(날짜 · `GitHub`)는 그대로 `--font-mono` 다.
      값이 `--font-body` 와 같은 것은 우연이 아니라 배정이다 — 이름이 역할이라 따로 둔다. */
-  --font-label-ko: 'Gowun Dodum', sans-serif;
-  --font-hand: 'Gaegu', cursive;
+  --font-label-ko: 'Gowun Dodum', 'Gowun Dodum Fallback Arial', 'Gowun Dodum Fallback WQY', 'Gowun Dodum Fallback Noto', sans-serif;
+  --font-hand: 'Gaegu', 'Gaegu Fallback Arial', 'Gaegu Fallback WQY', 'Gaegu Fallback Noto', cursive;
   --font-code: 'JetBrains Mono', 'Space Mono', 'Gowun Dodum', ui-monospace, monospace;
   /* **코드블록(`<pre>`)은 칸이 맞아야 한다** — 상자 선 도식·한글 셀이 든 표가 열로 선다.
      `--font-code` 스택은 라틴 밖 글자를 고정폭이 아닌 본문 서체로 떨어뜨려 열이 안 맞는다.

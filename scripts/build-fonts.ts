@@ -28,6 +28,11 @@
  * 굽는 함정 셋과 그 자가검사는 `scripts/lib/fonts/bake.py` 에 있다 — 셋째(stroke 전 winding
  * 정규화)가 **조용히 지나가는** 종류라 면적으로 잡는다. 이 진입점은 규약만 진다.
  *
+ * 예비 서체의 크기도 여기서 맞춘다 — `scripts/lib/fonts/fallback.py` (KAN-060 S6).
+ *   진짜 서체가 오기 전에 그리는 시스템 글꼴을 진짜 서체의 폭과 높이에 맞춘 `@font-face` 를 `fonts.css` 의
+ *   따로 표시한 칸에 쓰고, 입력과 결과를 `scripts/fonts-fallback.json` 에 남긴다. 값은 담은 글자로 재므로
+ *   글자를 모은 뒤에 온다. 계산식은 그 파일 머리주석.
+ *
  * 사용:
  *   bun run build && bun run fonts:build
  *   bun scripts/build-fonts.ts --check    # 굽지 않고 준비 상태만 본다
@@ -39,7 +44,9 @@ import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { FIXTURE_CHARS } from "./lib/layout/selftest.ts";
-import { FACES, SOURCES, faceId, fileOfFace, servedFiles, type ServedFile } from "./lib/fonts/faces.ts";
+import {
+  FACES, FALLBACK_FACES, FALLBACK_SYSTEMS, SOURCES, faceId, fileOfFace, originalFaces, servedFiles, type ServedFile,
+} from "./lib/fonts/faces.ts";
 import { collectByFace, type Cmaps } from "./lib/fonts/collect.ts";
 
 const ROOT = process.cwd();
@@ -277,11 +284,7 @@ function bakeServedFaces(byFace: Record<string, string>) {
     `   시각화가 있는 지면에만 있던 면이다. 시각화 부품이 들여와서 그 지면의 CSS 에만 실린다. */\n` +
     `${faceCss("viz")}\n`;
   if (!existsSync(FONTS_VIZ_CSS) || readFileSync(FONTS_VIZ_CSS, "utf-8") !== vizCss) writeFileSync(FONTS_VIZ_CSS, vizCss, "utf-8");
-  const block = `${CSS_START}\n${faceCss(undefined)}\n${CSS_END}`;
-  const cur = readFileSync(FONTS_CSS, "utf-8");
-  const at = cur.indexOf(CSS_START), end = cur.indexOf(CSS_END);
-  const next = at >= 0 && end > at ? cur.slice(0, at) + block + cur.slice(end + CSS_END.length) : `${cur.trimEnd()}\n\n${block}\n`;
-  if (next !== cur) writeFileSync(FONTS_CSS, next, "utf-8");
+  writeCssBlock(CSS_START, CSS_END, faceCss(undefined));
 }
 
 /**
@@ -308,6 +311,80 @@ function writeCoverage(byFace: Record<string, string>) {
   };
   writeFileSync(COVERAGE, JSON.stringify(doc, null, 2) + "\n", "utf-8");
   notes.push(`담은 글자 표 — ${COVERAGE.replace(ROOT + "/", "")} (면 ${Object.keys(faces).length}개)`);
+}
+
+const FALLBACK_JSON = join(ROOT, "scripts/fonts-fallback.json");
+const FB_START = "/* ── 예비 서체 — `bun run fonts:build` 가 쓴다. 손으로 고치지 않는다 (KAN-060 S6) — 계산식은 scripts/lib/fonts/fallback.py, 입력과 결과는 scripts/fonts-fallback.json ── */";
+const FB_END = "/* ── 예비 서체 칸 끝 ── */";
+
+/** `fonts.css` 의 표시한 칸을 갈아 끼운다. 칸이 없으면 끝에 붙인다. */
+function writeCssBlock(start: string, end: string, body: string) {
+  const block = `${start}\n${body}\n${end}`;
+  const cur = readFileSync(FONTS_CSS, "utf-8");
+  const at = cur.indexOf(start), stop = cur.indexOf(end);
+  const next = at >= 0 && stop > at ? cur.slice(0, at) + block + cur.slice(stop + end.length) : `${cur.trimEnd()}\n\n${block}\n`;
+  if (next !== cur) writeFileSync(FONTS_CSS, next, "utf-8");
+}
+
+/** fontconfig 로 시스템 서체 파일을 전체 이름으로 찾는다. 없거나(맥 · 윈도) fontconfig 가 없으면 null. */
+function locateSystemFont(fullName: string): { file: string; index: number } | null {
+  try {
+    const out = sh("fc-list", ["-f", "%{file}|%{index}\n", `:fullname=${fullName}`]).trim().split("\n")[0];
+    if (!out) return null;
+    const [file, index] = out.split("|");
+    return existsSync(file) ? { file, index: Number(index) || 0 } : null;
+  } catch {
+    return null;
+  }
+}
+
+type FallbackPart = { part: string; range: string; chars: number; size_adjust: number; ascent: number; descent: number; line_gap: number };
+type FallbackRule = { family: string; of: string; system: string; local: string[]; parts: FallbackPart[] };
+
+/**
+ * 예비 서체의 크기를 맞춘다. 빼는 글자는 그 서체 **모든 굵기**의 `exclude` 와 `absent` 다 — 진짜 서체에
+ * 없는 글자는 다 온 뒤에도 다음 이름으로 넘어가므로, 예비 서체가 맡으면 다 온 뒤의 화면이 바뀐다.
+ * 계산이 실패하면 `fonts.css` 의 예비 서체 칸을 건드리지 않는다(지난 값이 남는다).
+ */
+function fitFallbacks(byFace: Record<string, string>) {
+  const originals = new Map(originalFaces().map((f) => [`${f.family}@${f.weight}`, f.file]));
+  const faces = FALLBACK_FACES.map((f) => ({
+    family: f.family,
+    src: join(WORK, originals.get(f.from)!),
+    chars: byFace[f.from] ?? "",
+    skip: [...new Set(FACES.filter((x) => x.family === f.family).flatMap((x) => [...(x.exclude ?? ""), ...(absentByFace[faceId(x)] ?? "")]))].join(""),
+  }));
+  const systems = FALLBACK_SYSTEMS.map((s) => {
+    const at = locateSystemFont(s.fullName);
+    return { id: s.id, parts: [...s.parts], local: [...s.local], full_name: s.fullName, ...(at ? { file: at.file, index: at.index } : {}) };
+  });
+  const stored = existsSync(FALLBACK_JSON) ? JSON.parse(readFileSync(FALLBACK_JSON, "utf-8")) : null;
+  let report: { systems: Record<string, unknown>; rules: FallbackRule[]; failures: string[]; notes: string[] };
+  try {
+    const out = sh(PY, [join(ROOT, "scripts/lib/fonts/fallback.py"), JSON.stringify({ faces, systems, stored })]);
+    report = JSON.parse(out.trim().split("\n").at(-1)!);
+  } catch (e) {
+    failures.push(`예비 서체 계산이 죽었다 — ${String(e).slice(0, 400)}`);
+    return;
+  }
+  notes.push(...report.notes.map((n) => `예비 서체 ${n}`));
+  if (report.failures.length) {
+    failures.push(...report.failures);
+    return;
+  }
+  const css = report.rules.flatMap((r) => r.parts.map((p) =>
+    `@font-face {\n  font-family: "${r.family}";\n  src: ${r.local.map((n) => `local("${n}")`).join(", ")};\n` +
+    `  unicode-range: ${p.range};\n  size-adjust: ${p.size_adjust}%;\n  ascent-override: ${p.ascent}%;\n` +
+    `  descent-override: ${p.descent}%;\n  line-gap-override: ${p.line_gap}%;\n}`,
+  )).join("\n");
+  writeCssBlock(FB_START, FB_END, css);
+  const doc = {
+    "//": "bun run fonts:build 가 쓴다. 예비 서체의 입력(시스템 서체의 폭)과 결과 — 계산식은 scripts/lib/fonts/fallback.py. 손으로 고치지 않는다. 시스템 서체가 없는 머신에서는 여기 적힌 폭을 그대로 쓴다.",
+    systems: report.systems,
+    rules: report.rules,
+  };
+  const text = JSON.stringify(doc, null, 2) + "\n";
+  if (!existsSync(FALLBACK_JSON) || readFileSync(FALLBACK_JSON, "utf-8") !== text) writeFileSync(FALLBACK_JSON, text, "utf-8");
 }
 
 // ── 실행.
@@ -359,6 +436,7 @@ if (ready && byFace && !COLLECT_ONLY) {
     }
   }
   writeCoverage(byFace);
+  fitFallbacks(byFace);
 }
 
 console.log(`빵토 서체 파이프라인 — 출력 ${OUT_DIR.replace(ROOT + "/", "")}`);
@@ -378,5 +456,5 @@ if (failures.length) {
 console.log(
   CHECK_ONLY ? "\n✓ 준비 상태 이상 없음(굽지 않았다)."
   : COLLECT_ONLY ? "\n✓ 면마다 글자를 모았다(굽지 않았다) — .fonts-build/glyphs/"
-  : "\n✓ 본문 서체 3단 · 직접 보내는 면 · 코드 칸 서체를 구웠다.",
+  : "\n✓ 본문 서체 3단 · 직접 보내는 면 · 코드 칸 서체를 구웠고 예비 서체의 크기를 맞췄다.",
 );
