@@ -1,6 +1,6 @@
 {
   "next_id": 88,
-  "next_seq": 404,
+  "next_seq": 406,
   "cards": {
     "KAN-024": {
       "col": "backlog",
@@ -39,7 +39,7 @@
       "memo_hash": "7dbc607a5adc322a8424a488e643d5242636be28"
     },
     "KAN-060": {
-      "col": "backlog",
+      "col": "doing",
       "title": "웹 글꼴을 사이트에서 직접 보내고, 첫 방문의 글꼴 전송과 글자 밀림을 줄인다",
       "verbatim": "",
       "생성": "ai",
@@ -1641,7 +1641,6 @@
     "KAN-024",
     "KAN-030",
     "KAN-032",
-    "KAN-060",
     "KAN-061",
     "KAN-081-QBTAPJ",
     "KAN-084-ZVB9Y1",
@@ -1732,9 +1731,30 @@
     "KAN-087.4-RJDQH1",
     "KAN-087.5-9HGF0A",
     "KAN-083-1EEG2W",
-    "KAN-087-R0N7W2"
+    "KAN-087-R0N7W2",
+    "KAN-060"
   ],
   "recent": [
+    {
+      "seq": 405,
+      "t": "2026-12-06T22:56",
+      "a": "ai",
+      "id": "KAN-060",
+      "op": "move",
+      "w": "G6HTAD",
+      "from": "todo",
+      "to": "doing"
+    },
+    {
+      "seq": 404,
+      "t": "2026-12-06T22:56",
+      "a": "ai",
+      "id": "KAN-060",
+      "op": "move",
+      "w": "G6HTAD",
+      "from": "backlog",
+      "to": "todo"
+    },
     {
       "seq": 403,
       "t": "2026-12-06T01:35",
@@ -2360,26 +2380,6 @@
       "goal": "",
       "memo": "",
       "request_template": "free"
-    },
-    {
-      "seq": 355,
-      "t": "2026-09-04T09:58",
-      "a": "ai",
-      "id": "KAN-079-1QVHJ2",
-      "op": "move",
-      "w": "Y33J9G",
-      "from": "review",
-      "to": "done"
-    },
-    {
-      "seq": 354,
-      "t": "2026-09-04T09:56",
-      "a": "ai",
-      "id": "KAN-079-1QVHJ2",
-      "op": "move",
-      "w": "Y33J9G",
-      "from": "doing",
-      "to": "review"
     }
   ],
   "waivers": [
