@@ -10,6 +10,7 @@
     "astro": "astro",
     "gen:motion": "bun scripts/gen-motion-css.ts",
     "fonts:build": "bun scripts/build-fonts.ts",
+    "fonts:measure": "bun scripts/measure-fonts.ts",
     "covers:build": "bun scripts/build-covers.ts",
     "viz:verify": "bun scripts/verify-viz.ts",
     "deco:verify": "bun scripts/verify-deco.ts",
