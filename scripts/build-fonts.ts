@@ -387,6 +387,22 @@ function fitFallbacks(byFace: Record<string, string>) {
   if (!existsSync(FALLBACK_JSON) || readFileSync(FALLBACK_JSON, "utf-8") !== text) writeFileSync(FALLBACK_JSON, text, "utf-8");
 }
 
+/**
+ * 보내는 서체 파일마다 라이선스 문구(이름 표 13번)가 있는지 본다. 원본 다섯 서체가 모두 OFL 이고, OFL 은
+ * 사본마다 라이선스를 함께 두라고 한다. 서브셋 도구의 기본값이 이 줄을 버려서 Gowun Dodum 세 파일에
+ * KAN-080 부터 빠져 있었는데, 화면도 빌드도 그대로라 아무것도 그것을 알려 주지 않았다(KAN-060 S7).
+ */
+function checkLicenses() {
+  const files = readdirSync(OUT_DIR).filter((n) => n.endsWith(".woff2")).sort();
+  const script =
+    "import sys\nfrom fontTools.ttLib import TTFont\n" +
+    "for p in sys.argv[1:]:\n    print(p, any(r.nameID == 13 for r in TTFont(p, lazy=True)['name'].names))";
+  const out = sh(PY, ["-c", script, ...files.map((n) => join(OUT_DIR, n))]);
+  const missing = out.trim().split("\n").filter((l) => l.endsWith(" False")).map((l) => l.split(" ")[0].replace(ROOT + "/", ""));
+  if (missing.length) failures.push(`라이선스 문구(이름 표 13번)가 없는 서체 파일 — ${missing.join(" · ")}. 서브셋에 --name-IDs=* 를 넘겨라.`);
+  else notes.push(`라이선스 문구 — 보내는 파일 ${files.length}개 모두 있음`);
+}
+
 // ── 실행.
 mkdirSync(OUT_DIR, { recursive: true });
 const ready = ensureVenv() && ensureSource();
@@ -437,6 +453,7 @@ if (ready && byFace && !COLLECT_ONLY) {
   }
   writeCoverage(byFace);
   fitFallbacks(byFace);
+  checkLicenses();
 }
 
 console.log(`빵토 서체 파이프라인 — 출력 ${OUT_DIR.replace(ROOT + "/", "")}`);

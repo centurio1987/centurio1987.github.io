@@ -126,6 +126,10 @@ def make_subset(src, glyph_file, out_path):
         # 104.9 KB → 279.7 KB 로 부푼다(실측). 레이아웃 기능은 fontTools 기본 집합을 쓴다 —
         # `*` 로 전부 남기면 한국어에 안 쓰는 vert·palt 까지 실려 2.3 KB 가 는다(실측).
         "--no-hinting",
+        # **이름 표는 전부 남긴다.** 기본값(0~6번)은 라이선스 문구(13번)와 그 주소(14번)를 버리는데,
+        # OFL 은 사본마다 라이선스를 함께 두라고 한다. KAN-080 부터 세 파일에 빠져 있었다(KAN-060 S7 에서 찾았다).
+        # `subset_faces.py` · `code_grid.py` 는 처음부터 `*` 였다.
+        "--name-IDs=*",
         f"--output-file={out_path}",
     ])
 

@@ -49,7 +49,11 @@ Astro static site. Source lives entirely under `src/`; `public/` is served at th
     format.ts            # date / reading-time helpers
   styles/
     tokens.css           # design tokens (DESIGN_CONCEPT.md v0.3)
-    global.css           # base styles, fonts (Jua/Gowun Dodum/Gaegu/Space Mono/JetBrains Mono), sketch underline
+    global.css           # base styles, sketch underline; imports fonts.css
+    fonts.css            # @font-face for every face (Jua/Gowun Dodum/Gaegu/Space Mono/JetBrains Mono/Code Grid),
+                         # all self-hosted from public/fonts/, plus size-matched fallback faces —
+                         # the generated blocks are written by `bun run fonts:build` (KAN-060)
+    fonts-viz.css        # faces only viz pages use (JetBrains Mono 700); imported by VizFigure
   layouts/               # BaseLayout, PostLayout
   components/            # Header, Footer, PostList, CategoryBadge, Logo
     motifs/              # hand-drawn SVGs: Sparkle, Squiggle

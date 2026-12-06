@@ -11,9 +11,15 @@ A writing-focused personal blog (빵관 토니 — "Serious Work, Joyful Wit"), 
 CI uses **Bun**; locally either works. Standard Astro scripts (`dev`/`build`/`preview`) plus
 repo-specific ones (`viz:verify`·`deco:verify`·`tokens:verify`·`layout:verify`·`gen:motion`·`fonts:build`) — see `package.json`.
 
-**본문 서체는 자체 호스팅이고 굵기 단을 직접 굽는다 (KAN-080).** `bun run fonts:build` 가
-`scripts/build-fonts.ts` 로 Gowun Dodum 500·700 을 만들고 **빌드된 지면이 쓰는 글자로**
-서브셋해 `public/fonts/` 에 넣는다. 코드블록 칸 서체 `Code Grid` 도 같이 굽는다(아래 Design). 순서가 규약이다 — **글자 수집이 `dist/` 를 입력으로 받으므로
+**서체는 전부 자체 호스팅이다 — 구글 글꼴 링크가 없다 (KAN-080 · KAN-060).** `bun run fonts:build` 가
+`scripts/build-fonts.ts` 로 Gowun Dodum 500·700 을 굽고, 다섯 서체의 면마다 **빌드된 지면이 그 면으로
+그리는 글자만** 서브셋해 `public/fonts/` 에 넣는다(면 표 `scripts/lib/fonts/faces.ts`). 코드블록 칸 서체
+`Code Grid` 도 같이 굽는다(아래 Design). **글꼴이 오기 전에는 예비 서체가 그린다** — 서체 토큰에서 진짜
+서체 바로 뒤의 `… Fallback …` 이름이고, 시스템 글꼴(라틴 Arial 계열 · 한글 WenQuanYi · Noto)을
+`size-adjust` 와 세로 지표로 진짜 서체 크기에 맞춘 것이다. 값은 `fonts:build` 가 계산해 `fonts.css` 에
+쓰고(계산식 `scripts/lib/fonts/fallback.py`), 토큰의 이름 순서는 `type:verify` (G) 가 본다. 모바일 VPN 3편의
+화면 밀림(CLS)이 예비 서체가 없을 때 0.266, 있을 때 0.088 이었다(느린 3G · CPU 4배). 맥 · 윈도 · 아이폰의 한글 시스템 글꼴 값은
+확인 안 함이다. 순서가 규약이다 — **글자 수집이 `dist/` 를 입력으로 받으므로
 `bun run build` 뒤에 온다**(빌드는 폰트에 의존하지 않아 순환이 없다). **새 글을 쓰면
 `build → fonts:build → build → layout:verify` 순서로 돈다 (KAN-060).** 서체는 전부 사이트가 직접
 보내고 파일마다 지면이 그 서체로 그리는 글자만 담아서, 굽기를 건너뛰면 새 글자만 다음 서체로 조용히
@@ -293,10 +299,13 @@ Space Mono 쪽에 남는다(13px 실측 7.97px, 본문 서체 공백의 2.3배) 
 첫 화면 그림이 텍스트보다 늦게 떠서 "데코는 다 그려졌는데 주인공만 없는" 화면이 뜨던 문제.
 **폰트와의 회선 다툼**이 원인이었다 — 한국어 웹폰트 3종의 서브셋 30여 개(~530KB)가 VeryHigh 로
 회선을 물고, 이미지는 그 뒤에 줄을 섰다. 개선 후 실측(Slow 3G · CPU 4×): LCP 7.3s → 3.3s,
-마스코트가 **첫 페인트에 포함**된다. 셋만 지키면 된다.
+마스코트가 **첫 페인트에 포함**된다. 그 뒤 KAN-060 이 글꼴을 전부 자체 호스팅으로 옮겨 지면마다
+6~9개 · 397~553KB(전보다 27~54% 적다) 가 됐고 구글 CSS(37KB, 첫 그리기를 막던 것)가 없어졌다 — 다툼은 줄었지만
+글꼴 파일이 같은 출처에서 그림과 회선을 나눠 쓰는 것은 그대로다. 셋만 지키면 된다.
 
 - **첫 화면 큰 그림은 `BaseLayout` 의 `preloadImages` 로 넘긴다. 딱 하나, LCP 후보만.**
-  이 `<link rel=preload>` 는 반드시 폰트 스타일시트 **위**에 놓인다 — 순서가 곧 전부다.
+  이 `<link rel=preload>` 는 반드시 스타일시트 **위**에 놓인다 — 글꼴 파일은 스타일시트를 읽은
+  뒤에야 요청되므로 순서가 곧 전부다.
   여럿 넣으면 서로 대역을 나눠 가져 아무것도 안 빨라진다.
 - **화면 안 그림에 `loading="lazy"` 를 붙이지 마라.** 지연 로드가 안 걸릴뿐더러 브라우저가
   우선순위까지 낮춘다(헤더 로고가 그래서 Low 로 깔려 FCP 뒤에 도착했다 → `fetchpriority="high"`).
