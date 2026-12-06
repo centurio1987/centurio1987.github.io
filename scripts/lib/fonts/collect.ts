@@ -17,7 +17,7 @@
  * 범위 밖 글자는 브라우저가 그 면을 건너뛰었다. 그리고 「시각화가 있는 지면에만 있는 면」(`scope: "viz"`)은
  * 그 지면에서만 굵기 맞춤 후보에 든다 — 지면마다 시각화가 있는지 함께 읽는 까닭이다.
  *
- * 지면을 열어도 안 보이는 글자가 셋 있다. 각각 따로 담는다.
+ * 지면을 열어도 안 보이는 글자가 넷 있다. 각각 따로 담는다.
  *   ① 마우스를 올릴 때만 생기는 글(글 지도의 제목 · 키워드) — 글 제목과 시리즈 이름은 Jua 에,
  *      태그는 Gowun Dodum 400 에 담는다(글 지도의 키워드 이름표가 본문 서체를 물려받는다).
  *   ② 시뮬이 누른 뒤에야 그리는 라벨 — 번들 JS 의 글자 **전부**를 Gowun Dodum 세 굵기에 담고, 라틴 밖
@@ -28,6 +28,11 @@
  *      전부 담아도 늘어나는 글자는 Gowun 500 이 227자, 나머지 면은 11~57자다.
  *   ③ 숫자 · 기호처럼 값이 바뀌는 글자 — 각 면에 ASCII 출력 문자(0x21~0x7E)를 늘 담는다. 역할표가 허용한
  *      굵기는 그리는 글자가 0 이어도 이것만 담아 보낸다(Gaegu 400 — 아래 `roleFace`).
+ *   ④ `layout:verify` 의 깨끗한 자가검사 픽스처 글자 — Gowun Dodum 400 에 담는다. 안 담으면 빠진 글자
+ *      검사가 픽스처에서 잡음을 내고, 그러면 「게이트 고장」과 「사이트 결함」이 섞인다(칸 서체의 `FIXTURE_CHARS` 와 같다).
+ *
+ * 면이 맡는 범위에 드는데 원본에 없는 글자는 `absent` 로 따로 낸다(KAN-060 S5). 브라우저는 그 면을 받아 보고
+ * 나서 다음 이름으로 넘어가는데, 다시 구워도 안 바뀌는 원본의 성질이라 빠진 글자 검사가 실패로 세지 않는다.
  */
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
@@ -36,26 +41,33 @@ import type { Browser } from "playwright";
 import { CODE_GRID, FACES, faceId, inGoogleRange, matchWeight, parseFamilies, type SourceId } from "./faces.ts";
 import { requiredFaces } from "../../../src/lib/typeRoles.ts";
 import { PAGE_FREEZE, PAGE_SETTLE, VIEWPORTS, routesFromDist, serveDist, type Viewport } from "./pages.ts";
+import { FIXTURE_TEXT } from "../layout/selftest.ts";
 
-/** 지면 안에서 돈다 — `${font-family}|${font-weight}` 마다 나온 글자를 모은다. */
-const PAGE_CHARS = `(() => {
+/**
+ * 지면 안에서 돈다 — `${font-family}|${font-weight}` 마다 나온 글자를 모은다. `root` 가 있으면 그 요소 아래만 본다.
+ * `layout:verify` 의 빠진 글자 검사(S5)도 이것으로 모은다 — 무엇을 「지면의 글자」로 보는지가 굽기와 검사에서
+ * 갈리면, 굽기는 안 담고 검사는 찾는 글자가 생겨 깨끗한 지면이 실패한다(또는 그 반대로 조용히 통과한다).
+ */
+export const pageCharsScript = (root: string | null = null) => `(() => {
   const SKIP = new Set(["SCRIPT", "STYLE", "NOSCRIPT", "TEMPLATE"]);
   const acc = {};
   const scope = document.querySelector("[data-bbangto-viz-style-guide]") ? "viz" : "site";
+  const top = ${JSON.stringify(root)} ? document.querySelector(${JSON.stringify(root)}) : document.body;
+  if (!top) return {};
   const add = (cs, text) => {
     if (!text) return;
     const k = scope + "\\u0001" + cs.fontFamily + "|" + cs.fontWeight;
     const s = (acc[k] ??= new Set());
     for (const ch of text) s.add(ch);
   };
-  const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  const w = document.createTreeWalker(top, NodeFilter.SHOW_TEXT);
   for (let n; (n = w.nextNode());) {
     const p = n.parentElement;
     if (!p || SKIP.has(p.tagName)) continue;
     add(getComputedStyle(p), n.nodeValue);
   }
   // 의사 요소의 content 문자열 — 따옴표 안만 담는다(counter() 는 숫자라 ASCII 로 덮인다).
-  for (const el of document.body.querySelectorAll("*")) {
+  for (const el of top.querySelectorAll("*")) {
     for (const ps of ["::before", "::after"]) {
       const cs = getComputedStyle(el, ps);
       const c = cs.content;
@@ -63,13 +75,14 @@ const PAGE_CHARS = `(() => {
       add(cs, [...c.matchAll(/"((?:[^"\\\\]|\\\\.)*)"/g)].map((m) => m[1].replace(/\\\\(.)/g, "$1")).join(""));
     }
   }
-  for (const el of document.querySelectorAll("input, textarea")) add(getComputedStyle(el), (el.placeholder || "") + (el.value || ""));
+  for (const el of top.querySelectorAll("input, textarea")) add(getComputedStyle(el), (el.placeholder || "") + (el.value || ""));
   return Object.fromEntries(Object.entries(acc).map(([k, v]) => [k, [...v].join("")]));
 })()`;
 
 export type Cmaps = Record<SourceId, Set<number>>;
 export interface Collected {
   byFace: Record<string, string>;        // 면 id → 글자(정렬)
+  absent: Record<string, string>;        // 면 id → 그 면이 맡는 범위인데 원본에 없어 다음 서체로 넘어가는 글자
   system: Record<string, string>;        // 스택(머리 이름) → 어느 면에도 없어 시스템 글꼴이 그리는 글자
   pages: number;                         // 연 경우 수(지면 × 화면)
   failed: string[];                      // 못 연 지면
@@ -125,7 +138,7 @@ export async function collectByFace(browser: Browser, root: string, cmaps: Cmaps
         await page.goto(srv.base + r, { waitUntil: "load", timeout: 60_000 });
         await page.evaluate(PAGE_FREEZE);
         await page.evaluate(PAGE_SETTLE);
-        const got = (await page.evaluate(PAGE_CHARS)) as Record<string, string>;
+        const got = (await page.evaluate(pageCharsScript())) as Record<string, string>;
         for (const [k, v] of Object.entries(got)) {
           const s = stacks.get(k) ?? new Set<string>();
           for (const ch of v) s.add(ch);
@@ -163,16 +176,26 @@ export async function collectByFace(browser: Browser, root: string, cmaps: Cmaps
 
   const byFace = new Map<string, Set<string>>(FACES.map((f) => [faceId(f), new Set<string>()]));
   const grid = new Set<string>();
+  // 면이 맡는 범위(구글 범위 · exclude)에는 드는데 원본 글자 표에 없는 글자. 브라우저도 그 면을 받아 보고 나서
+  // 다음 이름으로 넘어간다. 다시 구워도 안 바뀌므로 빠진 글자 검사(layout:verify)는 이것을 실패로 세지 않는다.
+  const absent = new Map<string, Set<string>>();
+  const markAbsent = (id: string, ch: string) => (absent.get(id) ?? absent.set(id, new Set()).get(id)!).add(ch);
+  const inRange = (id: string, ch: string) => !faceOf.get(id)!.exclude?.includes(ch) && inGoogleRange(id, ch.codePointAt(0)!);
   const system = new Map<string, Set<string>>();
   const resolve = (scope: "viz" | "site", familyCss: string, weight: number, ch: string) => {
     if (ch.codePointAt(0)! < 0x20) return;           // 줄바꿈 · 탭은 글자가 아니다
     const fams = parseFamilies(familyCss);
     for (const fam of fams) {
-      if (fam === CODE_GRID) { if (gridCovers(ch)) { grid.add(ch); return; } continue; }
+      if (fam === CODE_GRID) {
+        if (gridCovers(ch)) { grid.add(ch); return; }
+        if (ch.codePointAt(0)! > 0x7f) markAbsent(`${CODE_GRID}@400`, ch);
+        continue;
+      }
       const ws = byFamilyOf[scope].get(fam);
       if (!ws) continue;                               // 시스템 이름(sans-serif 등) — 끝까지 가면 시스템이 그린다
       const id = `${fam}@${matchWeight(ws, weight)}`;
       if (covers(id, ch)) { byFace.get(id)!.add(ch); return; }
+      if (inRange(id, ch)) markAbsent(id, ch);
     }
     const head = fams[0] ?? "?";
     (system.get(head) ?? system.set(head, new Set()).get(head)!).add(ch);
@@ -189,6 +212,8 @@ export async function collectByFace(browser: Browser, root: string, cmaps: Cmaps
   const addTo = (id: string, text: string) => { for (const ch of text) if (covers(id, ch)) byFace.get(id)!.add(ch); };
   addTo("Jua@400", titles);
   addTo("Gowun Dodum@400", tags);
+  // `layout:verify` 의 깨끗한 픽스처 글자 — 지면에 없는 글자라 안 담으면 빠진 글자 검사가 픽스처에서 잡음을 낸다.
+  addTo("Gowun Dodum@400", FIXTURE_TEXT);
   for (const w of [400, 500, 700]) addTo(`Gowun Dodum@${w}`, runtime);
   const beyondAscii = [...runtime].filter((ch) => ch.codePointAt(0)! > 0x7e).join("");
   const allowed = requiredFaces();
@@ -207,6 +232,7 @@ export async function collectByFace(browser: Browser, root: string, cmaps: Cmaps
   const sorted = (s: Set<string>) => [...s].sort().join("");
   return {
     byFace: Object.fromEntries([...byFace].map(([k, v]) => [k, sorted(v)])),
+    absent: Object.fromEntries([...absent].map(([k, v]) => [k, sorted(v)])),
     system: Object.fromEntries([...system].map(([k, v]) => [k, sorted(v)])),
     grid: sorted(grid),
     pages: jobs.length,

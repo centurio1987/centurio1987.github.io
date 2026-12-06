@@ -111,8 +111,9 @@ bun scripts/check-emphasis.ts && bun scripts/check-emphasis.ts --dist
 `talk-crdt-room-optimization` 이 모바일에서 지면 779px · 도식 전부 어긋난 채로 그 넷을 다
 통과했다. 대화 원본의 ASCII 도식은 AI 가 그린 것이라 세로선이 한 칸씩 꺾여 있기 쉽다.
 「세로선이 한 칸 꺾인 도식」이 나오면 `talk.md` 에서 그 줄의 공백을 고치고 다시 굽는다
-(한글은 두 칸, 상자 선·화살표·`①` 은 한 칸으로 센다). 「칸을 벗어난 글자」가 나오면 코드블록에
-새 글자가 들어온 것이니 `bun run fonts:build && bun run build` 뒤 다시 돌린다.
+(한글은 두 칸, 상자 선·화살표·`①` 은 한 칸으로 센다). 「칸을 벗어난 글자」나 「서체 파일에 없는
+글자」가 나오면 새 글자가 들어온 것이니 `bun run fonts:build && bun run build` 뒤 다시 돌린다 — 서체
+파일은 지면에 나온 글자만 담는다(KAN-060).
 
 발행물은 `draft: true` 로 나온다. 발행 준비가 되면 `talk.md` 의 `draft` 를 `false` 로
 바꾸고 다시 굽는다.

@@ -55,8 +55,10 @@ def main() -> None:
             if f.get("axis"):
                 lo, default, hi = f["axis"]
                 font = TTFont(src)
+                # 저장 시각을 원본 그대로 둔다(`recalcTimestamp=False`). 기본값이면 `save` 가 `head.modified` 를
+                # 지금 시각으로 바꿔서, 같은 글자로 다시 구워도 파일이 매번 달라졌다(KAN-060 S5 에서 찾았다).
                 inst = instancer.instantiateVariableFont(
-                    TTFont(src), {"wght": (lo, default, hi)}, updateFontNames=False, optimize=False,
+                    TTFont(src, recalcTimestamp=False), {"wght": (lo, default, hi)}, updateFontNames=False, optimize=False,
                 )
                 keep_untouched_side(font, inst, lo, default, hi)
                 src = os.path.join(cfg["work"], f"{f['id']}.ttf")

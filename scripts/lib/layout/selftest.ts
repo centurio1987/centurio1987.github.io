@@ -41,7 +41,10 @@ export const FIXTURE_CLEAN =
   `<article class="prose" style="color:#20264a;background:#fff"><p>layout 자가검사 픽스처</p>` +
   `${ALLOWED}${preHtml(DIAGRAM)}</article>`;
 
-export type Fault = { name: string; html: string; css?: string; viewport?: "mobile"; expect: "overflow" | "grid" | "font" | "unwrapped" | "jog" | "contrast" | "words" | "keyboard" };
+/** 깨끗한 픽스처의 글자 — `fonts:build` 가 본문 서체(Gowun Dodum 400)에 늘 담는다. 이유는 `FIXTURE_CHARS` 와 같다. */
+export const FIXTURE_TEXT = [...new Set(FIXTURE_CLEAN.replace(/<[^>]+>/g, ""))].join("");
+
+export type Fault = { name: string; html: string; css?: string; viewport?: "mobile"; expect: "overflow" | "grid" | "font" | "unwrapped" | "jog" | "contrast" | "words" | "keyboard" | "glyphs" };
 
 export const FAULTS: Fault[] = [
   {

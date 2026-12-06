@@ -136,6 +136,7 @@ function ensureSource(): boolean {
 const GLYPH_DIR = join(WORK, "glyphs");
 const glyphFileFor = (id: string) => join(GLYPH_DIR, `${id.replace(/ /g, "-").replace("@", "-")}.txt`);
 let gridSeen = "";   // 지면을 열어 보니 Code Grid 가 그리는 글자 — ④ 가 `<pre>` 에서 모은 것과 합친다
+let absentByFace: Record<string, string> = {};   // 면이 맡는 범위인데 원본에 없는 글자 — 담은 글자 표에 함께 적는다
 
 async function collectFaces(): Promise<Record<string, string> | null> {
   if (!existsSync(join(ROOT, "dist", "index.html"))) {
@@ -156,6 +157,8 @@ async function collectFaces(): Promise<Record<string, string> | null> {
     writeFileSync(join(GLYPH_DIR, "system.json"), JSON.stringify(got.system, null, 1), "utf-8");
     writeFileSync(join(GLYPH_DIR, "code-grid-seen.txt"), got.grid, "utf-8");
     gridSeen = got.grid;
+    absentByFace = got.absent;
+    writeFileSync(join(GLYPH_DIR, "absent.json"), JSON.stringify(got.absent, null, 1), "utf-8");
     const count = (s: string) => [...s].length;
     notes.push(
       `면마다 글자 — 지면 ${got.pages / 2} × 두 화면 · ${((Date.now() - t0) / 1000).toFixed(0)}s · ` +
@@ -167,6 +170,11 @@ async function collectFaces(): Promise<Record<string, string> | null> {
       ` (목록 .fonts-build/glyphs/system.json)`,
     );
     notes.push(`지면 밖에서 더한 글자 — 제목·시리즈 ${got.extras.titles}자 · 태그 ${got.extras.tags}자 · 번들 JS 글자 ${got.extras.runtime}자`);
+    notes.push(
+      `면이 맡는 범위인데 원본에 없는 글자 — ` +
+      (Object.entries(got.absent).map(([k, v]) => `${k} ${count(v)}자`).join(" · ") || "없음") +
+      ` (목록 .fonts-build/glyphs/absent.json)`,
+    );
     return got.byFace;
   } finally {
     await browser.close();
@@ -276,17 +284,23 @@ function bakeServedFaces(byFace: Record<string, string>) {
   if (next !== cur) writeFileSync(FONTS_CSS, next, "utf-8");
 }
 
+/**
+ * 담은 글자 표. `chars` 는 그 면으로 그리는 글자(파일 하나를 굵기 여럿이 나눠 쓰면 파일에는 그 합이 든다),
+ * `absent` 는 그 면이 맡는 범위인데 원본에 없어 다음 서체로 넘어가는 글자다. 빠진 글자 검사(layout:verify)는
+ * 파일에 없고 `absent` 에도 없는 글자만 실패로 센다 — 그런 글자는 다시 구우면 담긴다.
+ */
 function writeCoverage(byFace: Record<string, string>) {
-  const faces: Record<string, { file: string; bytes: number; scope?: string; chars: string }> = {};
+  const faces: Record<string, { file: string; bytes: number; scope?: string; chars: string; absent?: string }> = {};
+  const absentOf = (id: string) => (absentByFace[id] ? { absent: absentByFace[id] } : {});
   for (const f of FACES) {
     const chars = byFace[faceId(f)] ?? "";
     const sf = f.family === "Gowun Dodum" ? { name: `gowun-dodum-${f.weight}` } : fileOfFace(f);
     const file = sf && join(OUT_DIR, `${sf.name}.woff2`);
-    if (chars && file && existsSync(file)) faces[faceId(f)] = { file: `/fonts/${sf!.name}.woff2`, bytes: statSync(file).size, ...(f.scope ? { scope: f.scope } : {}), chars };
+    if (chars && file && existsSync(file)) faces[faceId(f)] = { file: `/fonts/${sf!.name}.woff2`, bytes: statSync(file).size, ...(f.scope ? { scope: f.scope } : {}), chars, ...absentOf(faceId(f)) };
   }
   const grid = join(WORK, "code-glyphs.txt");
   if (existsSync(grid) && existsSync(CODE_OUT)) {
-    faces["Code Grid@400"] = { file: "/fonts/code-grid-400.woff2", bytes: statSync(CODE_OUT).size, chars: readFileSync(grid, "utf-8") };
+    faces["Code Grid@400"] = { file: "/fonts/code-grid-400.woff2", bytes: statSync(CODE_OUT).size, chars: readFileSync(grid, "utf-8"), ...absentOf("Code Grid@400") };
   }
   const doc = {
     "//": "bun run fonts:build 가 쓴다. 면마다 담은 글자 — 빠진 글자 검사(layout:verify)가 읽는다. 손으로 고치지 않는다.",

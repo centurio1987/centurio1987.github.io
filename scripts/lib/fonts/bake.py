@@ -66,7 +66,9 @@ def embolden(path, width):
 
 
 def bake(src, weight, out_path):
-    font = TTFont(src)
+    # 저장 시각을 원본 그대로 둔다 — 기본값이면 `save` 가 `head.modified` 를 지금 시각으로 바꿔, 같은 글자로
+    # 다시 구워도 파일이 매번 달라진다(KAN-060 S5 에서 찾았다. `subset_faces.py` · `code_grid.py` 도 같다).
+    font = TTFont(src, recalcTimestamp=False)
     glyf, glyph_set = font["glyf"], font.getGlyphSet()
     width = WIDTHS[weight]
     probe_name = font.getBestCmap().get(ord(PROBE))

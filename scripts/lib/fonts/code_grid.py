@@ -56,7 +56,8 @@ def wanted(ch):
 
 def bake(cfg):
     report = {"failures": [], "notes": [], "glyphs": {}}
-    jbm = instantiateVariableFont(TTFont(cfg["jbm"]), {"wght": 400})
+    # 저장 시각을 원본 그대로 둔다 — 기본값이면 `jbm.save` 가 `head.modified` 를 지금 시각으로 바꿔 파일이 매번 달라진다.
+    jbm = instantiateVariableFont(TTFont(cfg["jbm"], recalcTimestamp=False), {"wght": 400})
     gowun = TTFont(cfg["gowun"])
     for name, f in (("JetBrains Mono", jbm), ("Gowun Dodum", gowun)):
         if f["head"].unitsPerEm != 1000:

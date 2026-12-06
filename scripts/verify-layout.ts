@@ -20,13 +20,18 @@
  *   줄 끝에서 갈린 낱말 9,970곳, 키보드로 못 들어가는 표 25곳이 있었다. 이때도 다른 게이트는
  *   모두 초록이었다.
  *
- * 무엇을 보나 — 축 여섯. 판정은 축 모듈(`scripts/lib/layout/`)이 하고 규약은 여기가 진다.
+ *   ⑦ 은 서체를 사이트가 직접 보내면서 더해졌다(KAN-060 S5). 서체 파일이 지면에 나온 글자만 담으므로,
+ *   새 글을 쓰고 `fonts:build` 를 안 돌리면 새 글자만 다른 서체로 조용히 그려진다.
+ *
+ * 무엇을 보나 — 축 일곱. 판정은 축 모듈(`scripts/lib/layout/`)이 하고 규약은 여기가 진다.
  *   ① 지면 넘침(`overflow.ts`)  — 모든 지면 × 데스크톱 1440 · 모바일 390.
  *   ② 칸(`grid.ts`)             — 코드블록 글자가 칸의 1배·2배인가. 서체 파일 404 도 여기서 낸다.
  *   ③ 도식(`diagram.ts`)        — 도식이 안 접히는가 · 세로선이 한 열로 이어지는가(원문 오타).
  *   ④ 대비(`contrast.ts`)       — 글자와 바탕이 4.5:1(큰 글자 3:1) 이상인가. 두 화면 모두.
  *   ⑤ 낱말(`wordbreak.ts`)      — 한글 낱말이 줄 끝에서 가운데가 갈리지 않는가. 두 화면 모두.
  *   ⑥ 키보드(`contrast.ts`)     — 가로로 스크롤되는 칸에 키보드로 들어갈 수 있는가. 두 화면 모두.
+ *   ⑦ 빠진 글자(`glyphs.ts`)    — 글자마다 그것을 맡은 서체 파일에 글자가 있는가. 두 화면 모두.
+ *                                 담은 글자 표는 `scripts/fonts-coverage.json`(`fonts:build` 가 쓴다).
  *
  * **움직임을 줄인 상태로 연다**(`reducedMotion: "reduce"`). 스크롤로 나타나는 글자(`data-reveal`)는
  * 나타나기 전에 투명해서, 그대로 재면 멀쩡한 글자가 대비 미달로 잡힌다. 이 설정에서는
@@ -51,7 +56,7 @@
  *
  * 문제가 있으면 종료코드 1.
  */
-import { existsSync, readdirSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { spawn, type ChildProcess } from "node:child_process";
 import path from "node:path";
 import type { Browser, Page } from "playwright";
@@ -62,6 +67,8 @@ import { measureDiagrams } from "./lib/layout/diagram.ts";
 import { AXE_PATH, measureContrast } from "./lib/layout/contrast.ts";
 import { measureWordbreak } from "./lib/layout/wordbreak.ts";
 import { FAULTS, FIXTURE_CLEAN, type Fault } from "./lib/layout/selftest.ts";
+import { faultChar, judgeGlyphs, type Coverage } from "./lib/layout/glyphs.ts";
+import { pageCharsScript } from "./lib/fonts/collect.ts";
 
 const ROOT = process.cwd();
 const argv = process.argv.slice(2);
@@ -86,10 +93,17 @@ type Findings = {
   contrast: string[];
   words: string[];
   keyboard: string[];
+  glyphs: string[];
 };
-const empty = (): Findings => ({ overflow: [], grid: [], font: [], unwrapped: [], jog: [], contrast: [], words: [], keyboard: [] });
+const empty = (): Findings => ({ overflow: [], grid: [], font: [], unwrapped: [], jog: [], contrast: [], words: [], keyboard: [], glyphs: [] });
 /** axe 가 판정하지 못한 글자. 통과도 실패도 아니라서 `Findings` 밖에 둔다. */
 let unsure: string[] = [];
+/** 원본에 없어 다음 서체가 그린 글자(`면 글자`). 다시 구워도 안 바뀌므로 실패가 아니라 알림이다. */
+let absentSeen = new Set<string>();
+
+/** 담은 글자 표 — `bun run fonts:build` 가 쓴다. 없으면 빠진 글자 축을 잴 수 없으므로 실행을 멈춘다. */
+const COVERAGE_PATH = path.join(ROOT, "scripts/fonts-coverage.json");
+const coverage: Coverage | null = existsSync(COVERAGE_PATH) ? JSON.parse(readFileSync(COVERAGE_PATH, "utf-8")) : null;
 const total = (f: Findings) => Object.values(f).reduce((n, a) => n + a.length, 0);
 
 /* ───────────────────────────── 서버 ───────────────────────────── */
@@ -163,6 +177,15 @@ async function measure(page: Page, where: string, vp: keyof typeof VIEWPORTS, f:
   for (const u of c.unsure) unsure.push(`${at} «${u.text}» ${u.at} (${u.why})`);
   const w = await page.evaluate(measureWordbreak, root);
   for (const b of w.broken) f.words.push(`${at} «${b.word}» — ${b.at} · …${b.line}…`);
+  if (coverage) {
+    const got = (await page.evaluate(pageCharsScript(root))) as Record<string, string>;
+    const gl = judgeGlyphs(got, coverage);
+    for (const m of gl.missing) {
+      const cp = m.char.codePointAt(0)!.toString(16).toUpperCase().padStart(4, "0");
+      f.glyphs.push(`${m.face} 파일에 «${m.char}»(U+${cp}) 가 없다\t${at} · 스택 «${m.stack}»`);
+    }
+    for (const a of gl.absent) absentSeen.add(a);
+  }
   if (vp !== "desktop") return;
   const g = await page.evaluate(measureGrid, PRE);
   for (const e of g.fontErrors) f.font.push(`${where} — 서체 «${e}» 를 못 받았다`);
@@ -173,7 +196,8 @@ async function measure(page: Page, where: string, vp: keyof typeof VIEWPORTS, f:
   return { blocks: g.blocks, diagrams: d.diagrams };
 }
 
-/** 대비 미달은 색 하나에서 수백 곳이 나온다 — 색 조합으로 묶어야 고칠 자리가 보인다. */
+/** 대비 미달은 색 하나에서 수백 곳이 나온다 — 색 조합으로 묶어야 고칠 자리가 보인다.
+ *  빠진 글자도 같다 — 한 글자가 여러 지면에 나오므로 (면, 글자)로 묶는다. 탭 앞이 묶는 열쇠다. */
 function groupByColor(hits: string[]): string[] {
   const by = new Map<string, string[]>();
   for (const h of hits) {
@@ -214,6 +238,7 @@ async function runFixture(browser: Browser, base: string, route: string, html: s
     f.font.push(...g.font);
     f.unwrapped.push(...g.unwrapped);
     f.jog.push(...g.jog);
+    f.glyphs.push(...g.glyphs);
   }
   await page.close();
   return f;
@@ -225,11 +250,23 @@ async function selfTest(browser: Browser, base: string, route: string): Promise<
   if (total(clean)) {
     failures.push(`깨끗한 픽스처에서 잡음 ${total(clean)}건 — ${Object.values(clean).flat().slice(0, 3).join(" / ")}`);
   }
-  for (const fault of FAULTS as Fault[]) {
+  // 빠진 글자 고장은 담은 글자 표에서 글자를 고른다 — 박아 둔 글자는 언젠가 제목에 쓰여 파일에 담긴다.
+  const ch = coverage && faultChar(coverage);
+  const faults: Fault[] = [...(FAULTS as Fault[])];
+  if (ch) {
+    faults.push({
+      name: `서체 파일에 없는 글자를 Jua 로 쓴다 «${ch}» (새 글을 쓰고 fonts:build 를 안 돌린 모양)`,
+      html: `<article class="prose"><p style="font-family:var(--font-display)">제목 ${ch}</p></article>`,
+      expect: "glyphs",
+    });
+  } else {
+    failures.push("빠진 글자 고장에 쓸 글자를 못 골랐다 — 담은 글자 표에 Jua 400 이 없거나, Jua 가 맡는 한글을 파일이 다 담았다.");
+  }
+  for (const fault of faults) {
     const f = await runFixture(browser, base, route, fault.html, fault.css, fault.viewport ?? "desktop");
     if (f[fault.expect].length === 0) failures.push(`고장을 못 잡았다 — ${fault.name} (기대한 축: ${fault.expect})`);
   }
-  return { failures, notes: [`자가검사 — 깨끗한 픽스처 잡음 ${total(clean)} · 고장 ${FAULTS.length}종 주입`] };
+  return { failures, notes: [`자가검사 — 깨끗한 픽스처 잡음 ${total(clean)} · 고장 ${faults.length}종 주입`] };
 }
 
 /* ───────────────────────────── 실행 ───────────────────────────── */
@@ -253,6 +290,12 @@ async function main() {
     }
   }
 
+  if (!coverage) {
+    server?.kill();
+    console.error("verify-layout: scripts/fonts-coverage.json 이 없다 — 빠진 글자를 잴 수 없다. `bun run build && bun run fonts:build` 를 먼저 돌려라.");
+    process.exit(2);
+  }
+
   const only = opt("--route");
   const routes = only ? [only] : routesFromDist();
   const selfOnly = flag("--self-test");
@@ -268,6 +311,7 @@ async function main() {
       notes.push(...st.notes);
       for (const x of st.failures) failures.push(`[게이트] ${x}`);
       unsure = [];
+      absentSeen = new Set();
     }
 
     const found = empty();
@@ -296,6 +340,12 @@ async function main() {
     }
 
     if (!selfOnly) notes.push(`대비를 판정 못 한 글자 ${unsure.length}곳 — 통과로 세지 않았다. 목록은 --show-unsure`);
+    if (!selfOnly) {
+      notes.push(
+        `원본 서체에 없어 다음 서체가 그린 글자 ${absentSeen.size}종 — 다시 구워도 안 바뀌므로 실패로 세지 않았다` +
+          (absentSeen.size ? `. ${[...absentSeen].slice(0, 12).join(" · ")}${absentSeen.size > 12 ? " …" : ""}` : ""),
+      );
+    }
     console.log(`verify-layout — ${base}`);
     for (const n of notes) console.log(`  · ${n}`);
     if (flag("--show-unsure")) for (const u of unsure) console.log(`    ? ${u}`);
@@ -309,14 +359,17 @@ async function main() {
       ["contrast", "글자 대비 미달", "글자색을 더 진한 토큰으로 바꾼다(흐린 글자는 `--ink-3`, 노란 바탕은 `--pop-ink` 까지만). 글자에 `opacity` 를 걸지 않는다 — 흐리게 하려면 색을 고른다. 카테고리 색은 65% 로 `--ink` 에 섞어 쓴다."],
       ["words", "줄 끝에서 갈린 낱말", "그 칸이 `word-break` 를 되돌렸는지 본다. `body` 의 `keep-all`(global.css)을 물려받으면 안 갈린다. 일부러 한 글자씩 채우는 칸은 `break-all` 을 쓴다."],
       ["keyboard", "키보드로 못 들어가는 스크롤 칸", "가로로 스크롤되는 상자에 `tabindex=\"0\"` 과 이름(`role=\"region\"` + `aria-label`)을 준다. 마크다운 표는 `src/lib/rehype-wrap-tables.mjs` 가 붙인다."],
+      ["glyphs", "서체 파일에 없는 글자", "`bun run fonts:build` 로 그 글자를 담아 다시 굽고 `bun run build` 를 한 번 더 돌린다(굽기는 dist/ 에서 글자를 모으고, 구운 파일은 다음 빌드에서야 dist/ 로 간다). 원본 서체에도 없는 글자면 굽기가 `absent` 로 적어 다음부터 실패로 세지 않는다."],
     ];
     for (const [key, label] of AXES) {
       if (found[key].length === 0) continue;
-      failures.push(`${label} ${found[key].length}건`);
-      console.error(`\n✗ ${label} ${found[key].length}건`);
-      const lines = key === "contrast" ? groupByColor(found[key]) : found[key];
+      const n = key === "glyphs" ? new Set(found[key].map((x) => x.split("\t")[0])).size : found[key].length;
+      failures.push(`${label} ${n}${key === "glyphs" ? "자" : "건"}`);
+      console.error(`\n✗ ${label} ${n}${key === "glyphs" ? "자" : "건"}`);
+      const grouped = key === "contrast" || key === "glyphs";
+      const lines = grouped ? groupByColor(found[key]) : found[key];
       for (const x of lines.slice(0, 40)) console.error(`  - ${x}`);
-      if (lines.length > 40) console.error(`  … 외 ${lines.length - 40}${key === "contrast" ? "가지 색 조합" : "건"}`);
+      if (lines.length > 40) console.error(`  … 외 ${lines.length - 40}${key === "contrast" ? "가지 색 조합" : key === "glyphs" ? "자" : "건"}`);
     }
 
     if (failures.length) {
@@ -329,7 +382,7 @@ async function main() {
       process.exitCode = 1;
       return;
     }
-    console.log(selfOnly ? "\n✓ 자가검사 통과 — 지면은 대조 안 함." : "\n✓ 넘침 0 · 칸 0 · 도식 0 · 대비 0 · 갈린 낱말 0 · 키보드 0 — 모든 지면이 화면 안에 들어오고 글자가 읽힌다.");
+    console.log(selfOnly ? "\n✓ 자가검사 통과 — 지면은 대조 안 함." : "\n✓ 넘침 0 · 칸 0 · 도식 0 · 대비 0 · 갈린 낱말 0 · 키보드 0 · 빠진 글자 0 — 모든 지면이 화면 안에 들어오고 글자가 설계한 서체로 읽힌다.");
   } finally {
     await browser.close();
     server?.kill();

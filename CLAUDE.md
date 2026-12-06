@@ -14,7 +14,12 @@ repo-specific ones (`viz:verify`·`deco:verify`·`tokens:verify`·`layout:verify
 **본문 서체는 자체 호스팅이고 굵기 단을 직접 굽는다 (KAN-080).** `bun run fonts:build` 가
 `scripts/build-fonts.ts` 로 Gowun Dodum 500·700 을 만들고 **빌드된 지면이 쓰는 글자로**
 서브셋해 `public/fonts/` 에 넣는다. 코드블록 칸 서체 `Code Grid` 도 같이 굽는다(아래 Design). 순서가 규약이다 — **글자 수집이 `dist/` 를 입력으로 받으므로
-`bun run build` 뒤에 온다**(빌드는 폰트에 의존하지 않아 순환이 없다). 산출물은 커밋하고 작업
+`bun run build` 뒤에 온다**(빌드는 폰트에 의존하지 않아 순환이 없다). **새 글을 쓰면
+`build → fonts:build → build → layout:verify` 순서로 돈다 (KAN-060).** 서체는 전부 사이트가 직접
+보내고 파일마다 지면이 그 서체로 그리는 글자만 담아서, 굽기를 건너뛰면 새 글자만 다음 서체로 조용히
+그려진다(제목의 Jua 한 글자가 본문 서체로 나오는 식). `layout:verify` 의 「서체 파일에 없는 글자」가
+그것을 잡는다 — 원본 서체에도 없는 글자(한자 · 이모지 등)는 굽기가 `scripts/fonts-coverage.json` 의
+`absent` 로 적어 실패로 세지 않고 알림으로만 낸다. 산출물은 커밋하고 작업
 자리(`.fonts-build/`, 원본 7.2MB + 파이썬 venv)는 커밋하지 않는다. 굽기의 함정 셋과 면적
 자가검사는 `scripts/lib/fonts/bake.py` 에 있다 — **셋째(stroke 전 winding 정규화)는 「실패 0」으로
 조용히 끝나고 잉크 총량도 늘어서, 면적 말고는 아무것도 안 잡는다.**
@@ -257,8 +262,8 @@ Space Mono 쪽에 남는다(13px 실측 7.97px, 본문 서체 공백의 2.3배) 
 ① **새 글자가 코드블록에 들어오면 `fonts:build` 뒤 `build` 를 한 번 더** 돈다 — 굽기는 `dist/` 에서
 글자를 모으고, 구운 파일은 다음 빌드에서야 `dist/` 로 간다. ② 상자 선이 든 코드블록은 **줄을 접지
 않는다**(`src/lib/shiki-diagram-blocks.mjs` — `wrap: true` 의 예외). ③ `layout:verify` 는 전 지면을
-데스크톱·모바일로 열어 여섯을 본다 — **지면 넘침 · 칸 · 도식(접힘·꺾인 세로선) · 글자 대비(4.5:1) · 줄 끝에서
-갈린 한글 낱말 · 키보드로 못 들어가는 스크롤 칸.** 앞의 셋은 `talk-crdt-room-optimization` 이 모바일 779px ·
+데스크톱·모바일로 열어 일곱을 본다 — **지면 넘침 · 칸 · 도식(접힘·꺾인 세로선) · 글자 대비(4.5:1) · 줄 끝에서
+갈린 한글 낱말 · 키보드로 못 들어가는 스크롤 칸 · 서체 파일에 없는 글자(KAN-060).** 앞의 셋은 `talk-crdt-room-optimization` 이 모바일 779px ·
 도식 전부 어긋난 채로, 뒤의 셋은 37개 지면이 대비 미달 1,030곳 · 갈린 낱말 9,970곳인 채로(KAN-087)
 빌드·타입·토큰·폭 게이트를 다 통과했던 자리다. 브라우저가 필요해 CI 밖이고, `ship-post` 와 `talk-ingest` 의 확인 단계가 부른다.
 
