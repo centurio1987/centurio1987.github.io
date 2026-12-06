@@ -52,7 +52,8 @@
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { spawn, type ChildProcess } from "node:child_process";
 import path from "node:path";
-import { TYPE_ROLES, SELF_HOSTED, GENERIC_FAMILIES, requiredFaces, type TypeRole } from "../src/lib/typeRoles.ts";
+import { TYPE_ROLES, GENERIC_FAMILIES, requiredFaces, type TypeRole } from "../src/lib/typeRoles.ts";
+import { originalFaces } from "./lib/fonts/faces.ts";
 
 const ROOT = process.cwd();
 const argv = process.argv.slice(2);
@@ -65,6 +66,10 @@ const baseArg = argv.indexOf("--base") >= 0 ? argv[argv.indexOf("--base") + 1] :
 /** 1층이 읽는 소스 전부. 순수 함수의 입력이라 자가검사가 파일 없이 고장을 주입한다. */
 type Sources = {
   fontsCss: string;
+  /** 시각화 지면에만 실리는 면(JetBrains Mono 700). 래스터라이저가 그리는 것은 시각화라 (E) 가 함께 본다. */
+  fontsVizCss: string;
+  /** 래스터라이저가 쓰는 원본 면 — `faces.ts` 의 `originalFaces({ viz: true })`. 패밀리 → 굵기 집합. */
+  vizFaces: Map<string, Set<number>>;
   baseLayout: string;
   tokensCss: string;
   renderViz: string;
@@ -75,6 +80,7 @@ type Sources = {
 
 const SRC = {
   fontsCss: "src/styles/fonts.css",
+  fontsVizCss: "src/styles/fonts-viz.css",
   baseLayout: "src/layouts/BaseLayout.astro",
   tokensCss: "src/styles/tokens.css",
   renderViz: "scripts/render-viz.ts",
@@ -225,48 +231,42 @@ export function staticLayer(s: Sources, roles: TypeRole[] = TYPE_ROLES): LayerRe
   }
   notes.push(`토큰 스택 ${stacks.size}개 · 역할 ${roles.length}개 대조`);
 
-  // (E) 래스터라이저가 같은 집합을 드는가 — 갈리면 hero 가 다른 얼굴로 굳는다.
-  const vizUrl = s.renderViz.match(/https:\/\/fonts\.googleapis\.com\/css2\?[^"'\s)]+/)?.[0];
-  if (!vizUrl) {
-    failures.push(`${SRC.renderViz} 에서 구글 Fonts URL 을 못 찾았다.`);
-  } else {
-    const vg = parseGoogleUrl(vizUrl);
-    // 래스터라이저는 아직 구글에서 받는다(KAN-060 S4 가 원본으로 바꾼다). 지면 쪽은 @font-face 의 면에서
-    // 래스터라이저가 따로 드는 둘을 뺀 것이다 — Gowun Dodum 은 아래 SELF_HOSTED_WEIGHTS 로 견주고,
-    // Code Grid 는 코드블록 전용이라 래스터라이저가 안 든다(구글 시절에도 이 대조 밖이었다).
-    const page = new Map([...selfHosted].filter(([f]) => f !== SELF_HOSTED.family && f !== "Code Grid"));
-    for (const [f, ws] of page) {
-      const mine = vg.get(f);
-      const same = mine && [...ws].every((w) => mine.has(w)) && [...mine].every((w) => ws.has(w));
-      if (!same) {
-        failures.push(
-          `래스터라이저의 서체 집합이 지면과 갈렸다 — «${f}» 지면 ${[...ws].sort((a, b) => a - b).join("·")} 대 ` +
-            `래스터 ${mine ? [...mine].sort((a, b) => a - b).join("·") : "(없음)"}. hero 는 굽고 나면 굳어서 되돌릴 방법이 없다.`,
-        );
-      }
-    }
-    for (const f of vg.keys()) {
-      if (!page.has(f)) failures.push(`래스터라이저에만 «${f}» 가 있다 — 지면에 없는 서체로 굽고 있다.`);
-    }
-  }
-  const vizWeights = s.renderViz.match(/SELF_HOSTED_WEIGHTS\s*=\s*\[([^\]]+)\]/)?.[1];
-  if (!vizWeights) {
-    failures.push(`${SRC.renderViz} 에서 SELF_HOSTED_WEIGHTS 를 못 찾았다.`);
-  } else {
-    const got = new Set(
-      vizWeights
-        .split(",")
-        .map((w) => Number(w.trim()))
-        .filter(Boolean),
+  // (E) 래스터라이저가 같은 집합을 드는가 — 갈리면 그림이 지면과 다른 얼굴로 굳고, 굽고 나면 되돌릴 방법이 없다.
+  //     KAN-060 S4 부터 래스터라이저는 자르지 않은 원본 서체를 쓰고, 면의 표는 지면을 굽는 것과 같은
+  //     `faces.ts` 에서 온다(`originalFaceCss`). 그래서 셋을 본다 — 구글 주소가 되살아나지 않았는가 ·
+  //     그 표를 쓰고 면을 따로 선언하지 않는가 · 표가 내는 면이 시각화 지면의 면과 같은가.
+  //     세 번째가 갈리는 것은 `faces.ts` 를 고치고 `fonts:build` 를 안 돌렸을 때다.
+  if (/https:\/\/fonts\.(googleapis|gstatic)\.com/.test(s.renderViz)) {
+    failures.push(
+      `${SRC.renderViz} 에 구글 글꼴 주소가 다시 생겼다 — 래스터라이저는 원본 서체를 쓴다(KAN-060). ` +
+        "주소를 지우고 `originalFaceCss(…, { viz: true })` 로 면을 만든다.",
     );
-    const want = selfHosted.get(SELF_HOSTED.family) ?? new Set<number>();
-    const same = [...want].every((w) => got.has(w)) && [...got].every((w) => want.has(w));
+  }
+  if (!/originalFaceCss\([\s\S]*?\{\s*viz:\s*true\s*\}\s*\)/.test(s.renderViz) || /@font-face/.test(s.renderViz)) {
+    failures.push(
+      `${SRC.renderViz} 가 원본 서체 표를 안 쓴다 — 면은 \`originalFaceCss(…, { viz: true })\` 하나로 만들고 ` +
+        "따로 `@font-face` 를 적지 않는다. 표가 두 벌이면 한쪽만 고쳐진다(KAN-080 S7 이 같은 일로 갈렸다).",
+    );
+  }
+  const vizPage = new Map<string, Set<number>>();
+  for (const f of [...faces, ...parseFontFaces(s.fontsVizCss)]) {
+    // Code Grid 는 코드블록 전용이라 래스터라이저가 안 든다(구글 시절에도 이 대조 밖이었다).
+    if (f.family === "Code Grid") continue;
+    vizPage.set(f.family, (vizPage.get(f.family) ?? new Set<number>()).add(f.weight));
+  }
+  const sorted = (ws: Set<number>) => [...ws].sort((a, b) => a - b).join("·");
+  for (const [f, ws] of vizPage) {
+    const mine = s.vizFaces.get(f);
+    const same = mine && [...ws].every((w) => mine.has(w)) && [...mine].every((w) => ws.has(w));
     if (!same) {
       failures.push(
-        `래스터라이저의 자체 호스팅 굵기가 @font-face 와 갈렸다 — ${SRC.fontsCss} ${[...want].sort((a, b) => a - b).join("·")} 대 ` +
-          `SELF_HOSTED_WEIGHTS ${[...got].sort((a, b) => a - b).join("·")}.`,
+        `래스터라이저의 서체 집합이 지면과 갈렸다 — «${f}» 지면 ${sorted(ws)} 대 래스터 ${mine ? sorted(mine) : "(없음)"}. ` +
+          "`faces.ts` 를 고쳤으면 `bun run build && bun run fonts:build` 로 지면 쪽을 다시 굽는다.",
       );
     }
+  }
+  for (const f of s.vizFaces.keys()) {
+    if (!vizPage.has(f)) failures.push(`래스터라이저에만 «${f}» 가 있다 — 지면에 없는 서체로 굽고 있다.`);
   }
 
   // (F) viz 스타일 가이드가 토큰과 같은 값을 드는가.
@@ -319,9 +319,33 @@ const FAULTS: Fault[] = [
     expect: /한글 얼굴 «Gowun Dodum» 이 없다/,
   },
   {
-    name: "래스터라이저의 서체 집합을 갈라 놓는다",
-    break: (s) => ({ ...s, renderViz: s.renderViz.replace(/family=Gaegu:wght@400;700&/, "") }),
+    name: "래스터라이저의 서체 집합을 갈라 놓는다 (원본 표에서 Gaegu 700 을 뺀다)",
+    break: (s) => {
+      const vizFaces = new Map([...s.vizFaces].map(([f, ws]) => [f, new Set(ws)]));
+      vizFaces.get("Gaegu")?.delete(700);
+      return { ...s, vizFaces };
+    },
     expect: /래스터라이저의 서체 집합이 지면과 갈렸다/,
+  },
+  {
+    name: "래스터라이저가 구글에서 받게 되돌린다",
+    break: (s) => ({
+      ...s,
+      renderViz: s.renderViz.replace(
+        "const ORIGIN =",
+        "const GOOGLE_FONTS = \"@import url('https://fonts.googleapis.com/css2?family=Jua&display=swap');\";\nconst ORIGIN =",
+      ),
+    }),
+    expect: /구글 글꼴 주소가 다시 생겼다/,
+  },
+  {
+    name: "래스터라이저가 원본 표 대신 면을 따로 적는다",
+    break: (s) => ({
+      ...s,
+      renderViz: s.renderViz.replace(/originalFaceCss\(/g, "ownFaceCss(") +
+        "\nconst OWN = `@font-face{font-family:'Jua';src:url(x.ttf)}`;",
+    }),
+    expect: /원본 서체 표를 안 쓴다/,
   },
   {
     name: "BaseLayout 에 구글 글꼴 링크를 되살린다",
@@ -618,8 +642,14 @@ function readSources(): Sources {
   const publicFiles = new Set<string>();
   const fontsDir = path.join(ROOT, "public", "fonts");
   if (existsSync(fontsDir)) for (const f of readdirSync(fontsDir)) publicFiles.add(`/fonts/${f}`);
+  const vizFaces = new Map<string, Set<number>>();
+  for (const f of originalFaces({ viz: true })) {
+    vizFaces.set(f.family, (vizFaces.get(f.family) ?? new Set<number>()).add(f.weight));
+  }
   return {
     fontsCss: read(SRC.fontsCss),
+    fontsVizCss: read(SRC.fontsVizCss),
+    vizFaces,
     baseLayout: read(SRC.baseLayout),
     tokensCss: read(SRC.tokensCss),
     renderViz: read(SRC.renderViz),

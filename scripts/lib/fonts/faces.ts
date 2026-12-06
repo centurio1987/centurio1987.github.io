@@ -18,6 +18,8 @@
  * 구글에서 받던 면은 **구글이 보내던 글자 범위 안에서만** 글자를 그린다(`google-ranges.json`). 원본에
  * 있어도 범위 밖 글자는 브라우저가 그 면을 건너뛰고 다음 이름으로 그렸기 때문이다.
  */
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 import googleRanges from "./google-ranges.json" with { type: "json" };
 
 export interface Source { file: string; url: string; sha256: string }
@@ -134,6 +136,73 @@ export const inGoogleRange = (id: string, cp: number) => {
   return !r || r.some(([a, b]) => cp >= a && cp <= b);
 };
 export const hasGoogleRange = (id: string) => RANGES.has(id);
+
+/** 받아 온 원본과 구운 중간물이 사는 곳(레포 뿌리 기준, `.gitignore` 대상). `build-fonts.ts` 가 채운다. */
+export const WORK_DIR = ".fonts-build";
+
+/** `bake.py` 의 `SUBFAMILY` 와 같은 이름 — 구운 Gowun Dodum 전체 파일이 `GowunDodum-<이름>.ttf` 로 남는다. */
+const BAKED_GOWUN: Record<number, string> = { 500: "GowunDodum-Medium.ttf", 700: "GowunDodum-Bold.ttf" };
+
+/**
+ * 자르지 않은 원본 면 — 그림을 만드는 도구(표지 화면 · `render-viz.ts`)가 쓴다(KAN-060 S4).
+ *
+ * 왜 사이트 파일이 아닌가. 사이트 파일은 **지면에 나온 글자만** 담는다. 표지 제목(`coverTitle`)과
+ * 그림의 라벨은 지면에 안 나올 수 있어서, 사이트 파일로 그리면 그 글자만 다음 이름(시스템 글꼴)으로
+ * 떨어진다. 그림은 한 번 만들면 그대로 남으므로 나중에 알아도 고칠 수 없다.
+ *
+ * **어느 글자를 어느 면이 그리는지는 사이트와 같게 둔다** — 구글이 보내던 범위와 `exclude`(Gowun 의
+ * 공백)를 `unicode-range` 로 건다. 안 걸면 원본에는 있고 사이트 면에는 없는 글자(예: Space Mono 의 ← →)를
+ * 그림에서만 다른 얼굴이 그린다.
+ *
+ * Gowun Dodum 500 · 700 의 「원본」은 `bake.py` 가 Regular 에서 구운 전체 파일이다(업스트림에 그 굵기가 없다).
+ * Code Grid 는 코드블록 전용이라 그림 도구가 안 쓴다. 시각화 지면에만 있는 면(`scope: "viz"`)은
+ * `viz` 를 켤 때만 든다 — 시각화 그림은 시각화 지면과 같은 면을 써야 한다.
+ */
+export interface OriginalFace { family: string; weight: number; file: string; range: string | null }
+export function originalFaces(opts: { viz?: boolean } = {}): OriginalFace[] {
+  return FACES.filter((f) => !f.scope || opts.viz).map((f) => ({
+    family: f.family,
+    weight: f.weight,
+    file: f.source === "gowun" && BAKED_GOWUN[f.weight] ? BAKED_GOWUN[f.weight] : SOURCES[f.source].file,
+    range: rangeOf(f),
+  }));
+}
+
+/** 면이 그리는 글자 범위 — 구글 범위(있으면, 없으면 전체)에서 `exclude` 를 뺀다. 제한이 없으면 null. */
+function rangeOf(f: Face): string | null {
+  const base = RANGES.get(faceId(f));
+  const cut = [...(f.exclude ?? "")].map((c) => c.codePointAt(0)!);
+  if (!base && !cut.length) return null;
+  let parts: [number, number][] = base ?? [[0, 0x10ffff]];
+  for (const cp of cut) {
+    parts = parts.flatMap(([a, b]): [number, number][] =>
+      cp < a || cp > b ? [[a, b]] : ([[a, cp - 1], [cp + 1, b]] as [number, number][]).filter(([x, y]) => x <= y),
+    );
+  }
+  const hex = (n: number) => n.toString(16).toUpperCase().padStart(4, "0");
+  return parts.map(([a, b]) => (a === b ? `U+${hex(a)}` : `U+${hex(a)}-${hex(b)}`)).join(", ");
+}
+
+/**
+ * 아직 없는 원본 파일 — 있으면 그림을 만들지 않는다. 받아 오는 것과 Gowun 500 · 700 을 굽는 것은
+ * `bun run build && bun run fonts:build` 가 한다. **구글이나 사이트 파일로 조용히 넘어가지 않는다** —
+ * 그러면 이 도구가 고치려는 「그림에서만 글자가 떨어진다」가 그대로 남는다.
+ */
+export function missingOriginals(root: string, opts: { viz?: boolean } = {}): string[] {
+  return [...new Set(originalFaces(opts).map((f) => f.file))].filter((f) => !existsSync(join(root, WORK_DIR, f)));
+}
+export const ORIGINALS_HOW_TO = "`bun run build && bun run fonts:build` 를 먼저 돌린다(원본을 받고 Gowun Dodum 500 · 700 을 굽는다)";
+
+/** 원본 면의 `@font-face` 규칙. `url` 은 원본 파일 이름 → 그 도구에서 닿는 주소. */
+export function originalFaceCss(url: (file: string) => string, opts: { viz?: boolean; display?: string } = {}): string {
+  return originalFaces(opts)
+    .map((f) =>
+      `@font-face{font-family:"${f.family}";font-style:normal;font-weight:${f.weight};` +
+      `font-display:${opts.display ?? "block"};src:url("${url(f.file)}") format("truetype")` +
+      `${f.range ? `;unicode-range:${f.range}` : ""}}`,
+    )
+    .join("\n");
+}
 
 /**
  * CSS 의 굵기 맞춤(CSS Fonts 4 §5.2). 같은 이름의 면들 가운데 원하는 굵기에 맞는 하나를 고른다.

@@ -20,8 +20,10 @@
  */
 const PKG_NAME = "@centurio1987/bbangto-ui-visualization";
 const PKG = /\/node_modules\/@centurio1987\/bbangto-ui-visualization\/dist\/index\.js$/;
-const IMPORT = /@import url\('https:\/\/fonts\.googleapis\.com\/[^']*'\);/g;
-const GOOGLE = /fonts\.(googleapis|gstatic)\.com/;
+// 둘 다 `scripts/render-viz.ts` 도 쓴다 — 그쪽은 패키지를 Vite 없이 바로 렌더해서 이 플러그인을 안 거친다.
+// 정의가 두 벌이면 패키지가 바뀌었을 때 한쪽만 고쳐진다.
+export const IMPORT = /@import url\('https:\/\/fonts\.googleapis\.com\/[^']*'\);/g;
+export const GOOGLE = /fonts\.(googleapis|gstatic)\.com/;
 
 export function stripVizGoogleFonts() {
   const seen = new Set();      // 패키지를 변환한 환경

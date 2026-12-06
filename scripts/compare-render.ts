@@ -16,7 +16,8 @@
  *     ② 셀렉터에 리터럴을 박으면 치환 후 조용히 0 이 된다(`[style*='2px solid']`).
  *     ③ 0건 통과를 그냥 믿으면 안 된다 — 고장을 주입해 무는지 먼저 본다.
  *   그래서 이 스크립트는 셀렉터로 안 세고 `getComputedStyle` 로 전수로 재며, `--self-test`
- *   가 고장 셋을 실제로 주입해 무는지 확인한다.
+ *   가 고장을 실제로 주입해 무는지 확인한다(지금 다섯 — 넷째는 KAN-075 의 색 표기, 다섯째는
+ *   KAN-060 의 「글꼴이 안 온다」다. 글꼴을 이 사이트가 보내게 된 뒤로는 덜 온 글꼴을 세어 차이로 낸다).
  *
  * 왜 격리 사본인가.
  *   같은 워크트리에서 찍은 전후는 못 믿는다 — 병렬 세션이 고친 파일이 내 몫으로 잡힌다
@@ -257,6 +258,8 @@ function pagesFor(files: string[]): { pages: string[]; widened: boolean } {
  * `--link-dest` 하드링크다 — 심링크 `node_modules` 로는 빌드가 안 된다(vite 가 심링크 실제
  * 경로를 사본 루트에 다시 붙여 없는 경로를 만든다). 204MB 가 3.8초다(KAN-072 실측).
  * `--exclude '/dist'` 의 앞 `/` 는 앵커다 — 없으면 `node_modules/astro/dist` 까지 지운다.
+ * `/.fonts-build` 는 서체 굽기 작업 자리라 빌드가 안 읽는다(원본 7.2MB · 파이썬 venv · 측정용 사본까지 500MB 넘게
+ * 쌓인다). 하드링크가 안 되는 곳(레포와 다른 파일 시스템의 `/tmp`)에서는 그대로 복사되어 자리를 다 먹었다(KAN-060).
  */
 function makeCopy(dest: string, revert: string[]) {
   log(`사본 ${dest.split("/").pop()} (되돌릴 파일 ${revert.length}개)`);
@@ -264,7 +267,7 @@ function makeCopy(dest: string, revert: string[]) {
   mkdirSync(dest, { recursive: true });
   const r = sh("rsync", [
     "-a", `--link-dest=${ROOT}/`,
-    "--exclude", "/dist", "--exclude", "/.git", "--exclude", "/.astro",
+    "--exclude", "/dist", "--exclude", "/.git", "--exclude", "/.astro", "--exclude", "/.fonts-build",
     `${ROOT}/`, `${dest}/`,
   ]);
   if (r.status !== 0) throw new Error(`rsync 실패: ${r.stderr}`);
@@ -470,10 +473,11 @@ const PAGE_HYDRATE = `(async () => {
     if (!pending().length) break;
     await new Promise((r) => setTimeout(r, 100));
   }
-  // fonts.ready 는 안 풀릴 수 있다(외부 폰트가 안 오면). 상한을 건다 —
-  // 여기서 멈추면 하네스가 "느린 것"이 아니라 "멈춘 것"이 되고, 그건 실패로 안 보인다.
+  // 글꼴은 KAN-060 부터 전부 이 사이트가 보내므로 다 온다 — 다 올 때까지 기다린다. 상한은 멈춤을
+  // 막는 것이다(여기서 멈추면 하네스가 "느린 것"이 아니라 "멈춘 것"이 되고, 그건 실패로 안 보인다).
+  // 상한에 걸려 덜 온 채로 재면 snapshotPage 가 FONTS_LEFT 로 세어 차이로 낸다.
   if (document.fonts && document.fonts.ready) {
-    await Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 5000))]);
+    await Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 15000))]);
   }
   const imgs = [...document.images].filter((i) => !i.complete);
   await Promise.all(imgs.map((i) => new Promise((r) => {
@@ -503,6 +507,7 @@ async function snapshotPage(page: any, url: string, states: number, noise = fals
   await page.goto(url, { waitUntil: "load", timeout: 60000 });
   await page.evaluate(PAGE_FREEZE);
   left = await page.evaluate(PAGE_HYDRATE);
+  const fontsLeft: number = await page.evaluate(FONTS_LEFT);
   shots.push({ state: "base", nodes: await page.evaluate(PAGE_SNAPSHOT) });
   // **상태마다** 한 번 더 잰다 — 같은 빌드에서 연달아 잰 두 값이 갈리면 그 자리는 시간에
   // 끌려다니는 것이고, 전후 대조의 신호가 아니다. 마지막 상태만 재서는 못 잡는다:
@@ -533,7 +538,7 @@ async function snapshotPage(page: any, url: string, states: number, noise = fals
     shots.push({ state: `ctrl${i}`, nodes: await page.evaluate(PAGE_SNAPSHOT) });
     if (noise) { await page.evaluate(NOISE_WAIT); shots.push({ state: `ctrl${i}#noise`, nodes: await page.evaluate(PAGE_SNAPSHOT) }); }
   }
-  return { shots, left };
+  return { shots, left, fontsLeft };
 }
 
 /**
@@ -549,21 +554,23 @@ const withTimeout = <T,>(p: Promise<T>, ms: number, what: string): Promise<T> =>
 /**
  * 바깥으로 나가는 요청을 전부 막는다 — 실행을 밀폐한다.
  *
- * 이 사이트는 한국어 웹폰트를 `fonts.googleapis.com` 에서 받는다. 그 응답이 올 때와 안 올
- * 때가 갈리면 **글자 상자가 폴백 메트릭과 진짜 폰트 사이를 오간다.** 실측으로 그렇게 걸렸다:
- * `webrtc-2` 의 `<strong>` 이 36.14px 대 30.3px, 그 뒤 칸 위치가 2px 씩 밀렸다. 재실행하면
- * 사라지는 종류라 원인을 못 짚으면 "가끔 빨개지는 대조"가 되어 아무도 안 믿게 된다.
- *
- * 폴백 폰트로 재는 것이 실제 화면과 다르지만, 여기서 묻는 것은 "폰트가 어떻게 보이나"가
- * 아니라 "리터럴을 토큰으로 바꿨을 때 값이 그대로인가"다. **양쪽이 같은 조건이면 답이 나온다.**
+ * KAN-060 전에는 한국어 웹폰트를 `fonts.googleapis.com` 에서 받았다. 그 응답이 올 때와 안 올
+ * 때가 갈리면 **글자 상자가 폴백 메트릭과 진짜 폰트 사이를 오갔다**(`webrtc-2` 의 `<strong>` 이
+ * 36.14px 대 30.3px). 그래서 막고 양쪽을 폴백으로 쟀다. 지금은 글꼴을 전부 이 사이트가 보내므로
+ * 막아도 진짜 글꼴로 잰다. **막은 요청이 글꼴이면 그것은 지면이 바깥 서체를 부른다는 뜻이라**
+ * `blocked` 에 적고 run() 이 차이로 낸다 — 조용히 폴백으로 재면 그 지면의 대조가 화면과 다르다.
  */
-async function blockExternal(ctx: any) {
+async function blockExternal(ctx: any, blocked: string[] = []) {
   await ctx.route("**/*", (route: any) => {
-    const u = route.request().url();
-    return u.startsWith("http://127.0.0.1") || u.startsWith("data:") || u.startsWith("blob:")
-      ? route.continue() : route.abort();
+    const req = route.request(), u = req.url();
+    if (u.startsWith("http://127.0.0.1") || u.startsWith("data:") || u.startsWith("blob:")) return route.continue();
+    if (req.resourceType() === "font" || /fonts\.(googleapis|gstatic)\.com/.test(u)) blocked.push(u);
+    return route.abort();
   });
 }
+
+/** 다 안 온 글꼴 수 — 오는 중이거나 실패한 면. 안 쓰는 면(`unloaded`)은 세지 않는다. */
+const FONTS_LEFT = `[...document.fonts].filter((f) => f.status === "loading" || f.status === "error").length`;
 
 interface Node { path: string; style: string }
 interface Shot { state: string; nodes: Node[] }
@@ -623,7 +630,10 @@ function diffShots(url: string, vp: string, a: Shot[], b: Shot[], noisy = new Se
   return out;
 }
 
-async function run(beforeDist: string, afterDist: string, pages: string[], shared?: any) {
+/**
+ * `dropFonts` 는 자가검사용이다 — 뒤쪽 창에서 이 사이트의 글꼴 요청을 끊어 「글꼴이 안 왔다」를 일부러 만든다.
+ */
+async function run(beforeDist: string, afterDist: string, pages: string[], shared?: any, opts: { dropFonts?: boolean } = {}) {
   const { chromium } = await import("playwright");
   const sb = await serve(beforeDist), sa = await serve(afterDist);
   const browser = shared ?? await chromium.launch();
@@ -634,12 +644,25 @@ async function run(beforeDist: string, afterDist: string, pages: string[], share
         viewport: { width: vp.width, height: vp.height },
         reducedMotion: "reduce",
       });
-      await blockExternal(ctx);
+      const blocked: string[] = [];
+      await blockExternal(ctx, blocked);
       const pb = await ctx.newPage(), pa = await ctx.newPage();
+      if (opts.dropFonts) await pa.route("**/fonts/**", (r: any) => r.abort());
       for (const path of pages) {
         log(`${vp.name} ${path}`);
+        blocked.length = 0;
         const A = await withTimeout(snapshotPage(pb, `http://127.0.0.1:${sb.port}${path}`, MAX_STATES, true), 200000, `before ${path}`);
         const B = await withTimeout(snapshotPage(pa, `http://127.0.0.1:${sa.port}${path}`, MAX_STATES), 180000, `after ${path}`);
+        // 글꼴이 다 안 온 채로 쟀거나 바깥 글꼴을 막았으면 그 지면의 대조는 화면과 다르다 — 차이로 낸다.
+        // 양쪽이 같아도 낸다: 둘 다 폴백으로 재면 값은 같게 나오지만 그 값은 화면이 아니다.
+        if (A.fontsLeft || B.fontsLeft) {
+          diffs.push({ url: path, vp: vp.name, state: "base", path: "(글꼴)", prop: "다 안 온 글꼴",
+                       before: String(A.fontsLeft), after: String(B.fontsLeft) });
+        }
+        if (blocked.length) {
+          diffs.push({ url: path, vp: vp.name, state: "base", path: "(글꼴)", prop: "막은 바깥 글꼴 요청",
+                       before: "", after: [...new Set(blocked)].join(" ") });
+        }
         // 수화 잔여는 **양쪽이 다를 때만** 말한다 — client:media 섬은 reducedMotion 아래에서
         // 설계상 영영 안 뜨고(Footer.astro:22), 그것은 양쪽에 똑같이 남으므로 신호가 아니다.
         if (A.left !== B.left) notes.push(`${path} [${vp.name}] 수화 잔여가 갈렸다 — before ${A.left} / after ${B.left}`);
@@ -657,7 +680,7 @@ async function run(beforeDist: string, afterDist: string, pages: string[], share
   return diffs;
 }
 
-// ── 자가검사 — 0건 통과를 그냥 믿지 않는다. 고장 셋을 주입해 각각 무는지 본다.
+// ── 자가검사 — 0건 통과를 그냥 믿지 않는다. 고장을 주입해 각각 무는지 본다.
 //
 //    **고정 지면 하나로 돈다.** 작업 트리의 변경 파일을 따라가면 아무것도 안 고친 상태에서
 //    자가검사를 부를 때 React 시뮬이 없는 글이 뽑혀 고장이 안 물린다 — 그러면 게이트가
@@ -679,6 +702,14 @@ async function selfTest() {
   const base = await run(join(A, "dist"), join(A, "dist"), one, br);
   st.push({ name: "잡음 0 (같은 빌드끼리)", bit: base.length === 0,
             detail: base.length ? `차이 ${base.length}건 — 예: ${base[0].prop} ${base[0].before} → ${base[0].after}` : "차이 0" });
+
+  // 고장5 — 글꼴이 안 온다(KAN-060). 뒤쪽 창에서 글꼴 요청을 끊는다. 빌드를 안 탄다.
+  //   상한(15초)에 걸려 덜 온 채로 재거나 폴백으로 재면, 지면의 값이 화면과 다른데도 차이가 안 날 수 있다
+  //   (양쪽이 똑같이 폴백이면). 그래서 「다 안 온 글꼴」을 따로 세고, 그 셈이 사는지 여기서 본다.
+  const d5 = await run(join(A, "dist"), join(A, "dist"), one, br, { dropFonts: true });
+  const f5 = d5.filter((d) => d.path === "(글꼴)");
+  st.push({ name: "고장5 글꼴이 안 온다", bit: f5.length > 0,
+            detail: f5.length ? `${f5.length}건 — 예: ${f5[0].prop} ${f5[0].before} → ${f5[0].after}` : "안 물었다" });
 
   // 고장1 — 토큰 정의 이름을 지운다. 그러면 `var(--x)` 선언이 통째로 무효가 되어 속성이 떨어진다.
   //

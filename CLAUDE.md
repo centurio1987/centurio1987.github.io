@@ -221,7 +221,7 @@ variables in `src/styles/tokens.css`. Keep the reading surface calm; wit lives a
   격리 사본 둘(내 파일만 `HEAD` / 지금 상태)을 각각 구워 `getComputedStyle` 로 전수 대조한다.
   **직접 짜면 조용히 통과한다** — 인라인 hex 를 셀렉터로 세면 React 가 rgb() 로 정규화한 노드가
   빠지고, 셀렉터에 리터럴을 박으면 치환 후 0 이 되며, 브라우저가 죽어도 `evaluate` 는 안 끝난다.
-  셋 다 실측으로 밟았고 `--self-test` 가 고장 4종 + 잡음 0 으로 매번 확인한다. 시간에 끌려다니는
+  셋 다 실측으로 밟았고 `--self-test` 가 고장 5종 + 잡음 0 으로 매번 확인한다(다섯째는 「글꼴이 안 온다」, KAN-060). 시간에 끌려다니는
   값(시뮬 타이머 · 외부 웹폰트 · Astro 가 끼우는 하이드레이션 노드)은 굳히거나 대조에서 뺀다.
   **「자가검사를 돌렸다」는 「대조를 했다」가 아니다 (KAN-078).** `--self-test` 는 하네스가 살아
   있는지만 보고 화면은 안 본다. 그런데 옛날에는 그 실행도 「✓ 전후 동일」로 끝나서 **대조를 한
@@ -393,7 +393,7 @@ All structured visuals (diagrams, charts, infographics) are **implemented direct
 - Authors leave a fenced ```` ```viz``` ```` block (JSON: `kind` + `data` + `caption`/`alt`). `make-image`/`image-maker` runs `scripts/apply-viz.ts`:
   - `target:"inline"` (default) → co-located `src/components/posts/<slug>/<Name>.tsx` (wraps a package component in `VizFigure`) + MDX import + `<Name />` — renders as **SSR static SVG, no hydration** (zero-JS paint via the global contract shim `src/styles/viz.css`).
   - `target:"hero"` + `name` → `scripts/render-viz.ts` writes `public/images/<slug>/<name>.webp` for the rare body image that must be a file. **`hero` 는 글 표지 자리라 엔진이 거절한다.**
-- **글 표지(`public/images/<slug>/hero.webp`, 링크 미리보기·RSS)는 `viz` 가 아니라 `bun run covers:build` 가 만든다 (KAN-083).** 사이트 부품(시리즈 테이프 · Jua 제목 · 저자 그림)으로 그린 판 `src/pages/design/cover/[slug].astro` 를 개발 서버로 열어 찍는다. 배포용 빌드에는 그 판이 없다. 셋만 기억하면 된다. ① 새로 적는 것은 머리말 `coverTitle` 하나다(세 줄, 한 줄 여덟 글자 안팎). 시리즈 · 편 · 저자는 머리말에서 나온다(`src/lib/cover.ts`). ② **표지에 총 편수가 있어서 새 편을 올리면 앞 편들의 표지가 낡는다.** 화면에는 안 보이므로 `bun run covers:build --check` 가 찾는다 — 만들 때 쓴 값을 그림 안(EXIF)에 적어 두고 지금 글과 견준다. `ship-post` 가 부른다. ③ **표지를 본문에 넣지 않는다** — 제목을 두 번 읽힌 뒤에야 첫 문단이 나온다. `check-post-markers.ts` 가 막는다.
+- **글 표지(`public/images/<slug>/hero.webp`, 링크 미리보기·RSS)는 `viz` 가 아니라 `bun run covers:build` 가 만든다 (KAN-083).** 사이트 부품(시리즈 테이프 · Jua 제목 · 저자 그림)으로 그린 판 `src/pages/design/cover/[slug].astro` 를 개발 서버로 열어 찍는다. 배포용 빌드에는 그 판이 없다. 셋만 기억하면 된다. ① 새로 적는 것은 머리말 `coverTitle` 하나다(세 줄, 한 줄 여덟 글자 안팎). 시리즈 · 편 · 저자는 머리말에서 나온다(`src/lib/cover.ts`). ② **표지에 총 편수가 있어서 새 편을 올리면 앞 편들의 표지가 낡는다.** 화면에는 안 보이므로 `bun run covers:build --check` 가 찾는다 — 만들 때 쓴 값을 그림 안(EXIF)에 적어 두고 지금 글과 견준다. `ship-post` 가 부른다. ③ **표지를 본문에 넣지 않는다** — 제목을 두 번 읽힌 뒤에야 첫 문단이 나온다. `check-post-markers.ts` 가 막는다. ④ **표지와 `render-viz` 는 자르지 않은 원본 서체(`.fonts-build/`)로 그린다 (KAN-060)** — 사이트 서체 파일은 지면에 나온 글자만 담아서 새 제목 글자가 시스템 글꼴로 떨어진다. 원본이 없으면 그리지 않고 멈추므로 `bun run build && bun run fonts:build` 를 먼저 돈다.
 - v1 kinds (`src/lib/viz/schema.ts`, Zod): `ProcessSteps` · `Comparison` · `Flowchart` · `Statistics` · `PosterHero` · `PosterEditorial`. Blog style guide: `src/lib/viz/blogVizStyleGuide.ts` (bound to tokens + `design-concept/DIAGRAM_STYLE_GUIDE.md`).
 - **텍스트 넘침이 이 엔진의 고질병이다 (KAN-016 → 재발).** SVG `<text>` 는 리플로도 클리핑도 안 해서 긴 라벨이 **에러 없이** 밖으로 흘러 잘린다(빌드·타입 모두 초록). 그래서 자주 쓰는 kind 셋(`PosterHero` · `Comparison` · `ProcessSteps` = `LOCAL_VIZ_KINDS`)을 레포 로컬 구현으로 대체했다. 제목을 크게 쓴 판은 `PosterHero` 를 쓴다(패키지의 `PosterEditorial` 은 한 줄 `<text>` 라 한글 약 10자에서 조용히 잘린다).
   - **재발 방지는 권고가 아니라 `bun run viz:verify` 다** (`scripts/verify-viz.ts`). 비0으로 끝나면 그 그림은 못 나간다. 원인·로컬 구현의 계약(높이는 콘텐츠에서 되뽑고 저작 viewBox 는 폭만 계약)·래스터화 함정은 `.claude/skills/make-image/assets/IMAGE_GUIDE.md` R6.
