@@ -1,6 +1,6 @@
 # 빵관 토니 블로그 디자인 고도화 기획
 
-2026-12-04 · 측정 기준 커밋 `759df55` · 시안 원본 `blog-upgrade.figcraft` · 구현 전략과 진행 상황은 칸반 카드 [KAN-087-R0N7W2](../../KANBAN/cards/KAN-087-R0N7W2.md)
+2026-12-04 · 측정 기준 커밋 `759df55` · 시안 원본 `blog-upgrade.figcraft` · 구현 전략과 진행 상황은 칸반 카드 [KAN-087-R0N7W2](../../docs/kanban/cards/KAN-087-R0N7W2.md)
 
 ## 1. 결론
 
